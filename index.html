@@ -52,47 +52,97 @@
     padding: clamp(14px, 3vw, 26px);
   }
 
-  /* ---- もんだいタブ ---- */
-  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-  .tab {
+  /* ---- もんだいえらび ---- */
+  .selector-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .clear-count { color: #17713a; font-size: 15px; white-space: nowrap; }
+  .numbers {
     position: relative;
-    min-height: 58px;
-    border: 3px solid #cfe8f7;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+    gap: 8px;
+    max-height: 162px;
+    overflow-y: auto;
+    padding: 8px 4px;
+    margin-bottom: 10px;
     background: #f2faff;
     border-radius: 18px;
-    font-size: clamp(16px, 4vw, 21px);
+    -webkit-overflow-scrolling: touch;
+  }
+  .num-btn {
+    position: relative;
+    min-height: 46px;
+    border: 3px solid #cfe8f7;
+    background: #ffffff;
+    border-radius: 14px;
+    font-size: 17px;
     font-weight: 800;
     color: #2c6b96;
-    padding: 8px 4px;
+    padding: 4px 0;
     transition: transform .12s ease, background .12s ease, border-color .12s ease;
   }
-  .tab:active { transform: scale(.97); }
-  .tab[aria-selected="true"] {
+  .num-btn:active:not(:disabled) { transform: scale(.94); }
+  .num-btn.cleared { background: #dff6e4; border-color: var(--green); color: #17713a; }
+  .num-btn.cleared::after {
+    content: "★";
+    position: absolute;
+    top: -10px; right: -2px;
+    color: #f5b921;
+    font-size: 16px;
+    text-shadow: 0 1px 0 #ffffff, 0 2px 4px rgba(0,0,0,.18);
+  }
+  .num-btn[aria-current="true"] {
     background: #ffe89a;
     border-color: #f5b921;
     color: #7a5200;
     box-shadow: 0 4px 0 #e8a90c;
   }
-  .tab .clear-badge {
-    display: none;
-    position: absolute;
-    top: -11px; right: -5px;
-    background: var(--green);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 800;
-    border-radius: 999px;
-    padding: 3px 10px;
-    transform: rotate(6deg);
-    box-shadow: 0 3px 8px rgba(53,181,88,.45);
-  }
-  .tab.cleared .clear-badge { display: block; }
 
+  .problem-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0 12px;
+  }
   .problem-title {
     text-align: center;
-    font-size: clamp(19px, 4.6vw, 26px);
+    font-size: clamp(17px, 4.6vw, 26px);
     font-weight: 800;
-    margin: 2px 0 12px;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .nav-btn {
+    min-height: 52px;
+    min-width: 0;
+    border: 3px solid #c9deee;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #2c6b96;
+    font-size: clamp(13px, 3.4vw, 16px);
+    font-weight: 800;
+    line-height: 1.35;
+    padding: 6px 4px;
+    transition: transform .1s ease;
+  }
+  .nav-btn:active:not(:disabled) { transform: scale(.95); }
+  .nav-btn.next-ready {
+    background: var(--green);
+    border-color: var(--green);
+    color: #ffffff;
+    box-shadow: 0 5px 0 #238a41;
+    animation: nextPulse 1s ease-in-out infinite;
+  }
+  @keyframes nextPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
   }
 
   .layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(14px, 3vw, 28px); align-items: start; }
@@ -335,7 +385,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cell .goal-star, .character.hopping .hop, .character.celebrating .hop, .chip.pop-in { animation: none; }
+    .cell .goal-star, .character.hopping .hop, .character.celebrating .hop, .chip.pop-in, .nav-btn.next-ready { animation: none; }
     .character { transition-duration: 1ms; }
     .confetti { display: none; }
   }
@@ -349,13 +399,17 @@
   </header>
 
   <main class="card">
-    <nav class="tabs" role="tablist" aria-label="もんだいを えらぶ">
-      <button type="button" class="tab" role="tab" data-problem="0" aria-selected="true">もんだい 1<span class="clear-badge">クリア！</span></button>
-      <button type="button" class="tab" role="tab" data-problem="1" aria-selected="false">もんだい 2<span class="clear-badge">クリア！</span></button>
-      <button type="button" class="tab" role="tab" data-problem="2" aria-selected="false">もんだい 3<span class="clear-badge">クリア！</span></button>
-    </nav>
+    <div class="selector-head">
+      <span>もんだいを えらぶ</span>
+      <span class="clear-count" id="clearCount"></span>
+    </div>
+    <div class="numbers" id="numbers" role="group" aria-label="もんだいを えらぶ"></div>
 
-    <p class="problem-title" id="problemTitle"></p>
+    <div class="problem-nav">
+      <button type="button" class="nav-btn" id="prevBtn">◀ まえの もんだい</button>
+      <p class="problem-title" id="problemTitle"></p>
+      <button type="button" class="nav-btn" id="nextBtn">つぎの もんだい ▶</button>
+    </div>
 
     <div class="layout">
       <section aria-label="マスめ">
@@ -432,16 +486,64 @@
 (function () {
   "use strict";
 
-  var COLS = 5, ROWS = 4;
-  var START = { row: 3, col: 0 };
-  var GOAL = { row: 0, col: 4 };
-  var MAX_COMMANDS = 20;
+  var MAX_COMMANDS = 30;
+  var STORAGE_KEY = "puroguramingu-cleared-v1";
 
+  /* cols=列数 rows=行数 start=[行,列] goal=[行,列] walls=きの[行,列] */
   var PROBLEMS = [
-    { title: "もんだい 1「ほしまで いこう」", trees: [] },
-    { title: "もんだい 2「きを よけて いこう」", trees: [[0,2],[1,2],[2,2]] },
-    { title: "もんだい 3「まわりみちを かんがえよう」", trees: [[1,1],[1,2],[1,3],[3,2]] }
+    {"cols":5,"rows":4,"start":[3,0],"goal":[0,4],"walls":[],"shortest":7},
+    {"cols":5,"rows":4,"start":[3,0],"goal":[0,4],"walls":[[0,2],[1,2],[2,2]],"shortest":7},
+    {"cols":5,"rows":4,"start":[3,0],"goal":[0,4],"walls":[[1,1],[1,2],[1,3],[3,2]],"shortest":7},
+    {"cols":5,"rows":4,"start":[1,0],"goal":[0,4],"walls":[[0,3],[1,3]],"shortest":7},
+    {"cols":5,"rows":4,"start":[0,1],"goal":[2,4],"walls":[[0,3],[1,4],[2,3]],"shortest":7},
+    {"cols":5,"rows":4,"start":[2,4],"goal":[2,0],"walls":[[1,3],[2,2],[3,3]],"shortest":8},
+    {"cols":5,"rows":4,"start":[0,3],"goal":[3,1],"walls":[[1,1],[1,3],[2,1],[3,2]],"shortest":7},
+    {"cols":5,"rows":4,"start":[2,4],"goal":[3,0],"walls":[[0,4],[1,2],[2,1],[3,2]],"shortest":9},
+    {"cols":5,"rows":4,"start":[0,0],"goal":[0,4],"walls":[[0,3],[1,3]],"shortest":8},
+    {"cols":5,"rows":4,"start":[0,0],"goal":[3,4],"walls":[[0,4],[2,3]],"shortest":7},
+    {"cols":5,"rows":4,"start":[3,3],"goal":[1,0],"walls":[[1,1],[1,3],[2,0],[2,2],[3,0],[3,4]],"shortest":9},
+    {"cols":5,"rows":4,"start":[3,1],"goal":[2,4],"walls":[[1,3],[2,1],[2,2],[2,3],[3,2],[3,3]],"shortest":10},
+    {"cols":5,"rows":4,"start":[1,0],"goal":[3,3],"walls":[[1,1],[1,3],[2,2],[3,1]],"shortest":9},
+    {"cols":5,"rows":4,"start":[3,0],"goal":[0,2],"walls":[[0,1],[0,4],[1,2],[2,3],[3,1]],"shortest":11},
+    {"cols":5,"rows":4,"start":[1,4],"goal":[0,1],"walls":[[0,2],[1,3],[2,1],[2,2]],"shortest":10},
+    {"cols":5,"rows":4,"start":[1,4],"goal":[0,0],"walls":[[0,4],[1,3],[2,2],[3,0]],"shortest":9},
+    {"cols":5,"rows":4,"start":[3,2],"goal":[0,0],"walls":[[0,1],[1,3],[2,1],[2,2],[3,1]],"shortest":11},
+    {"cols":5,"rows":4,"start":[3,0],"goal":[3,4],"walls":[[0,0],[1,3],[2,2],[3,1]],"shortest":10},
+    {"cols":5,"rows":4,"start":[3,2],"goal":[0,0],"walls":[[1,2],[1,3],[2,1],[2,3],[3,1]],"shortest":9},
+    {"cols":5,"rows":4,"start":[3,3],"goal":[1,0],"walls":[[0,0],[1,1],[1,3],[2,3],[3,0],[3,2]],"shortest":11},
+    {"cols":5,"rows":4,"start":[3,1],"goal":[0,3],"walls":[[0,2],[1,3],[2,1],[3,2],[3,3]],"shortest":11},
+    {"cols":5,"rows":4,"start":[0,3],"goal":[3,4],"walls":[[0,0],[0,1],[2,1],[2,2],[2,3],[2,4]],"shortest":10},
+    {"cols":5,"rows":4,"start":[3,0],"goal":[0,2],"walls":[[0,0],[0,4],[1,0],[1,1],[1,2],[2,3],[3,1]],"shortest":11},
+    {"cols":5,"rows":4,"start":[0,4],"goal":[3,3],"walls":[[1,1],[1,2],[1,3],[2,1],[2,4]],"shortest":10},
+    {"cols":5,"rows":4,"start":[3,4],"goal":[0,2],"walls":[[0,0],[0,3],[1,2],[1,4],[2,1],[3,3]],"shortest":11},
+    {"cols":5,"rows":4,"start":[0,1],"goal":[3,0],"walls":[[0,4],[1,2],[2,0],[2,1],[2,3]],"shortest":10},
+    {"cols":5,"rows":4,"start":[1,4],"goal":[0,1],"walls":[[0,0],[0,2],[1,2],[2,1],[2,4],[3,3]],"shortest":10},
+    {"cols":5,"rows":4,"start":[0,2],"goal":[3,4],"walls":[[0,0],[0,3],[1,2],[1,4],[2,1],[3,3]],"shortest":11},
+    {"cols":5,"rows":4,"start":[1,4],"goal":[0,1],"walls":[[0,3],[0,4],[1,1],[1,2],[2,2],[3,0]],"shortest":10},
+    {"cols":5,"rows":4,"start":[3,2],"goal":[0,4],"walls":[[0,3],[1,1],[2,2],[2,4],[3,3]],"shortest":11},
+    {"cols":6,"rows":5,"start":[3,5],"goal":[4,0],"walls":[[1,1],[1,2],[1,4],[1,5],[2,2],[3,3],[4,2]],"shortest":12},
+    {"cols":6,"rows":5,"start":[0,4],"goal":[3,0],"walls":[[0,3],[1,0],[1,2],[1,5],[2,3],[3,1],[3,3],[3,4],[4,1]],"shortest":13},
+    {"cols":6,"rows":5,"start":[0,0],"goal":[2,5],"walls":[[0,1],[0,3],[1,1],[2,1],[2,3],[3,1],[3,4],[4,3]],"shortest":13},
+    {"cols":6,"rows":5,"start":[4,0],"goal":[0,2],"walls":[[0,0],[0,1],[0,3],[1,4],[2,2],[3,0],[3,1],[3,3],[3,4]],"shortest":12},
+    {"cols":6,"rows":5,"start":[0,0],"goal":[4,2],"walls":[[0,1],[1,4],[2,1],[2,2],[2,4],[3,0],[3,3]],"shortest":14},
+    {"cols":6,"rows":5,"start":[4,0],"goal":[0,4],"walls":[[1,0],[1,2],[1,4],[2,1],[2,2],[3,3],[4,1]],"shortest":12},
+    {"cols":6,"rows":5,"start":[0,4],"goal":[4,1],"walls":[[1,2],[1,3],[1,4],[1,5],[3,0],[3,1],[3,2],[3,3],[4,5]],"shortest":13},
+    {"cols":6,"rows":5,"start":[1,0],"goal":[4,4],"walls":[[0,0],[0,1],[1,1],[1,4],[2,3],[3,2],[3,3],[4,2]],"shortest":13},
+    {"cols":6,"rows":5,"start":[1,5],"goal":[4,2],"walls":[[0,4],[0,5],[1,1],[1,3],[2,1],[3,2],[4,3],[4,5]],"shortest":14},
+    {"cols":6,"rows":5,"start":[4,5],"goal":[0,2],"walls":[[0,0],[1,3],[2,1],[2,2],[2,3],[2,4],[2,5],[3,1],[4,3]],"shortest":13},
+    {"cols":6,"rows":5,"start":[0,4],"goal":[4,0],"walls":[[0,3],[1,1],[1,4],[2,1],[3,2],[3,3],[3,4],[4,4],[4,5]],"shortest":14},
+    {"cols":6,"rows":5,"start":[0,4],"goal":[4,1],"walls":[[0,3],[1,4],[2,1],[2,2],[3,2],[3,4],[3,5],[4,2],[4,4]],"shortest":13},
+    {"cols":6,"rows":5,"start":[3,0],"goal":[4,5],"walls":[[0,1],[1,0],[1,3],[1,4],[2,0],[2,4],[3,1],[3,3],[4,4]],"shortest":14},
+    {"cols":6,"rows":5,"start":[2,5],"goal":[1,0],"walls":[[0,2],[1,2],[1,4],[2,1],[2,2],[2,4],[3,1],[3,4],[3,5]],"shortest":14},
+    {"cols":6,"rows":5,"start":[0,5],"goal":[1,0],"walls":[[0,0],[0,1],[0,2],[0,3],[1,1],[1,5],[2,2],[2,3],[3,4],[4,1],[4,2]],"shortest":14},
+    {"cols":6,"rows":5,"start":[0,4],"goal":[4,1],"walls":[[0,3],[0,5],[1,1],[1,3],[2,4],[3,1],[3,4],[4,2]],"shortest":15},
+    {"cols":6,"rows":5,"start":[4,5],"goal":[0,3],"walls":[[1,3],[1,5],[2,1],[2,2],[2,4],[2,5],[3,1],[4,3],[4,4]],"shortest":14},
+    {"cols":6,"rows":5,"start":[3,5],"goal":[4,0],"walls":[[0,5],[1,1],[1,2],[2,2],[3,0],[3,3],[4,4],[4,5]],"shortest":14},
+    {"cols":6,"rows":5,"start":[4,0],"goal":[0,2],"walls":[[0,0],[0,4],[1,0],[1,1],[1,2],[2,3],[3,4],[4,1]],"shortest":14},
+    {"cols":6,"rows":5,"start":[2,0],"goal":[0,5],"walls":[[0,2],[1,0],[1,1],[1,3],[1,5],[2,3],[3,0],[3,1],[3,3],[3,4],[4,0]],"shortest":13}
   ];
+
+  function prob() { return PROBLEMS[current]; }
 
   var DIRS = {
     up:    { dr: -1, dc: 0,  arrow: "↑", label: "うえ",   freq: 784 },
@@ -466,15 +568,48 @@
   var soundBtn = document.getElementById("soundBtn");
   var soundIcon = document.getElementById("soundIcon");
   var soundLabel = document.getElementById("soundLabel");
-  var tabEls = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  var numbersEl = document.getElementById("numbers");
+  var clearCountEl = document.getElementById("clearCount");
+  var prevBtn = document.getElementById("prevBtn");
+  var nextBtn = document.getElementById("nextBtn");
   var cmdEls = Array.prototype.slice.call(document.querySelectorAll(".cmd"));
 
   var current = 0;
-  var programs = [[], [], []];
-  var cleared = [false, false, false];
-  var pos = { row: START.row, col: START.col };
+  var programs = PROBLEMS.map(function () { return []; });
+  var cleared = loadCleared();
+  var pos = { row: PROBLEMS[0].start[0], col: PROBLEMS[0].start[1] };
   var running = false;
   var soundOn = true;
+
+  function loadCleared() {
+    var result = PROBLEMS.map(function () { return false; });
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
+      if (Array.isArray(saved)) {
+        saved.forEach(function (index) {
+          if (index >= 0 && index < PROBLEMS.length) result[index] = true;
+        });
+      }
+    } catch (e) { /* 保存が使えない環境ではそのまま遊べる */ }
+    return result;
+  }
+  function saveCleared() {
+    try {
+      var indexes = [];
+      cleared.forEach(function (done, i) { if (done) indexes.push(i); });
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(indexes));
+    } catch (e) { /* 保存が使えない環境ではそのまま遊べる */ }
+  }
+
+  var numBtns = PROBLEMS.map(function (_, i) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "num-btn";
+    btn.textContent = String(i + 1);
+    btn.setAttribute("aria-label", "もんだい " + (i + 1));
+    numbersEl.appendChild(btn);
+    return btn;
+  });
 
   /* ---------- おと ---------- */
   var audioCtx = null;
@@ -548,18 +683,24 @@
     '</svg>';
 
   function isTree(row, col) {
-    return PROBLEMS[current].trees.some(function (t) { return t[0] === row && t[1] === col; });
+    return prob().walls.some(function (t) { return t[0] === row && t[1] === col; });
   }
 
   function renderBoard() {
+    var p = prob();
+    boardEl.style.gridTemplateColumns = "repeat(" + p.cols + ", 1fr)";
+    boardEl.style.gridTemplateRows = "repeat(" + p.rows + ", 1fr)";
+    boardEl.style.aspectRatio = p.cols + " / " + p.rows;
+    characterEl.style.width = (100 / p.cols) + "%";
+    characterEl.style.height = (100 / p.rows) + "%";
     Array.prototype.slice.call(boardEl.querySelectorAll(".cell")).forEach(function (c) { c.remove(); });
-    for (var r = 0; r < ROWS; r++) {
-      for (var c = 0; c < COLS; c++) {
+    for (var r = 0; r < p.rows; r++) {
+      for (var c = 0; c < p.cols; c++) {
         var cell = document.createElement("div");
         cell.className = "cell" + ((r + c) % 2 ? " alt" : "");
-        if (r === GOAL.row && c === GOAL.col) cell.innerHTML = STAR_SVG;
+        if (r === p.goal[0] && c === p.goal[1]) cell.innerHTML = STAR_SVG;
         else if (isTree(r, c)) cell.innerHTML = TREE_SVG;
-        else if (r === START.row && c === START.col) cell.innerHTML = '<span class="start-mark">すたあと</span>';
+        else if (r === p.start[0] && c === p.start[1]) cell.innerHTML = '<span class="start-mark">すたあと</span>';
         boardEl.insertBefore(cell, characterEl);
       }
     }
@@ -599,24 +740,40 @@
 
   function setControlsEnabled(enabled) {
     cmdEls.forEach(function (b) { b.disabled = !enabled; });
-    tabEls.forEach(function (b) { b.disabled = !enabled; });
+    numBtns.forEach(function (b) { b.disabled = !enabled; });
+    prevBtn.disabled = !enabled || current === 0;
+    nextBtn.disabled = !enabled || current === PROBLEMS.length - 1;
     startBtn.disabled = !enabled;
     renderChips(false);
   }
 
   function resetPosition() {
-    pos = { row: START.row, col: START.col };
+    pos = { row: prob().start[0], col: prob().start[1] };
     characterEl.classList.remove("bumped", "celebrating", "hopping");
     moveCharacter(false);
   }
 
+  function updateClearCount() {
+    var count = cleared.filter(Boolean).length;
+    clearCountEl.textContent = "★ クリア " + count + " / " + PROBLEMS.length;
+  }
+
   function selectProblem(index, announce) {
     current = index;
-    titleEl.textContent = PROBLEMS[index].title;
-    tabEls.forEach(function (tab, i) {
-      tab.setAttribute("aria-selected", i === index ? "true" : "false");
-      tab.classList.toggle("cleared", cleared[i]);
+    titleEl.textContent = "もんだい " + (index + 1) + " / " + PROBLEMS.length;
+    numBtns.forEach(function (btn, i) {
+      if (i === index) btn.setAttribute("aria-current", "true");
+      else btn.removeAttribute("aria-current");
+      btn.classList.toggle("cleared", cleared[i]);
+      btn.setAttribute("aria-label",
+        "もんだい " + (i + 1) + (cleared[i] ? "（クリアずみ）" : ""));
     });
+    updateClearCount();
+    prevBtn.disabled = running || index === 0;
+    nextBtn.disabled = running || index === PROBLEMS.length - 1;
+    nextBtn.classList.remove("next-ready");
+    var activeBtn = numBtns[index];
+    numbersEl.scrollTop = activeBtn.offsetTop - numbersEl.clientHeight / 2 + activeBtn.clientHeight / 2;
     resetPosition();
     renderBoard();
     renderChips(false);
@@ -658,6 +815,7 @@
       return;
     }
     running = true;
+    nextBtn.classList.remove("next-ready");
     setControlsEnabled(false);
     soundStart();
     resetPosition();
@@ -676,7 +834,7 @@
         });
         var next = { row: pos.row + dir.dr, col: pos.col + dir.dc };
 
-        if (next.row < 0 || next.row >= ROWS || next.col < 0 || next.col >= COLS) {
+        if (next.row < 0 || next.row >= prob().rows || next.col < 0 || next.col >= prob().cols) {
           characterEl.classList.remove("bumped");
           void characterEl.offsetWidth;
           characterEl.classList.add("bumped");
@@ -703,14 +861,19 @@
         soundStep(i);
         await sleep(stepMs() + 90);
 
-        if (pos.row === GOAL.row && pos.col === GOAL.col) {
+        if (pos.row === prob().goal[0] && pos.col === prob().goal[1]) {
           cleared[current] = true;
-          tabEls[current].classList.add("cleared");
+          saveCleared();
+          numBtns[current].classList.add("cleared");
+          numBtns[current].setAttribute("aria-label", "もんだい " + (current + 1) + "（クリアずみ）");
+          updateClearCount();
           characterEl.classList.add("celebrating");
           soundFanfare();
           confetti();
           if (cleared.every(Boolean)) {
             setMessage("ぜんぶ クリア！ すごい！", "good");
+          } else if (current < PROBLEMS.length - 1) {
+            setMessage("もんだい" + (current + 1) + " クリア！ すごい！ つぎの もんだいへ すすもう！", "good");
           } else {
             setMessage("もんだい" + (current + 1) + " クリア！ すごい！", "good");
           }
@@ -718,6 +881,9 @@
           chipEls.forEach(function (chip) { chip.classList.remove("running"); });
           running = false;
           setControlsEnabled(true);
+          if (!cleared.every(Boolean) && current < PROBLEMS.length - 1) {
+            nextBtn.classList.add("next-ready");
+          }
           return;
         }
       }
@@ -771,14 +937,24 @@
     if (!running) run();
   });
 
-  tabEls.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      if (running) return;
-      var index = Number(tab.getAttribute("data-problem"));
-      if (index === current) return;
+  numBtns.forEach(function (btn, index) {
+    btn.addEventListener("click", function () {
+      if (running || index === current) return;
       soundTab();
       selectProblem(index, true);
     });
+  });
+
+  prevBtn.addEventListener("click", function () {
+    if (running || current === 0) return;
+    soundTab();
+    selectProblem(current - 1, true);
+  });
+
+  nextBtn.addEventListener("click", function () {
+    if (running || current === PROBLEMS.length - 1) return;
+    soundTab();
+    selectProblem(current + 1, true);
   });
 
   speedInput.addEventListener("input", function () {
