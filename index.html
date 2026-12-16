@@ -484,7 +484,7 @@
   .go-overlay .go-deco{font-size:clamp(26px,6vw,44px);letter-spacing:.3em;animation:goPop .7s ease}
   .go-overlay .go-text{text-shadow:0 4px 0 rgba(0,0,0,.55),0 0 26px var(--theme-glow),0 8px 22px rgba(0,0,0,.6)}
 
-  /* ---- 必殺技・バトル・進化・レア・称号 ---- */
+  /* ---- 必殺技・バトル・レア・称号 ---- */
   .title-badge{background:linear-gradient(180deg,#ffd23e,#f59a23);color:#5a3800;font-weight:900;border-radius:999px;padding:10px 20px;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.35);font-size:16px}
   .rare-badge{position:absolute;top:8px;right:8px;z-index:2;font-weight:900;font-size:13px;border-radius:999px;padding:4px 10px;color:#fff;background:rgba(13,18,38,.85);border:2px solid #94a3b8}
   .rare-3{border-color:#38bdf8!important;box-shadow:0 0 14px rgba(56,189,248,.8)}
@@ -522,8 +522,7 @@
   .special-btn{min-height:62px;border:none;border-radius:16px;background:linear-gradient(180deg,#ffd23e,#f59a23);color:#5a3800;font-size:18px;font-weight:900;box-shadow:0 6px 0 #a86a00}
   .battle-close-btn{margin-top:10px;min-height:52px;width:100%;border:3px solid #46538a;border-radius:16px;background:#1b2340;color:#fff;font-size:17px;font-weight:900}
   .attack-btn:active:not(:disabled),.special-btn:active:not(:disabled),.battle-close-btn:active{transform:scale(.95)}
-  .levelup-toast .toast-inner{border-color:#7dff9a}
-
+  
   /* ===== 最強デザイン見直し（黒＋金＋炎） ===== */
   :root{--gold:#ffd23e;--gold2:#f59a23;--area-1:#14532d;--area-2:#052e16;--area-accent:#4ade80;--area-cell:rgba(20,83,45,.55);--area-cell-alt:rgba(5,46,22,.68)}
   body{color:#fff;background:
@@ -1261,7 +1260,7 @@
     else { soundRoar(); noiseBurst(0.5,800,0.12,0.05); }
   }
   function soundHit(){ noiseBurst(0.25,600,0.2); sweep(300,80,0.25,"square",0.12); }
-  function soundLevelUp(){ [784,988,1175,1568].forEach(function(f,i){ tone(f,0.35,"triangle",i*0.12,0.18); }); }
+  function soundFanfare(){ [784,988,1175,1568].forEach(function(f,i){ tone(f,0.35,"triangle",i*0.12,0.18); }); }
 
   /* BGM（Web Audio合成・控えめ音量） */
   var bgmTimer = null, bgmStep = 0, bgmBattle = false;
@@ -1659,7 +1658,7 @@
       tt.innerHTML = '<div class="toast-inner"><div class="toast-name">'+t+'</div><div class="toast-text">🏅 あたらしい しょうごう ゲット！</div></div>';
       document.body.appendChild(tt);
       setTimeout(function(){ tt.remove(); }, 1600);
-      soundLevelUp();
+      soundFanfare();
     }
     if (save.title !== t) { save.title = t; persist(); }
     var label = document.getElementById("stageThemeLabel");
