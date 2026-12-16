@@ -508,6 +508,11 @@
   .fighter.enemy img{border-color:#f43f5e;transform:scaleX(-1)}
   .fighter .fname{font-weight:900;font-size:18px;margin:8px 0 4px}
   .fighter .fpower{font-weight:900;font-size:clamp(16px,4.5vw,22px);color:#ffd23e;text-shadow:0 2px 0 #000;margin:2px 0 6px}
+  .power-bar{height:12px;border-radius:999px;background:#1e293b;border:2px solid #475569;overflow:hidden;margin:4px 6px}
+  .power-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#ef4444,#a855f7)}
+  .prog-bar{height:10px;border-radius:999px;background:#1e293b;border:2px solid #475569;overflow:hidden;min-width:90px;flex:1}
+  .prog-fill{height:100%;background:linear-gradient(90deg,#22c55e,#ffd23e)}
+  .howto-icons{font-size:clamp(20px,5vw,30px);text-align:center;letter-spacing:.15em;padding:10px}
   .fighter.hit img{animation:bump .45s ease-in-out}
   .fighter.attacking img{animation:attackLunge .45s ease}
   @keyframes attackLunge{0%,100%{transform:translateX(0)}45%{transform:translateX(26px) scale(1.1)}}
@@ -678,7 +683,7 @@
 <div class="wrap">
   <header>
     <h1>最強モンスター・プログラミング</h1>
-    <p class="subtitle">ほしを あつめて、モンスターを ゲットしよう！</p>
+    <p class="subtitle">⭐ → 🛒 → 🐉</p>
     <div class="topbar">
       <span class="star-bank" id="starBank">⭐ 0</span>
       <button type="button" class="title-badge" id="titleBadge" aria-label="しょうごうの じょうけんを みる">🏅 ぼうけんしゃ</button>
@@ -692,7 +697,7 @@
   <main class="card view active" id="gameView">
     <div class="status-panel" id="statusPanel" aria-label="いまの じょうたい"></div>
     <div class="selector-head">
-      <span>🗺️ エリアを えらぶ</span>
+      <span>🗺️</span>
       <span class="clear-count" id="clearCount"></span>
     </div>
     <div class="area-tabs" id="areaTabs" role="group" aria-label="エリアを えらぶ"></div>
@@ -700,16 +705,16 @@
     <div class="numbers" id="numbers" role="group" aria-label="もんだいを えらぶ"></div>
 
     <div class="problem-nav">
-      <button type="button" class="nav-btn" id="prevBtn">◀ まえの もんだい</button>
+      <button type="button" class="nav-btn" id="prevBtn">◀ まえ</button>
       <p class="problem-title" id="problemTitle"></p>
-      <button type="button" class="nav-btn" id="nextBtn">つぎの もんだい ▶</button>
+      <button type="button" class="nav-btn" id="nextBtn">つぎ ▶</button>
     </div>
 
     <div class="layout">
       <section aria-label="マスめ">
         <div class="stage-head">
           <span class="stage-theme" id="stageThemeLabel"></span>
-          <button type="button" class="change-mon-btn" id="changeMonBtn">📖 モンスターを かえる</button>
+          <button type="button" class="change-mon-btn" id="changeMonBtn">📖🔄</button>
         </div>
         <div class="board-frame" id="boardFrame">
           <div class="board-deco" id="boardDeco" aria-hidden="true"></div>
@@ -719,11 +724,11 @@
             </div>
           </div>
         </div>
-        <div class="message" id="message" role="status" aria-live="polite">めいれいを えらんでね</div>
+        <div class="message" id="message" role="status" aria-live="polite">👆 えらんでね</div>
       </section>
 
       <section aria-label="めいれいと プログラム">
-        <p class="panel-title">① めいれいを えらぶ</p>
+        <p class="panel-title">① 👆</p>
         <div class="commands">
           <button type="button" class="cmd cmd-up" data-dir="up"><span class="arrow" aria-hidden="true">↑</span>うえに すすむ</button>
           <button type="button" class="cmd cmd-right" data-dir="right"><span class="arrow" aria-hidden="true">→</span>みぎに すすむ</button>
@@ -733,24 +738,24 @@
 
         <div class="program-box">
           <div class="program-head">
-            <p class="panel-title">② プログラム</p>
+            <p class="panel-title">② ▶️</p>
             <span class="program-count" id="programCount"></span>
           </div>
           <div class="chips" id="chips"></div>
-          <div class="empty-note" id="emptyNote">まだ なにも ないよ。うえの ボタンを おしてね。</div>
+          <div class="empty-note" id="emptyNote">👆 ↑</div>
         </div>
 
         <div class="actions">
           <button type="button" class="start-btn" id="startBtn">▶ すたあと</button>
-          <button type="button" class="sub-btn" id="deleteOneBtn">ひとつ けす</button>
-          <button type="button" class="sub-btn" id="deleteAllBtn">ぜんぶ けす</button>
+          <button type="button" class="sub-btn" id="deleteOneBtn">🗑️ 1つ</button>
+          <button type="button" class="sub-btn" id="deleteAllBtn">🗑️ ぜんぶ</button>
         </div>
 
         <div class="controls-row">
           <div class="speed">
-            <label for="speed">ゆっくり</label>
+            <label for="speed">🐢</label>
             <input type="range" id="speed" min="1" max="5" step="1" value="3" aria-label="すすむ はやさ" />
-            <label for="speed">はやく</label>
+            <label for="speed">🐇</label>
           </div>
           <button type="button" class="sound-btn" id="bgmBtn" aria-pressed="false">
             <span aria-hidden="true">🎵</span><span id="bgmLabel">BGM なし</span>
@@ -762,23 +767,16 @@
       </section>
     </div>
 
-    <div class="howto">
-      <ol>
-        <li>「うえに すすむ」などの ボタンを おして、めいれいを ならべよう。</li>
-        <li>「すたあと」を おすと、ならべた じゅんばんに うごくよ。</li>
-        <li>きに ぶつからないように、⭐ほしを あつめて ゴールの 大きな ほしまで つれていこう！</li>
-        <li>⭐ほしが たまると ストアで モンスターを ゲットできるよ。ほしは へらないよ！ ずかんで えらんで つかおう！</li>
-      </ol>
-    </div>
+    <div class="howto howto-icons" aria-label="あそびかた">①👆 ②▶️ ③⭐🏁 ④🛒🐉</div>
   </main>
   <section class="dark-card view" id="zukanView" aria-label="モンスターずかん">
     <h2>📖 モンスターずかん</h2>
-    <p class="dark-sub">カードを おすと すぐ チェンジ！ 🔍で つよさが 見られるよ</p>
-    <button type="button" class="back-game-btn">🎮 ゲームに もどる</button>
-    <p class="quick-label">⚡ クイック チェンジ（ゲットずみ）</p>
+    <p class="dark-sub">👆🔄　🔍💪</p>
+    <button type="button" class="back-game-btn">🎮 もどる</button>
+    <p class="quick-label">⚡🔄</p>
     <div class="quick-bar" id="quickBar"></div>
     <div class="sort-bar" role="group" aria-label="ならびかえ">
-      <span class="sort-label">ならびかえ</span>
+      <span class="sort-label">⇅</span>
       <button type="button" class="sort-btn" data-sort="rare">★ レア順</button>
       <button type="button" class="sort-btn" data-sort="power">つよさ順</button>
       <button type="button" class="sort-btn" data-sort="price">⭐ たまる順</button>
@@ -788,15 +786,15 @@
     <div class="title-panel" id="titlePanel"></div>
     <div class="mon-grid" id="zukanGrid"></div>
     <div id="zukanDetail"></div>
-    <button type="button" class="back-game-btn">🎮 ゲームに もどる</button>
+    <button type="button" class="back-game-btn">🎮 もどる</button>
   </section>
 
   <section class="dark-card view" id="storeView" aria-label="モンスターストア">
     <h2>🛒 モンスターストア</h2>
-    <p class="dark-sub">⭐ほしが たまったら モンスターを ゲットできるよ。ほしは へらないよ！</p>
-    <button type="button" class="back-game-btn">🎮 ゲームに もどる</button>
+    <p class="dark-sub">⭐たまる → 🎉ゲット（⭐へらない）</p>
+    <button type="button" class="back-game-btn">🎮 もどる</button>
     <div class="mon-grid" id="storeGrid"></div>
-    <button type="button" class="back-game-btn">🎮 ゲームに もどる</button>
+    <button type="button" class="back-game-btn">🎮 もどる</button>
   </section>
 </div>
 
@@ -939,6 +937,7 @@
   var RARITY = {lion:1,gorilla:1,croc:2,hippo:2,eagle:2,elephant:2,polarbear:3,shark:3,triceratops:3,unicorn:3,trex:4,phoenix:4,cerberus:4,seiryu:5,firedrake:5,ouryu:5};
   var RARE_LABEL = ["","レア","レア","スーパーレア","ウルトラレア","🌈 レジェンド"];
   function rareBadge(mon){ var r=RARITY[mon.id]||1; return '<div class="rare-badge">'+"★".repeat(r)+" "+RARE_LABEL[r]+'</div>'; }
+  function powerBar(mon){ return '<div class="power-bar" aria-hidden="true"><div class="power-fill" style="width:'+Math.max(4,mon.price)+'%"></div></div>'; }
   var SKILLS = {
     lion:{name:"サバンナロア！",fx:"🦁",kind:"roar"}, gorilla:{name:"ジャングルスマッシュ！",fx:"💥",kind:"hit"},
     croc:{name:"デスロールバイト！",fx:"🌀",kind:"water"}, hippo:{name:"リバークラッシュ！",fx:"💦",kind:"water"},
@@ -956,14 +955,14 @@
     var dragons = ["seiryu","firedrake","ouryu"].filter(function(id){return isOwned(id);}).length;
     var wins = save.wins || 0;
     return [
-      {name:"🏅 ぼうけんしゃ", cond:"はじめから", done:true, prog:""},
-      {name:"🦁 モンスターハンター", cond:"モンスターを 5たい ゲット", done:owned>=5, prog:owned+" / 5たい"},
-      {name:"⭐ ほしあつめ めいじん", cond:"もんだいを 10こ クリア", done:clears>=10, prog:clears+" / 10こ"},
-      {name:"⚔️ バトルチャンピオン", cond:"バトルに 5かい かつ", done:wins>=5, prog:wins+" / 5かい"},
-      {name:"🐲 ドラゴンテイマー", cond:"ドラゴン（青龍・ファイヤードレイク・応龍）を 1たい ゲット", done:dragons>=1, prog:dragons+" / 1たい"},
-      {name:"🏆 ぜんクリア マスター", cond:"もんだいを ぜんぶ（50こ）クリア", done:clears>=50, prog:clears+" / 50こ"},
-      {name:"🐉 ドラゴンマスター", cond:"ドラゴンを 3たい ぜんぶ ゲット", done:dragons>=3, prog:dragons+" / 3たい"},
-      {name:"👑 コンプリートキング", cond:"モンスターを ぜんぶ（16たい）ゲット", done:owned>=16, prog:owned+" / 16たい"}
+      {name:"🏅 ぼうけんしゃ", cond:"🏁", done:true, prog:""},
+      {name:"🦁 モンスターハンター", cond:"🦁 5たい", done:owned>=5, prog:owned+" / 5たい"},
+      {name:"⭐ ほしあつめ めいじん", cond:"🎮 10こ", done:clears>=10, prog:clears+" / 10こ"},
+      {name:"⚔️ バトルチャンピオン", cond:"⚔️ 5かい", done:wins>=5, prog:wins+" / 5かい"},
+      {name:"🐲 ドラゴンテイマー", cond:"🐲 1たい", done:dragons>=1, prog:dragons+" / 1たい"},
+      {name:"🏆 ぜんクリア マスター", cond:"🎮 50こ", done:clears>=50, prog:clears+" / 50こ"},
+      {name:"🐉 ドラゴンマスター", cond:"🐉 3たい", done:dragons>=3, prog:dragons+" / 3たい"},
+      {name:"👑 コンプリートキング", cond:"🦁 16たい", done:owned>=16, prog:owned+" / 16たい"}
     ];
   }
   function titleOf(){
@@ -1413,7 +1412,7 @@
     if (announce) {
       setMessage(cleared[index]
         ? "クリアずみ！ もういちど あそんでも いいよ"
-        : "めいれいを えらんでね");
+        : "👆 えらんでね");
     }
   }
 
@@ -1443,7 +1442,7 @@
   function run() {
     var program = programs[current].slice();
     if (!program.length) {
-      setMessage("めいれいを ならべてから おしてね", "bad");
+      setMessage("👆 さきに ならべてね", "bad");
       soundBump();
       return;
     }
@@ -1482,7 +1481,7 @@
           characterEl.classList.add("bumped");
           boardFrameEl.classList.remove("shake"); void boardFrameEl.offsetWidth; boardFrameEl.classList.add("shake");
           soundBump();
-          setMessage("かべに ぶつかった！", "bad");
+          setMessage("💥 かべ！", "bad");
           await sleep(650);
           break;
         }
@@ -1492,7 +1491,7 @@
           characterEl.classList.add("bumped");
           boardFrameEl.classList.remove("shake"); void boardFrameEl.offsetWidth; boardFrameEl.classList.add("shake");
           soundBump();
-          setMessage("かべに ぶつかった！", "bad");
+          setMessage("💥 かべ！", "bad");
           await sleep(650);
           break;
         }
@@ -1552,7 +1551,7 @@
 
       chipEls.forEach(function (chip) { chip.classList.remove("running"); });
       if (messageEl.textContent.indexOf("いくぞ！") >= 0) {
-        setMessage("おわり。ゴールは ほしの ところだよ");
+        setMessage("🏁 ⭐の ところへ！");
       }
       running = false;
       setControlsEnabled(true);
@@ -1565,7 +1564,7 @@
       if (running) return;
       var program = programs[current];
       if (program.length >= MAX_COMMANDS) {
-        setMessage("めいれいは " + MAX_COMMANDS + "こまでだよ", "bad");
+        setMessage("⚠️ " + MAX_COMMANDS + "こまで", "bad");
         soundBump();
         return;
       }
@@ -1573,7 +1572,7 @@
       soundButton(btn.getAttribute("data-dir"));
       resetPosition();
       renderChips(true);
-      setMessage("めいれいが " + program.length + "こ。まだ ならべられるよ");
+      setMessage("👆 " + program.length + "こ");
     });
   });
 
@@ -1583,7 +1582,7 @@
     soundDelete();
     resetPosition();
     renderChips(false);
-    setMessage(programs[current].length ? "ひとつ けしたよ" : "めいれいを えらんでね");
+    setMessage(programs[current].length ? "🗑️ 1つ" : "👆 えらんでね");
   });
 
   deleteAllBtn.addEventListener("click", function () {
@@ -1592,7 +1591,7 @@
     soundDelete();
     resetPosition();
     renderChips(false);
-    setMessage("ぜんぶ けしたよ。めいれいを えらんでね");
+    setMessage("🗑️ ぜんぶ　👆えらんでね");
   });
 
   startBtn.addEventListener("click", function () {
@@ -1672,14 +1671,16 @@
     var rare = RARITY[mon.id] || 1;
     var titles = titleList(), cur = titleOf(), next = null;
     for (var i = 0; i < titles.length; i++) { if (!titles[i].done) { next = titles[i]; break; } }
+    var np = next && next.prog ? next.prog.match(/(\d+) \/ (\d+)/) : null;
+    var npct = np ? Math.min(100, Math.round(np[1]/np[2]*100)) : 100;
     panel.innerHTML =
-      '<div class="status-box"><div class="st-head">🐾 ' + mon.name + '　' + "★".repeat(rare) + ' ' + RARE_LABEL[rare] + '</div>' +
-      '<div class="st-sub">⚔️ つよさは ⭐"+mon.price+"こ！ ストアで ゲットに ひつような ⭐ほしの かずが、そのまま つよさだよ！<br>ひっさつ：' +
-      (SKILLS[mon.id] ? SKILLS[mon.id].name : "") + '</div></div>' +
-      '<div class="status-box gold"><div class="st-head">🏅 しょうごう：' + cur + '</div>' +
+      '<div class="status-box"><div class="st-head">🐾 ' + mon.name + '　' + "★".repeat(rare) + '</div>' +
+      '<div class="st-sub">💪 ⭐' + mon.price + 'こ　✨' + (SKILLS[mon.id] ? SKILLS[mon.id].name : "") + '</div>' + powerBar(mon) + '</div>' +
+      '<div class="status-box gold"><div class="st-head">' + cur + '</div>' +
       '<div class="st-sub">' + (next
-        ? 'つぎは ' + next.name + '<br>じょうけん：' + next.cond + '（いま ' + next.prog + '）'
-        : '👑 ぜんぶの しょうごうを ゲットした！') + '</div></div>';
+        ? '➡️ ' + next.name + '　' + next.cond + '　' + next.prog
+        : '👑 コンプリート！') + '</div>' +
+      '<div class="prog-bar"><div class="prog-fill" style="width:' + npct + '%"></div></div></div>';
   }
   function radarSvg(mon) {
     var cx=110, cy=105, R=78, pts=[], grid="";
@@ -1731,21 +1732,21 @@
       ov.className = "battle-overlay";
       ov.innerHTML = '<div class="battle-box"><h3>⚔️ バトル！</h3>' +
         '<div class="battle-appear">👹 てきの '+enemy.name+' が あらわれた！</div>' +
-        '<div class="battle-sub">つよさは ストアの ⭐ほしの かず！ '+mon.name+' ⭐'+mon.price+'こ VS てきの '+enemy.name+' ⭐'+enemy.price+'こ</div>' +
+        '<div class="battle-sub">💪 ⭐'+mon.price+'こ　VS　⭐'+enemy.price+'こ</div>' +
         '<div class="battle-stage">' +
         '<div class="fighter mine" id="myFighter"><div class="side-badge">🔵 じぶん</div>' +
         '<div class="img-wrap"><img src="'+imgSrc(mon.id,"token")+'" alt="'+mon.name+'" /></div>' +
-        '<div class="fname">'+mon.name+'</div><div class="fpower">💪 つよさ ⭐'+mon.price+'こ</div><div class="hp-label">HP</div>' +
+        '<div class="fname">'+mon.name+'</div><div class="fpower">💪 ⭐'+mon.price+'こ</div>'+powerBar(mon)+'<div class="hp-label">HP</div>' +
         '<div class="hpbar"><div class="hpfill" id="myHpFill" style="width:100%"></div></div><div class="hp-text" id="myHpText"></div></div>' +
         '<div class="vs">VS</div>' +
         '<div class="fighter enemy" id="enFighter"><div class="side-badge">🔴 てき</div>' +
         '<div class="img-wrap"><img src="'+imgSrc(enemy.id,"token")+'" alt="てきの '+enemy.name+'" /></div>' +
-        '<div class="fname">👹 '+enemy.name+'</div><div class="fpower">💪 つよさ ⭐'+enemy.price+'こ</div><div class="hp-label">HP</div>' +
+        '<div class="fname">👹 '+enemy.name+'</div><div class="fpower">💪 ⭐'+enemy.price+'こ</div>'+powerBar(enemy)+'<div class="hp-label">HP</div>' +
         '<div class="hpbar"><div class="hpfill" id="enHpFill" style="width:100%"></div></div><div class="hp-text" id="enHpText"></div></div>' +
-        '</div><div class="battle-log" id="battleLog">てきの '+enemy.name+' を やっつけよう！ こうげき しよう！</div>' +
+        '</div><div class="battle-log" id="battleLog">⚔️ こうげき！</div>' +
         '<div class="battle-btns"><button type="button" class="attack-btn" id="attackBtn">⚔️ こうげき</button>' +
-        '<button type="button" class="special-btn" id="specialBtn">✨ ひっさつわざ（1かい）</button></div>' +
-        '<button type="button" class="battle-close-btn" id="battleClose">にげる（ペナルティ なし）</button></div>';
+        '<button type="button" class="special-btn" id="specialBtn">✨ ひっさつ</button></div>' +
+        '<button type="button" class="battle-close-btn" id="battleClose">🏃 にげる</button></div>';
       document.body.appendChild(ov);
       var log = ov.querySelector("#battleLog");
       function draw(){
@@ -1781,7 +1782,7 @@
           var bonus = 2 + (gotStars>=3?1:0);
           save.stars += bonus; save.wins = (save.wins||0)+1; persist(); updateTopbar();
           soundFanfare(); confetti();
-          log.textContent = "🎉 かち！ "+enemy.name+"に かった！ ボーナス ⭐+"+bonus+"（ぜんぶで "+save.stars+"こ）";
+          log.textContent = "🎉 かち！ ⭐+"+bonus+"（⭐"+save.stars+"）";
           ov.querySelector("#attackBtn").disabled = true;
           ov.querySelector("#specialBtn").disabled = true;
           var cb = ov.querySelector("#battleClose");
@@ -1796,7 +1797,7 @@
         log.textContent = enemy.name+"の こうげき！ "+edmg+" ダメージ！";
         await sleep(650);
         if (myHp <= 0){
-          log.textContent = "まけちゃった… でも だいじょうぶ！ もういちど たたかえるよ。";
+          log.textContent = "😢 まけ… 🔄もういちど！";
           var ab = ov.querySelector("#attackBtn");
           ab.textContent = "🔄 もういちど たたかう";
           ov.querySelector("#specialBtn").disabled = true;
@@ -1804,7 +1805,7 @@
             myHp = myMax; enHp = enMax; specialLeft = true;
             ov.querySelector("#specialBtn").disabled = false;
             ab.textContent = "⚔️ こうげき"; ab.onclick = function(){ turn(false); };
-            draw(); log.textContent = "リベンジ！ こんどこそ かとう！";
+            draw(); log.textContent = "🔥 リベンジ！";
           };
         }
         busy = false;
@@ -1841,7 +1842,7 @@
       chip.type = "button";
       chip.className = "quick-chip" + (save.selected===mon.id ? " selected" : "");
       chip.innerHTML = '<img src="'+imgSrc(mon.id,"token")+'" alt="" /><span>'+mon.name+'</span>' +
-        (save.selected===mon.id ? '<span>⭐つかってる</span>' : '<span>タップで チェンジ</span>');
+        (save.selected===mon.id ? '<span>⭐</span>' : '<span>🔄</span>');
       chip.addEventListener("click", function(){ switchMonster(mon.id, chip); renderZukan(); });
       quick.appendChild(chip);
     });
@@ -1851,15 +1852,17 @@
     var tp = document.getElementById("titlePanel");
     if (tp) {
       var curTitle = titleOf();
-      tp.innerHTML = "<h3>🏅 しょうごうと じょうけん</h3>" + titleList().map(function (t) {
+      tp.innerHTML = "<h3>🏅</h3>" + titleList().map(function (t) {
         return '<div class="title-row' + (t.done ? " done" : "") + (t.name === curTitle ? " current" : "") + '">' +
           '<span>' + (t.done ? "✅" : "🔒") + '</span><span class="t-name">' + t.name +
-          (t.name === curTitle ? "（いま）" : "") + '</span><span class="t-cond">' + t.cond + '</span>' +
-          (t.prog ? '<span class="t-prog">' + t.prog + '</span>' : "") + '</div>';
+          (t.name === curTitle ? " ⭐" : "") + '</span><span class="t-cond">' + t.cond + '</span>' +
+          (t.prog ? '<span class="t-prog">' + t.prog + '</span>' : "") +
+          (function(){ var m=t.prog?t.prog.match(/(\d+) \/ (\d+)/):null; var pct=t.done?100:(m?Math.min(100,Math.round(m[1]/m[2]*100)):0);
+            return '<span class="prog-bar"><span class="prog-fill" style="display:block;width:'+pct+'%"></span></span>'; })() + '</div>';
       }).join("");
     }
     var countEl2 = document.getElementById("zukanCount");
-    if (countEl2) countEl2.textContent = "ゲットずみ " + save.owned.length + " / " + MONSTERS.length + " たい";
+    if (countEl2) countEl2.textContent = "✅ " + save.owned.length + " / " + MONSTERS.length;
     var grid = document.getElementById("zukanGrid");
     grid.innerHTML = "";
     grid.className = "";
@@ -1872,8 +1875,8 @@
       card.innerHTML = rareBadge(mon) + (selected ? '<div class="use-badge">⭐ つかってる！</div>' : '') +
         '<img src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" loading="lazy" />' +
         '<div class="mon-name">'+(owned?mon.name:"？？？")+'</div>' +
-        (owned ? '<div class="owned-tag">'+(selected?"いま つかってる！":"✅ ゲットずみ")+'</div><div class="mon-price">💪 つよさ ⭐'+mon.price+'こ</div>'
-               : '<div class="mon-price">💪 つよさ ⭐'+mon.price+'こ<br>⭐'+mon.price+'こ たまったら ゲットできる</div>') +
+        (owned ? '<div class="owned-tag">'+(selected?"⭐":"✅")+'</div><div class="mon-price">💪 ⭐'+mon.price+'こ</div>'+powerBar(mon)
+               : '<div class="mon-price">💪 ⭐'+mon.price+'こ　🔒⭐'+mon.price+'</div>'+powerBar(mon)) +
         '<div class="card-btns">' +
         (owned
           ? '<button type="button" class="card-use-btn"'+(selected?" disabled":"")+'>'+(selected?"⭐ つかってる":"🔄 つかう")+'</button>'
@@ -1913,10 +1916,10 @@
         .sort(function (a,b) { return b.price - a.price; });
       var restMons = MONSTERS.filter(function (mon) { return !isOwned(mon.id); })
         .sort(function (a,b) { return a.price - b.price; });
-      addSection('⭐ ゲットずみ（つよい じゅん）', ownedMons, "");
-      addSection('🔒 まだ ゲットしてない', restMons, "");
+      addSection('💪⭐ おおい じゅん', ownedMons, "");
+      addSection('🔒', restMons, "");
     } else if (zukanSort === "price") {
-      addSection('⭐ すくない ほしで ゲットできる じゅん', MONSTERS.slice().sort(function (a,b) { return a.price - b.price; }), "");
+      addSection('⭐ すくない じゅん', MONSTERS.slice().sort(function (a,b) { return a.price - b.price; }), "");
     } else {
       addSection('あいうえお じゅん', MONSTERS.slice().sort(function (a,b) { return a.name.localeCompare(b.name, "ja"); }), "");
     }
@@ -1926,9 +1929,9 @@
     box.innerHTML = '<div class="detail'+(owned?"":" silhouette")+'">' +
       '<img src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" />' +
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
-      '<p>'+(owned?mon.desc:"⭐ほしが "+mon.price+"こ たまったら ストアで ゲットできるよ。ほしは へらないよ。どんな モンスターかな？")+'</p>' +
+      '<p>'+(owned?mon.desc.split("。")[0]+"。":"🔒 ⭐"+mon.price)+'</p>' +
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
-      '<p>💪 つよさ ⭐'+mon.price+'こ（ストアで ゲットに ひつような ⭐ほしの かず）</p>' +
+      '<p>💪 ⭐'+mon.price+'こ</p>' + powerBar(mon) +
       radarSvg(mon) +
       (owned ? '<button type="button" class="use-btn" id="useBtn">'+(save.selected===mon.id?"⭐ いま つかってる！":mon.name+"を つかう")+'</button>' : '') +
       '</div></div>';
@@ -1949,8 +1952,8 @@
       card.className = "mon-card rare-" + (RARITY[mon.id]||1) + (save.selected===mon.id ? " selected" : "") + (justBoughtId===mon.id ? " just-bought" : "");
       card.innerHTML = rareBadge(mon) + '<img src="'+imgSrc(mon.id,"card")+'" alt="'+mon.name+'" loading="lazy" />' +
         '<div class="mon-name">'+mon.name+'</div>' +
-        (owned ? '<div class="owned-tag">ゲットずみ</div><div class="mon-price">💪 つよさ ⭐'+mon.price+'こ</div>'
-               : '<div class="mon-price">💪 つよさ ⭐'+mon.price+'こ<br>⭐'+mon.price+'こ たまったら ゲットできる</div>');
+        (owned ? '<div class="owned-tag">✅</div><div class="mon-price">💪 ⭐'+mon.price+'こ</div>'+powerBar(mon)
+               : '<div class="mon-price">💪 ⭐'+mon.price+'こ　🔒⭐'+mon.price+'</div>'+powerBar(mon));
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "buy-btn";
       if (owned) {
