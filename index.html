@@ -766,7 +766,7 @@
         <li>「うえに すすむ」などの ボタンを おして、めいれいを ならべよう。</li>
         <li>「すたあと」を おすと、ならべた じゅんばんに うごくよ。</li>
         <li>きに ぶつからないように、⭐ほしを あつめて ゴールの 大きな ほしまで つれていこう！</li>
-        <li>あつめた ほしで ストアの モンスターを 買えるよ。ずかんで えらんで つかおう！</li>
+        <li>⭐ほしが たまると ストアで モンスターを ゲットできるよ。ほしは へらないよ！ ずかんで えらんで つかおう！</li>
       </ol>
     </div>
   </main>
@@ -780,7 +780,7 @@
       <span class="sort-label">ならびかえ</span>
       <button type="button" class="sort-btn" data-sort="rare">★ レア順</button>
       <button type="button" class="sort-btn" data-sort="power">つよさ順</button>
-      <button type="button" class="sort-btn" data-sort="price">⭐ ねだん順</button>
+      <button type="button" class="sort-btn" data-sort="price">⭐ たまる順</button>
       <button type="button" class="sort-btn" data-sort="name">名前順</button>
     </div>
     <p class="zukan-count" id="zukanCount"></p>
@@ -792,7 +792,7 @@
 
   <section class="dark-card view" id="storeView" aria-label="モンスターストア">
     <h2>🛒 モンスターストア</h2>
-    <p class="dark-sub">あつめた ⭐ほしで モンスターを 買おう！</p>
+    <p class="dark-sub">⭐ほしが たまったら モンスターを ゲットできるよ。ほしは へらないよ！</p>
     <button type="button" class="back-game-btn">🎮 ゲームに もどる</button>
     <div class="mon-grid" id="storeGrid"></div>
     <button type="button" class="back-game-btn">🎮 ゲームに もどる</button>
@@ -1673,7 +1673,7 @@
     for (var i = 0; i < titles.length; i++) { if (!titles[i].done) { next = titles[i]; break; } }
     panel.innerHTML =
       '<div class="status-box"><div class="st-head">🐾 ' + mon.name + '　' + "★".repeat(rare) + ' ' + RARE_LABEL[rare] + '</div>' +
-      '<div class="st-sub">⚔️ バトルの つよさは モンスターの レア度と、あつめた⭐ほしの かずで きまるよ！<br>ひっさつ：' +
+      '<div class="st-sub">⚔️ バトルの つよさは モンスターの ★のかずで きまるよ！<br>ひっさつ：' +
       (SKILLS[mon.id] ? SKILLS[mon.id].name : "") + '</div></div>' +
       '<div class="status-box gold"><div class="st-head">🏅 しょうごう：' + cur + '</div>' +
       '<div class="st-sub">' + (next
@@ -1723,14 +1723,14 @@
       var enemy = pickEnemy(mon);
       var rare = RARITY[mon.id] || 1;
       var myMax = 100 + rare*12, myHp = myMax;
-      var enMax = 90 + Math.min(80, current*2) + (RARITY[enemy.id]||1)*8, enHp = enMax;
+      var enMax = 100 + (RARITY[enemy.id]||1)*12, enHp = enMax;
       var specialLeft = true, busy = false, finished = false, winMsg = "";
       bgmBattle = true; if (save.bgm && soundOn) refreshBgm();
       var ov = document.createElement("div");
       ov.className = "battle-overlay";
       ov.innerHTML = '<div class="battle-box"><h3>⚔️ バトル！</h3>' +
         '<div class="battle-appear">👹 てきの '+enemy.name+' が あらわれた！</div>' +
-        '<div class="battle-sub">あつめた⭐'+gotStars+'こで こうげきりょく アップ！</div>' +
+        '<div class="battle-sub">'+mon.name+' の つよさは '+"★".repeat(rare)+' ！ ★が おおいほど つよいよ</div>' +
         '<div class="battle-stage">' +
         '<div class="fighter mine" id="myFighter"><div class="side-badge">🔵 じぶん</div>' +
         '<div class="img-wrap"><img src="'+imgSrc(mon.id,"token")+'" alt="'+mon.name+'" /></div>' +
@@ -1766,8 +1766,8 @@
       function anim(id, cls){ var el=ov.querySelector(id); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
       async function turn(isSpecial){
         if (busy || finished) return; busy = true;
-        var dmg = isSpecial ? 35 + gotStars*10 + rare*7
-                            : 18 + gotStars*10 + rare*5 + Math.floor(Math.random()*11);
+        var dmg = isSpecial ? 35 + rare*7
+                            : 18 + rare*5 + Math.floor(Math.random()*11);
         if (isSpecial){ specialLeft=false; ov.querySelector("#specialBtn").disabled=true;
           var sk=SKILLS[mon.id]; soundEffect(sk?sk.kind:"magic");
           log.textContent = mon.name+"の "+(sk?sk.name:"ひっさつわざ！");
@@ -1872,7 +1872,7 @@
         '<img src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" loading="lazy" />' +
         '<div class="mon-name">'+(owned?mon.name:"？？？")+'</div>' +
         (owned ? '<div class="owned-tag">'+(selected?"いま つかってる！":"✅ ゲットずみ")+'</div>'
-               : '<div class="mon-price">⭐ '+mon.price+'（ストア）</div>') +
+               : '<div class="mon-price">⭐ '+mon.price+'こ たまったら ゲットできる</div>') +
         '<div class="card-btns">' +
         (owned
           ? '<button type="button" class="card-use-btn"'+(selected?" disabled":"")+'>'+(selected?"⭐ つかってる":"🔄 つかう")+'</button>'
@@ -1915,7 +1915,7 @@
       addSection('⭐ ゲットずみ（つよい じゅん）', ownedMons, "");
       addSection('🔒 まだ ゲットしてない', restMons, "");
     } else if (zukanSort === "price") {
-      addSection('⭐ ねだんが やすい じゅん', MONSTERS.slice().sort(function (a,b) { return a.price - b.price; }), "");
+      addSection('⭐ すくない ほしで ゲットできる じゅん', MONSTERS.slice().sort(function (a,b) { return a.price - b.price; }), "");
     } else {
       addSection('あいうえお じゅん', MONSTERS.slice().sort(function (a,b) { return a.name.localeCompare(b.name, "ja"); }), "");
     }
@@ -1925,7 +1925,7 @@
     box.innerHTML = '<div class="detail'+(owned?"":" silhouette")+'">' +
       '<img src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" />' +
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
-      '<p>'+(owned?mon.desc:"ストアで ⭐"+mon.price+" で 買えるよ。どんな モンスターかな？")+'</p>' +
+      '<p>'+(owned?mon.desc:"⭐ほしが "+mon.price+"こ たまったら ストアで ゲットできるよ。ほしは へらないよ。どんな モンスターかな？")+'</p>' +
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
       radarSvg(mon) +
       (owned ? '<button type="button" class="use-btn" id="useBtn">'+(save.selected===mon.id?"⭐ いま つかってる！":mon.name+"を つかう")+'</button>' : '') +
@@ -1948,18 +1948,17 @@
       card.innerHTML = rareBadge(mon) + '<img src="'+imgSrc(mon.id,"card")+'" alt="'+mon.name+'" loading="lazy" />' +
         '<div class="mon-name">'+mon.name+'</div>' +
         (owned ? '<div class="owned-tag">ゲットずみ</div>'
-               : '<div class="mon-price">⭐ '+mon.price+'</div>');
+               : '<div class="mon-price">⭐ '+mon.price+'こ たまったら ゲットできる</div>');
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "buy-btn";
       if (owned) {
         btn.textContent = save.selected===mon.id ? "⭐ つかってる！" : "🔄 つかう";
         btn.addEventListener("click", function(){ switchMonster(mon.id, card); renderStore(); });
       } else {
-        btn.textContent = save.stars >= mon.price ? "⭐"+mon.price+" で かう" : "ほしが たりない";
+        btn.textContent = save.stars >= mon.price ? "🎉 ゲットする！" : "⭐ あと "+(mon.price-save.stars)+"こ";
         btn.disabled = save.stars < mon.price;
         btn.addEventListener("click", function(){
           if (save.stars < mon.price || isOwned(mon.id)) return;
-          save.stars -= mon.price;
           save.owned.push(mon.id);
           save.selected = mon.id;
           persist(); updateTopbar(); renderBoard(); soundBuy(); confetti();
