@@ -48,7 +48,6 @@
     color: #14507e;
     text-shadow: 0 3px 0 #ffffff, 0 6px 14px rgba(20,80,126,.25);
   }
-  .subtitle { margin: 6px 0 0; font-size: clamp(14px, 3.4vw, 18px); font-weight: 700; color: #2c6b96; }
 
   .card {
     background: #ffffff;
@@ -409,8 +408,6 @@
   .menu-zukan{background:linear-gradient(180deg,#7b2ff7,#4a148c);box-shadow:0 6px 0 #31105e}
   .menu-store{background:linear-gradient(180deg,#f59a23,#e65100);box-shadow:0 6px 0 #a83c00}
   .menu-game{background:linear-gradient(180deg,#35b558,#1b7a38);box-shadow:0 6px 0 #125c29}
-  .current-mon{display:flex;align-items:center;gap:10px;background:#1b2340;color:#fff;font-weight:900;border-radius:999px;padding:5px 18px 5px 5px;border:3px solid #7fd4f7}
-  .current-mon img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid #ffd23e}
   .view{display:none}
   .view.active{display:block}
   .dark-card{background:linear-gradient(180deg,#141a33,#232c52);border-radius:28px;box-shadow:0 14px 34px rgba(0,0,0,.4);padding:clamp(14px,3vw,26px);color:#fff}
@@ -449,8 +446,6 @@
 
   /* ---- キャラきりかえ・テーマ ---- */
   .menu-btn.active{outline:4px solid #fff;outline-offset:2px;filter:brightness(1.18)}
-  button.current-mon{cursor:pointer;font-family:inherit}
-  button.current-mon:active{transform:scale(.96)}
   .stage-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
   .stage-theme{font-weight:900;font-size:16px;color:#14507e;background:#fff;border:3px solid var(--theme-accent);border-radius:999px;padding:7px 16px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
   .change-mon-btn{min-height:50px;border:none;border-radius:999px;padding:8px 20px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#7b2ff7,#4a148c);box-shadow:0 5px 0 #31105e}
@@ -485,7 +480,6 @@
   .go-overlay .go-text{text-shadow:0 4px 0 rgba(0,0,0,.55),0 0 26px var(--theme-glow),0 8px 22px rgba(0,0,0,.6)}
 
   /* ---- 必殺技・バトル・レア・称号 ---- */
-  .title-badge{background:linear-gradient(180deg,#ffd23e,#f59a23);color:#5a3800;font-weight:900;border-radius:999px;padding:10px 20px;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.35);font-size:16px}
   .rare-badge{position:absolute;top:8px;right:8px;z-index:2;font-weight:900;font-size:13px;border-radius:999px;padding:4px 10px;color:#fff;background:rgba(13,18,38,.85);border:2px solid #94a3b8}
   .rare-3{border-color:#38bdf8!important;box-shadow:0 0 14px rgba(56,189,248,.8)}
   .rare-4{border-color:#c084fc!important;box-shadow:0 0 18px rgba(192,132,252,.95)}
@@ -537,7 +531,6 @@
     radial-gradient(ellipse 42% 26% at 94% 18%,rgba(56,189,248,.22) 0%,rgba(0,0,0,0) 70%),
     linear-gradient(180deg,#05070f 0%,var(--area-2) 46%,#000 100%)}
   h1{font-weight:900;background:linear-gradient(180deg,#fff7cc 4%,#ffd23e 42%,#f59a23 68%,#b45309 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.85)) drop-shadow(0 0 18px rgba(245,154,35,.55))}
-  .subtitle{color:#ffe9a8;text-shadow:0 2px 0 #000,0 0 14px rgba(255,210,62,.5);letter-spacing:.08em}
   .card{background:linear-gradient(180deg,rgba(20,24,48,.96),rgba(5,7,18,.98));border:3px solid var(--gold);border-radius:26px;box-shadow:0 0 0 2px #000,0 0 34px rgba(245,154,35,.4),inset 0 0 60px rgba(0,0,0,.75);color:#fff}
   .selector-head{color:var(--gold);text-shadow:0 2px 0 #000;font-size:18px}
   .clear-count{color:#7dff9a}
@@ -627,14 +620,6 @@
 
 
   /* ===== バトル敵表示・称号 ===== */
-  button.title-badge{cursor:pointer;font-family:inherit}
-  button.title-badge:active{transform:scale(.95)}
-  .status-panel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-  @media(max-width:640px){.status-panel{grid-template-columns:1fr}}
-  .status-box{background:rgba(0,0,0,.55);border:3px solid #46538a;border-radius:18px;padding:12px 16px;box-shadow:inset 0 0 26px rgba(0,0,0,.8)}
-  .status-box.gold{border-color:var(--gold)}
-  .status-box .st-head{font-weight:900;font-size:17px;color:#ffe9a8;text-shadow:0 2px 0 #000}
-  .status-box .st-sub{font-weight:800;color:#dbe7ff;margin-top:4px;line-height:1.55}
   .title-panel{background:rgba(0,0,0,.5);border:3px solid var(--gold);border-radius:20px;padding:14px 18px;margin:6px 0 20px;box-shadow:inset 0 0 30px rgba(0,0,0,.8)}
   .title-panel h3{margin:0 0 10px;color:var(--gold);font-size:22px;text-shadow:0 2px 0 #000}
   .title-row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;padding:8px 10px;border-radius:12px;font-weight:800;color:#8fa3c8}
@@ -682,7 +667,7 @@
   .record-panel{margin:22px 0 6px;background:rgba(0,0,0,.5);border:3px solid #46538a;border-radius:20px;padding:14px 16px;box-shadow:inset 0 0 26px rgba(0,0,0,.8)}
   .record-panel h3{margin:0 0 10px;color:var(--gold);font-size:20px;text-shadow:0 2px 0 #000}
   .record-row{display:flex;gap:8px;margin:8px 0}
-  .record-row input{flex:1;min-width:0;min-height:52px;border-radius:12px;border:3px solid #46538a;background:#0d1226;color:#ffe9a8;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;font-weight:700;padding:8px 10px;letter-spacing:.05em}
+  .record-row input{flex:1;min-width:0;min-height:52px;text-align:center;border-radius:12px;border:3px solid #46538a;background:#0d1226;color:#ffe9a8;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;font-weight:800;padding:8px 10px;letter-spacing:.08em}
   .record-row input::placeholder{color:#8fa3c8;font-family:inherit}
   .record-row button{min-height:52px;border:none;border-radius:12px;padding:8px 16px;font-family:inherit;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#38bdf8,#075985);box-shadow:0 5px 0 #082f49;white-space:nowrap;cursor:pointer}
   .record-row button:active{transform:scale(.95)}
@@ -701,11 +686,8 @@
 <div class="wrap">
   <header>
     <h1>最強モンスター・プログラミング</h1>
-    <p class="subtitle">⭐ → 🛒 → 🐉</p>
     <div class="topbar">
       <span class="star-bank" id="starBank">⭐ 0</span>
-      <button type="button" class="title-badge" id="titleBadge" aria-label="しょうごうの じょうけんを みる">🏅 ぼうけんしゃ</button>
-      <button type="button" class="current-mon" id="currentMonBtn" aria-label="ずかんで モンスターを かえる"><img id="currentMonImg" alt="" /><span id="currentMonName"></span><span aria-hidden="true">🔄</span></button>
       <button type="button" class="menu-btn menu-game" id="menuGame">🎮 ゲーム</button>
       <button type="button" class="menu-btn menu-zukan" id="menuZukan">📖 ずかん</button>
       <button type="button" class="menu-btn menu-store" id="menuStore">🛒 ストア</button>
@@ -713,7 +695,6 @@
   </header>
 
   <main class="card view active" id="gameView">
-    <div class="status-panel" id="statusPanel" aria-label="いまの じょうたい"></div>
     <div class="selector-head">
       <span>🗺️</span>
       <span class="clear-count" id="clearCount"></span>
@@ -805,18 +786,18 @@
     <div class="mon-grid" id="zukanGrid"></div>
     <div id="zukanDetail"></div>
     <div class="record-panel" id="recordPanel">
-      <h3>🔑 きろく</h3>
+      <h3>🔑</h3>
       <div class="record-row">
         <input type="text" id="recordCodeOut" readonly aria-label="きろくコード" />
         <button type="button" id="copyCodeBtn">📋 コピー</button>
       </div>
       <div class="record-row">
-        <input type="text" id="recordCodeIn" placeholder="🔑 コードを はる" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="きろくコードを いれる" />
+        <input type="text" id="recordCodeIn" placeholder="🔑 はる" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="きろくコードを いれる" />
         <button type="button" id="importCodeBtn">📥 よみこむ</button>
       </div>
       <div class="record-msg" id="recordMsg" role="status" aria-live="polite"></div>
       <div class="record-row record-sub">
-        <button type="button" class="record-link-btn" id="copyLinkBtn">🔗 リンクをコピー</button>
+        <button type="button" class="record-link-btn" id="copyLinkBtn">🔗 きろくリンク</button>
         <span>
           <button type="button" class="reset-cancel-btn" id="resetCancelBtn" hidden>やめる</button>
           <button type="button" class="reset-btn" id="resetBtn">🔄 さいしょから</button>
@@ -966,7 +947,6 @@
     applyArea();
     var deco = document.getElementById("boardDeco");
     if (deco) { var h = ""; for (var i = 0; i < 24; i++) h += "<span>" + (i % 2 ? t[10] : area().deco) + "</span>"; deco.innerHTML = h; }
-    renderStatus();
     var label = document.getElementById("stageThemeLabel");
     if (label) label.textContent = t[11];
   }
@@ -1118,8 +1098,6 @@
   var prevBtn = document.getElementById("prevBtn");
   var nextBtn = document.getElementById("nextBtn");
   var starBankEl = document.getElementById("starBank");
-  var currentMonImg = document.getElementById("currentMonImg");
-  var currentMonName = document.getElementById("currentMonName");
   var characterImg = document.getElementById("characterImg");
   var boardFrameEl = document.getElementById("boardFrame");
   var cmdEls = Array.prototype.slice.call(document.querySelectorAll(".cmd"));
@@ -1680,15 +1658,10 @@
   function updateTopbar() {
     var mon = monsterById(save.selected);
     starBankEl.textContent = "⭐ " + save.stars;
-    currentMonImg.src = imgSrc(mon.id,"token");
-    currentMonImg.alt = mon.name;
-    currentMonName.textContent = mon.name;
     characterImg.src = imgSrc(mon.id,"token");
     characterImg.alt = mon.name;
     applyTheme();
     var t = titleOf();
-    var badge = document.getElementById("titleBadge");
-    if (badge) badge.textContent = t;
     if (save.title && save.title !== t) {
       var tt = document.createElement("div");
       tt.className = "switch-toast";
@@ -1700,24 +1673,6 @@
     if (save.title !== t) { save.title = t; persist(); }
     var label = document.getElementById("stageThemeLabel");
     if (label) label.textContent = area().emoji + " " + area().name + "｜" + mon.name;
-  }
-  function renderStatus() {
-    var panel = document.getElementById("statusPanel");
-    if (!panel) return;
-    var mon = monsterById(save.selected);
-    var rare = RARITY[mon.id] || 1;
-    var titles = titleList(), cur = titleOf(), next = null;
-    for (var i = 0; i < titles.length; i++) { if (!titles[i].done) { next = titles[i]; break; } }
-    var np = next && next.prog ? next.prog.match(/(\d+) \/ (\d+)/) : null;
-    var npct = np ? Math.min(100, Math.round(np[1]/np[2]*100)) : 100;
-    panel.innerHTML =
-      '<div class="status-box"><div class="st-head">🐾 ' + mon.name + '　' + "★".repeat(rare) + '</div>' +
-      '<div class="st-sub">💪 ⭐' + mon.price + 'こ　✨' + (SKILLS[mon.id] ? SKILLS[mon.id].name : "") + '</div>' + powerBar(mon) + '</div>' +
-      '<div class="status-box gold"><div class="st-head">' + cur + '</div>' +
-      '<div class="st-sub">' + (next
-        ? '➡️ ' + next.name + '　' + next.cond + '　' + next.prog
-        : '👑 コンプリート！') + '</div>' +
-      '<div class="prog-bar"><div class="prog-fill" style="width:' + npct + '%"></div></div></div>';
   }
   function radarSvg(mon) {
     var cx=110, cy=105, R=78, pts=[], grid="";
@@ -2029,12 +1984,6 @@
   document.getElementById("menuGame").addEventListener("click", function(){ soundTab(); showView("gameView"); });
   document.getElementById("menuZukan").addEventListener("click", function(){ soundTab(); showView("zukanView"); });
   document.getElementById("menuStore").addEventListener("click", function(){ soundTab(); showView("storeView"); });
-  document.getElementById("currentMonBtn").addEventListener("click", function(){ soundTab(); showView("zukanView"); });
-  document.getElementById("titleBadge").addEventListener("click", function(){
-    soundTab(); showView("zukanView");
-    var tp = document.getElementById("titlePanel");
-    if (tp) setTimeout(function(){ tp.scrollIntoView({behavior:"smooth", block:"start"}); }, 350);
-  });
   document.getElementById("changeMonBtn").addEventListener("click", function(){ soundTab(); showView("zukanView"); });
   Array.prototype.slice.call(document.querySelectorAll(".back-game-btn")).forEach(function(btn){
     btn.addEventListener("click", function(){ soundTab(); showView("gameView"); });
@@ -2055,46 +2004,69 @@
     });
     return crc;
   }
+  function recordHash(n) {
+    var h = n ^ (n >> 32n) ^ (n >> 17n) ^ 0x9e3779b97f4a7c15n;
+    h = (h ^ (h >> 29n)) * 0xbf58476d1ce4e5b9n;
+    h = h ^ (h >> 32n);
+    return Number(h & 1023n);
+  }
   function makeRecordCode() {
-    var bytes = [];
-    function push(v, n) { for (var i = n - 1; i >= 0; i--) bytes.push((v >>> (i * 8)) & 255); }
-    bytes.push(1);
-    push(Math.min(16777215, Math.max(0, Math.floor(save.stars || 0))), 3);
-    push(Math.min(65535, Math.max(0, Math.floor(save.wins || 0))), 2);
-    var mask = 0;
-    MONSTERS.forEach(function (m, i) { if (isOwned(m.id)) mask |= 1 << i; });
-    push(mask, 2);
-    var sel = 0;
-    MONSTERS.forEach(function (m, i) { if (m.id === save.selected) sel = i; });
-    bytes.push(sel | (save.bgm ? 128 : 0));
-    for (var b = 0; b < 7; b++) {
-      var v = 0;
-      for (var i = 0; i < 8; i++) { var idx = b * 8 + i; if (idx < PROBLEMS.length && cleared[idx]) v |= 1 << (7 - i); }
-      bytes.push(v);
+    var stageNum = 0n;
+    for (var i = PROBLEMS.length - 1; i >= 0; i--) {
+      var best = Math.min(3, Math.max(0, (save.best && save.best[i]) || 0));
+      var state = cleared[i] ? best + 1 : 0;
+      stageNum = stageNum * 5n + BigInt(state);
     }
-    for (var b2 = 0; b2 < 13; b2++) {
-      var v2 = 0;
-      for (var j = 0; j < 4; j++) {
-        var idx2 = b2 * 4 + j;
-        var best = idx2 < PROBLEMS.length ? Math.min(3, Math.max(0, (save.best && save.best[idx2]) || 0)) : 0;
-        v2 |= best << (6 - j * 2);
-      }
-      bytes.push(v2);
-    }
-    var crc = recordChecksum(bytes);
-    bytes.push(crc >> 8); bytes.push(crc & 255);
-    var out = "", acc = 0, bits = 0;
-    bytes.forEach(function (byte) {
-      acc = (acc << 8) | byte; bits += 8;
-      while (bits >= 5) { bits -= 5; out += RECORD_ALPHABET[(acc >>> bits) & 31]; }
-      acc &= (1 << bits) - 1;
+    var mask = 0, sel = 0;
+    MONSTERS.forEach(function (m, i) {
+      if (isOwned(m.id)) mask |= 1 << i;
+      if (m.id === save.selected) sel = i;
     });
-    if (bits > 0) out += RECORD_ALPHABET[(acc << (5 - bits)) & 31];
+    var n = stageNum;
+    n = n * 2n + (save.bgm ? 1n : 0n);
+    n = n * 16n + BigInt(sel);
+    n = n * 65536n + BigInt(mask);
+    n = n * 16n + BigInt(Math.min(15, Math.max(0, Math.floor(save.wins || 0))));
+    n = n * 512n + BigInt(Math.min(511, Math.max(0, Math.floor(save.stars || 0))));
+    n = n * 1024n + BigInt(recordHash(n));
+    var out = "";
+    for (var k = 0; k < 32; k++) { out = RECORD_ALPHABET[Number(n & 31n)] + out; n >>= 5n; }
     return out.replace(/(.{4})(?=.)/g, "$1-");
   }
   function parseRecordCode(text) {
     var clean = String(text || "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
-    if (clean.length !== 50) return null;
+    if (clean.length === 50) return parseRecordCodeV1(clean);
+    if (clean.length !== 32) return null;
+    var n = 0n;
+    for (var i = 0; i < clean.length; i++) {
+      var v = RECORD_ALPHABET.indexOf(clean[i]);
+      if (v < 0) return null;
+      n = n * 32n + BigInt(v);
+    }
+    var hash = Number(n & 1023n); n >>= 10n;
+    if (recordHash(n) !== hash) return null;
+    var stars = Number(n % 512n); n /= 512n;
+    var wins = Number(n % 16n); n /= 16n;
+    var mask = Number(n % 65536n); n /= 65536n;
+    var sel = Number(n % 16n); n /= 16n;
+    var bgm = Number(n % 2n) === 1; n /= 2n;
+    if (mask === 0 || sel >= MONSTERS.length || !(mask & (1 << sel))) return null;
+    var limit = 1n;
+    for (var q = 0; q < PROBLEMS.length; q++) limit *= 5n;
+    if (n >= limit) return null;
+    var owned = [];
+    MONSTERS.forEach(function (m, i) { if (mask & (1 << i)) owned.push(m.id); });
+    var clearedArr = [], best = {};
+    for (var s2 = 0; s2 < PROBLEMS.length; s2++) {
+      var state = Number(n % 5n); n /= 5n;
+      clearedArr.push(state > 0);
+      if (state > 1) best[s2] = state - 1;
+    }
+    return { stars: stars, wins: wins, owned: owned,
+             selected: MONSTERS[sel].id, bgm: bgm,
+             cleared: clearedArr, best: best };
+  }
+  function parseRecordCodeV1(clean) {
     var bytes = [], acc = 0, bits = 0;
     for (var i = 0; i < clean.length; i++) {
       var v = RECORD_ALPHABET.indexOf(clean[i]);
@@ -2176,7 +2148,7 @@
   });
   document.getElementById("copyLinkBtn").addEventListener("click", function () {
     soundTab();
-    copyText(GAME_URL, "✅ リンクを コピーした！ ともだちに おくってね");
+    copyText(GAME_URL + "#r=" + makeRecordCode().replace(/-/g, ""), "✅ きろくリンクを コピーした！");
   });
   document.getElementById("recordCodeIn").addEventListener("input", function () {
     pendingRecord = null;
@@ -2200,6 +2172,7 @@
       return;
     }
     applyRecord(pendingRecord);
+    if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
     input.value = "";
     recordMsg("✅ よみこんだ！ つづきから あそべるよ", "ok");
     soundBuy(); confetti();
@@ -2228,6 +2201,21 @@
 
   document.documentElement.style.setProperty("--step-ms", stepMs() + "ms");
   updateTopbar();
+  (function () {
+    var m = /[#&]r=([0-9A-Za-z-]+)/.exec(location.hash || "");
+    if (!m) return;
+    var rec = parseRecordCode(m[1]);
+    if (!rec) return;
+    if (m[1].replace(/-/g, "").toUpperCase() === makeRecordCode().replace(/-/g, "")) return;
+    showView("zukanView");
+    document.getElementById("recordCodeIn").value = m[1];
+    pendingRecord = rec;
+    document.getElementById("importCodeBtn").textContent = "ほんとに よみこむ？";
+    var clears = rec.cleared.filter(Boolean).length;
+    recordMsg("⭐" + rec.stars + "こ　🦁" + rec.owned.length + "たい　🎮" + clears + "こクリア → 📥を おしてね", "");
+    var rp = document.getElementById("recordPanel");
+    if (rp) setTimeout(function () { rp.scrollIntoView({ behavior: "smooth", block: "center" }); }, 350);
+  })();
   refreshBgm();
   selectProblem(0, true);
 })();
