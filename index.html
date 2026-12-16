@@ -1277,6 +1277,7 @@
         <li>やじるしを ならべてね。</li>
         <li>スタートを おすと うごくよ。</li>
         <li>ほしを あつめて ゴールしよう。</li>
+        <li>1つの ステージで ほしは 5こまで。ほし3こ＋ゴール1こ＋バトル1こだよ。</li>
         <li>きと あなは よけてね。</li>
         <li>むらさきの うずは ワープだよ。</li>
         <li>ほしが たまると モンスターが ふえるよ。</li>
@@ -1397,20 +1398,20 @@
   var MONSTERS = [
     {id:"lion",name:"ライオン",price:0,cry:"ガオーッ！",desc:"百獣の王。するどい牙と大きな声で、草原を支配する。",stats:[8,6,5,6,2,7]},
     {id:"gorilla",name:"ゴリラ",price:0,cry:"ウホーッ！",desc:"ジャングルの王者。胸を叩く音は、遠くまで響く。",stats:[9,4,7,7,1,8]},
-    {id:"croc",name:"ワニ",price:5,cry:"ガブリ！",desc:"沼の暗殺者。かむ力は動物界でもトップクラス。",stats:[8,5,3,9,1,6]},
-    {id:"hippo",name:"カバ",price:8,cry:"ガバー！",desc:"川の暴れん坊。大きな口と牙で、ワニも追い払う。",stats:[9,4,3,8,1,7]},
-    {id:"eagle",name:"ワシ",price:10,cry:"キエーッ！",desc:"空のハンター。するどい爪で獲物を一瞬でつかむ。",stats:[6,10,6,4,3,6]},
-    {id:"elephant",name:"ゾウ",price:12,cry:"パオーン！",desc:"陸上最大の巨獣。鼻と牙のパワーは圧倒的。",stats:[10,3,8,9,1,9]},
-    {id:"polarbear",name:"ホッキョクグマ",price:15,cry:"グルルル！",desc:"氷の世界の最強捕食者。雪の中でも平気で泳ぐ。",stats:[9,5,5,7,2,9]},
-    {id:"shark",name:"ホホジロザメ",price:18,cry:"ガブガブ！",desc:"海の最強ハンター。何列もの牙が獲物を逃がさない。",stats:[9,8,4,6,2,7]},
-    {id:"triceratops",name:"トリケラトプス",price:22,cry:"ドドドド！",desc:"3本の角の戦車恐竜。突進すれば岩も砕ける。",stats:[8,5,3,10,1,8]},
-    {id:"unicorn",name:"ユニコーン",price:28,cry:"ヒヒーン！",desc:"星空を駆ける聖獣。角には不思議な魔力が宿る。",stats:[6,9,8,5,9,6]},
-    {id:"trex",name:"ティラノサウルス",price:35,cry:"ギャオーッ！",desc:"恐竜の王。巨大な顎と牙で、すべてをかみ砕く。",stats:[10,6,4,7,1,8]},
-    {id:"phoenix",name:"フェニックス",price:42,cry:"キエエエ！",desc:"炎の不死鳥。燃え尽きても灰の中からよみがえる。",stats:[7,9,7,5,10,10]},
-    {id:"cerberus",name:"ケルベロス",price:50,cry:"グルルルル！",desc:"地獄の門番。3つの頭が同時に牙をむく。",stats:[9,7,6,7,6,8]},
-    {id:"seiryu",name:"青龍",price:80,cry:"シャアアア！",desc:"東の空を守る青い龍。水と雷を自在に操る。",stats:[9,10,9,8,10,9]},
-    {id:"firedrake",name:"ファイヤードレイク",price:90,cry:"ゴォォォ！",desc:"炎を吐く赤い竜。通ったあとは溶岩の海になる。",stats:[10,8,7,8,10,9]},
-    {id:"ouryu",name:"応龍",price:100,cry:"グオオオオ！",desc:"天地を統べる龍の王。青い体と大きな翼、白い鬣を持つ最強の龍。",stats:[10,10,10,10,10,10]}
+    {id:"croc",name:"ワニ",price:15,cry:"ガブリ！",desc:"沼の暗殺者。かむ力は動物界でもトップクラス。",stats:[8,5,3,9,1,6]},
+    {id:"hippo",name:"カバ",price:25,cry:"ガバー！",desc:"川の暴れん坊。大きな口と牙で、ワニも追い払う。",stats:[9,4,3,8,1,7]},
+    {id:"eagle",name:"ワシ",price:35,cry:"キエーッ！",desc:"空のハンター。するどい爪で獲物を一瞬でつかむ。",stats:[6,10,6,4,3,6]},
+    {id:"elephant",name:"ゾウ",price:45,cry:"パオーン！",desc:"陸上最大の巨獣。鼻と牙のパワーは圧倒的。",stats:[10,3,8,9,1,9]},
+    {id:"polarbear",name:"ホッキョクグマ",price:55,cry:"グルルル！",desc:"氷の世界の最強捕食者。雪の中でも平気で泳ぐ。",stats:[9,5,5,7,2,9]},
+    {id:"shark",name:"ホホジロザメ",price:70,cry:"ガブガブ！",desc:"海の最強ハンター。何列もの牙が獲物を逃がさない。",stats:[9,8,4,6,2,7]},
+    {id:"triceratops",name:"トリケラトプス",price:85,cry:"ドドドド！",desc:"3本の角の戦車恐竜。突進すれば岩も砕ける。",stats:[8,5,3,10,1,8]},
+    {id:"unicorn",name:"ユニコーン",price:100,cry:"ヒヒーン！",desc:"星空を駆ける聖獣。角には不思議な魔力が宿る。",stats:[6,9,8,5,9,6]},
+    {id:"trex",name:"ティラノサウルス",price:115,cry:"ギャオーッ！",desc:"恐竜の王。巨大な顎と牙で、すべてをかみ砕く。",stats:[10,6,4,7,1,8]},
+    {id:"phoenix",name:"フェニックス",price:135,cry:"キエエエ！",desc:"炎の不死鳥。燃え尽きても灰の中からよみがえる。",stats:[7,9,7,5,10,10]},
+    {id:"cerberus",name:"ケルベロス",price:155,cry:"グルルルル！",desc:"地獄の門番。3つの頭が同時に牙をむく。",stats:[9,7,6,7,6,8]},
+    {id:"seiryu",name:"青龍",price:180,cry:"シャアアア！",desc:"東の空を守る青い龍。水と雷を自在に操る。",stats:[9,10,9,8,10,9]},
+    {id:"firedrake",name:"ファイヤードレイク",price:200,cry:"ゴォォォ！",desc:"炎を吐く赤い竜。通ったあとは溶岩の海になる。",stats:[10,8,7,8,10,9]},
+    {id:"ouryu",name:"応龍",price:220,cry:"グオオオオ！",desc:"天地を統べる龍の王。青い体と大きな翼、白い鬣を持つ最強の龍。",stats:[10,10,10,10,10,10]}
   ];
 
   /* ---------- ステージテーマ（モンスターごと） ---------- */
@@ -1474,7 +1475,7 @@
   var RARITY = {lion:1,gorilla:1,croc:2,hippo:2,eagle:2,elephant:2,polarbear:3,shark:3,triceratops:3,unicorn:3,trex:4,phoenix:4,cerberus:4,seiryu:5,firedrake:5,ouryu:5};
   var RARE_LABEL = ["","レア","レア","スーパーレア","ウルトラレア","🌈 レジェンド"];
   function rareBadge(mon){ var r=RARITY[mon.id]||1; return '<div class="rare-badge">'+"★".repeat(r)+" "+RARE_LABEL[r]+'</div>'; }
-  function powerBar(mon){ return '<div class="power-bar" aria-hidden="true"><div class="power-fill" style="width:'+Math.max(4,mon.price)+'%"></div></div>'; }
+  function powerBar(mon){ return '<div class="power-bar" aria-hidden="true"><div class="power-fill" style="width:'+Math.max(4,Math.round(mon.price/220*100))+'%"></div></div>'; }
   var SKILLS = {
     lion:{name:"サバンナロア！",fx:"🦁",kind:"roar"}, gorilla:{name:"ジャングルスマッシュ！",fx:"💥",kind:"hit"},
     croc:{name:"デスロールバイト！",fx:"🌀",kind:"water"}, hippo:{name:"リバークラッシュ！",fx:"💦",kind:"water"},
@@ -1520,7 +1521,7 @@
   var SAVE_KEY = "puroguramingu-save-v2";
   var save = loadSave();
   function loadSave() {
-    var def = { stars: 0, owned: ["lion","gorilla"], selected: "lion", best: {}, got: {}, battleWon: {}, uses: {}, wins: 0, bgm: false, voice: false, title: "" };
+    var def = { stars: 0, owned: ["lion","gorilla"], selected: "lion", best: {}, got: {}, battleWon: {}, goalGot: {}, uses: {}, wins: 0, bgm: false, voice: false, title: "" };
     try {
       var raw = JSON.parse(window.localStorage.getItem(SAVE_KEY) || "null");
       if (raw && typeof raw === "object") {
@@ -1530,6 +1531,8 @@
         if (raw.best) def.best = raw.best;
         if (raw.got && typeof raw.got === "object") def.got = raw.got;
         if (raw.battleWon && typeof raw.battleWon === "object") def.battleWon = raw.battleWon;
+        if (raw.goalGot && typeof raw.goalGot === "object") def.goalGot = raw.goalGot;
+        else def.goalGot = null; /* 旧データ：あとでクリア済みステージを「ゴール星もらった」扱いに移行 */
         if (raw.uses) def.uses = raw.uses;
         if (typeof raw.wins === "number") def.wins = raw.wins;
         if (typeof raw.voice === "boolean") def.voice = raw.voice;
@@ -1546,6 +1549,9 @@
     if (!def.best || typeof def.best !== "object") def.best = {};
     if (!def.got || typeof def.got !== "object") def.got = {};
     if (!def.battleWon || typeof def.battleWon !== "object") def.battleWon = {};
+    if (def.goalGot && typeof def.goalGot === "object") {
+      for (var gi = 0; gi < 50; gi++) if (!def.goalGot[gi]) delete def.goalGot[gi];
+    }
     for (var si = 0; si < 50; si++) {
       var mask = Math.floor(Number(def.got[si]) || 0) & 7;
       var bestN = Math.max(0, Math.min(3, Math.floor(Number(def.best[si]) || 0)));
@@ -1637,6 +1643,10 @@
   function gotMask(idx){ return Math.floor(Number(save.got && save.got[idx]) || 0) & 7; }
   function gotCount(idx){ var m = gotMask(idx); return (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1); }
   function isStarTaken(idx, starIdx){ return starIdx >= 0 && (gotMask(idx) & (1 << starIdx)) !== 0; }
+  /* 1ステージ最大5こ：盤面の星3＋ゴール1＋バトル勝ち1 */
+  function stageStarTotal(idx){
+    return gotCount(idx) + ((save.goalGot && save.goalGot[idx]) ? 1 : 0) + ((save.battleWon && save.battleWon[idx]) ? 1 : 0);
+  }
 
   function prob() { return PROBLEMS[current]; }
 
@@ -1675,6 +1685,12 @@
   var current = 0;
   var programs = PROBLEMS.map(function () { return []; });
   var cleared = loadCleared();
+  /* 旧データ移行：クリア済みステージはゴール星をもらい済み扱いにし、星の合計は減らさない */
+  if (!save.goalGot) {
+    save.goalGot = {};
+    cleared.forEach(function (done, i) { if (done) save.goalGot[i] = true; });
+    persist();
+  }
   var pos = { row: PROBLEMS[0].start[0], col: PROBLEMS[0].start[1] };
   var running = false;
   var soundOn = true;
@@ -1719,7 +1735,7 @@
     AREAS.forEach(function (a, ai) {
       var from = ai * 10, to = Math.min(from + 10, PROBLEMS.length);
       var done = 0, stars = 0;
-      for (var i = from; i < to; i++) { if (cleared[i]) done++; stars += gotCount(i); }
+      for (var i = from; i < to; i++) { if (cleared[i]) done++; stars += stageStarTotal(i); }
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "area-tab" + (ai === areaOf(current) ? " active" : "") + (done === to - from ? " done" : "");
@@ -1727,7 +1743,7 @@
       btn.disabled = running;
       btn.setAttribute("aria-label", a.name + "（もんだい " + (from + 1) + "から" + to + "）クリア " + done + "/" + (to - from));
       btn.innerHTML = '<span class="a-emoji">' + a.emoji + '</span><span class="a-name">' + a.name + '</span>' +
-        '<span class="a-prog">' + (done === to - from ? "👑 " : "") + "★" + done + "/" + (to - from) + " ⭐" + stars + "/" + ((to - from) * 3) + '</span>';
+        '<span class="a-prog">' + (done === to - from ? "👑 " : "") + "★" + done + "/" + (to - from) + " ⭐" + stars + "/" + ((to - from) * 5) + '</span>';
       btn.addEventListener("click", function () {
         if (running) return;
         soundTab();
@@ -2005,7 +2021,7 @@
       btn.style.display = areaOf(i) === areaOf(index) ? "" : "none";
       refreshNumBtn(i);
       btn.setAttribute("aria-label",
-        "もんだい " + (i + 1) + (cleared[i] ? "（クリアずみ）" : "") + "（ほし " + gotCount(i) + " / 3）");
+        "もんだい " + (i + 1) + (cleared[i] ? "（クリアずみ）" : "") + "（ほし " + stageStarTotal(i) + " / 5）");
     });
     applyArea();
     renderAreaTabs();
@@ -2171,7 +2187,9 @@
           });
           if (newMask) save.got[current] = newMask;
           var gotStars = gotCount(current);
-          save.stars += newStars;
+          var goalStar = (save.goalGot && save.goalGot[current]) ? 0 : 1;
+          if (goalStar) { if (!save.goalGot) save.goalGot = {}; save.goalGot[current] = true; }
+          save.stars += newStars + goalStar;
           if (gotStars) save.best[current] = gotStars; else delete save.best[current];
           persist();
           updateTopbar();
@@ -2187,14 +2205,15 @@
           confetti();
           var clearMon = monsterById(save.selected);
           var rating = "★★★".slice(0, gotStars) + "☆☆☆".slice(0, 3 - gotStars);
+          var breakdown = "ほし" + newStars + "＋ゴール" + goalStar + "＝" + (newStars + goalStar) + "こ";
           if (cleared.every(Boolean)) {
-            setMessage("ぜんぶ クリア！ " + rating + " ★+" + newStars + "（ぜんぶで " + save.stars + "こ）", "good");
+            setMessage("ぜんぶ クリア！ " + rating + " " + breakdown + "（ぜんぶで " + save.stars + "こ）", "good");
           } else {
-            setMessage("もんだい" + (current + 1) + " クリア！ " + rating + " ★+" + newStars + "（ぜんぶで " + save.stars + "こ）", "good");
+            setMessage("もんだい" + (current + 1) + " クリア！ " + rating + " " + breakdown + "（ぜんぶで " + save.stars + "こ）", "good");
           }
           await sleep(800);
           await specialMove(clearMon);
-          var battleMsg = await battle(clearMon, gotStars);
+          var battleMsg = await battle(clearMon, gotStars, { board: newStars, goal: goalStar });
           if (battleMsg) setMessage(battleMsg + "（★ぜんぶで " + save.stars + "こ）", "good");
           updateTopbar();
           chipEls.forEach(function (chip) { chip.classList.remove("running"); });
@@ -2441,13 +2460,13 @@
     var tier = Math.min(pool.length-1, Math.floor(current/3) + Math.floor(Math.random()*4));
     return pool[tier];
   }
-  function battle(mon, gotStars){
+  function battle(mon, gotStars, gained){
     return new Promise(function(resolve){
       var enemy = pickEnemy(mon);
       var boss = isBossStage();
       var rare = RARITY[mon.id] || 1;
-      var myMax = 80 + mon.price, myHp = myMax;
-      var enMax = 80 + enemy.price, enHp = enMax;
+      var myMax = 90 + Math.round(mon.price * 0.6), myHp = myMax;
+      var enMax = 90 + Math.round(enemy.price * 0.6), enHp = enMax;
       var specialLeft = true, busy = false, finished = false, winMsg = "";
       bgmBattle = true; if (save.bgm && soundOn) refreshBgm();
       var ov = document.createElement("div");
@@ -2490,8 +2509,8 @@
       function anim(id, cls){ var el=ov.querySelector(id); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
       async function turn(isSpecial){
         if (busy || finished) return; busy = true;
-        var dmg = isSpecial ? Math.round(25 + mon.price*0.4)
-                            : Math.round(12 + mon.price*0.25) + Math.floor(Math.random()*9);
+        var dmg = isSpecial ? Math.round(30 + mon.price*0.35)
+                            : Math.round(14 + mon.price*0.18) + Math.floor(Math.random()*9);
         if (isSpecial){ specialLeft=false; ov.querySelector("#specialBtn").disabled=true;
           var sk=SKILLS[mon.id]; soundEffect(sk?sk.kind:"magic");
           log.textContent = mon.name+"の "+(sk?sk.name:"ひっさつわざ！");
@@ -2502,20 +2521,21 @@
         await sleep(650);
         if (enHp <= 0){
           var firstWin = !(save.battleWon && save.battleWon[current]);
-          var bonus = firstWin ? ((boss ? 5 + areaOf(current) * 2 : 2) + (gotStars>=3?1:0)) : 0;
+          var bonus = firstWin ? 1 : 0;
           if (firstWin) { if (!save.battleWon) save.battleWon = {}; save.battleWon[current] = true; }
           save.stars += bonus; save.wins = (save.wins||0)+1; persist(); updateTopbar();
           soundFanfare(); confetti();
-          log.textContent = (boss ? "ボスに かち！" : "かち！") + (bonus ? " ★+"+bonus+"（★"+save.stars+"）" : "（ほしは もらったよ）");
+          var bd = gained ? "ほし" + gained.board + "＋ゴール" + gained.goal + "＋バトル" + bonus + "＝" + (gained.board + gained.goal + bonus) + "こ" : "バトル ★+" + bonus;
+          log.textContent = (boss ? "ボスに かち！" : "かち！") + " " + bd + (bonus ? "" : "（バトルの ほしは もらったよ）");
           ov.querySelector("#attackBtn").disabled = true;
           ov.querySelector("#specialBtn").disabled = true;
           var cb = ov.querySelector("#battleClose");
           cb.textContent = "つぎへ すすむ";
           busy = false;
-          winMsg = (boss ? "ボスに かって" : "バトルに かって") + (bonus ? " ★+"+bonus+" ゲット！" : " かち！");
+          winMsg = (boss ? "ボスに かち！" : "バトルに かち！") + " " + bd;
           return;
         }
-        var edmg = Math.round(8 + enemy.price*0.15) + Math.floor(Math.random()*9);
+        var edmg = Math.round(9 + enemy.price*0.1) + Math.floor(Math.random()*9);
         anim("#enFighter","attacking"); soundHit(); await sleep(420); anim("#myFighter","hit");
         myHp -= edmg; draw();
         log.textContent = enemy.name+"の こうげき！ "+edmg+" ダメージ！";
@@ -2756,7 +2776,7 @@
     h = h ^ (h >> 32n);
     return Number(h & 1023n);
   }
-  /* 新コードは48文字：各ステージ17状態（未クリア／クリア×星取得マスク8×バトル勝利有無）
+  /* 新コードは48文字：各ステージ17状態（未クリア／クリア（＝ゴール星1こ取得済み）×盤面星取得マスク8×バトル勝利有無）
      ＋所持14＋選択4＋星9（511まで）＋勝利3（5まで）＋確認5ビット。
      BGM設定は入れない（今の設定のまま）。旧17文字・32文字・50文字も読める。 */
   function makeRecordCode() {
@@ -2936,6 +2956,9 @@
     save.owned = rec.owned.slice(); save.selected = rec.selected;
     save.best = rec.best || {}; save.got = rec.got || gotFromBest(rec.best);
     save.battleWon = rec.battleWon || {};
+    /* ゴール星は初クリアで1こ：クリア済み＝もらい済みとして復元（旧コードも同じ） */
+    save.goalGot = {};
+    rec.cleared.forEach(function (done, i) { if (done) save.goalGot[i] = true; });
     save.bgm = rec.bgm; save.uses = {}; save.title = "";
     cleared = rec.cleared.slice();
     programs = PROBLEMS.map(function () { return []; });
