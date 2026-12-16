@@ -420,6 +420,7 @@
   .mon-card.silhouette img{filter:brightness(0) contrast(1.2)}
   .mon-card .mon-name{font-weight:900;font-size:17px;margin:8px 0 2px}
   .mon-card .mon-price{font-weight:900;color:#ffd23e;font-size:16px}
+  .mon-stats{font-weight:900;font-size:14px;color:#ffe9a8;margin:2px 0;line-height:1.35}
   .mon-card .owned-tag{color:#7dff9a;font-weight:900}
   .mon-card.selected{border-color:#ffd23e;box-shadow:0 0 18px #ffd23e}
   .mon-card.just-bought{animation:buyGlow 1.2s ease-in-out 3}
@@ -1281,6 +1282,7 @@
         <li>きと あなは よけてね。</li>
         <li>むらさきの うずは ワープだよ。</li>
         <li>ほしが たまると モンスターが ふえるよ。</li>
+        <li>バトルは じゃんけん。✊は ✌️に、✌️は ✋に、✋は ✊に つよいよ。ゆうりだと こうげき 1.5ばい！</li>
       </ol>
     </div>
   </main>
@@ -1398,20 +1400,20 @@
   var MONSTERS = [
     {id:"lion",name:"ライオン",price:0,cry:"ガオーッ！",desc:"百獣の王。するどい牙と大きな声で、草原を支配する。",stats:[8,6,5,6,2,7]},
     {id:"gorilla",name:"ゴリラ",price:0,cry:"ウホーッ！",desc:"ジャングルの王者。胸を叩く音は、遠くまで響く。",stats:[9,4,7,7,1,8]},
-    {id:"croc",name:"ワニ",price:15,cry:"ガブリ！",desc:"沼の暗殺者。かむ力は動物界でもトップクラス。",stats:[8,5,3,9,1,6]},
-    {id:"hippo",name:"カバ",price:25,cry:"ガバー！",desc:"川の暴れん坊。大きな口と牙で、ワニも追い払う。",stats:[9,4,3,8,1,7]},
-    {id:"eagle",name:"ワシ",price:35,cry:"キエーッ！",desc:"空のハンター。するどい爪で獲物を一瞬でつかむ。",stats:[6,10,6,4,3,6]},
-    {id:"elephant",name:"ゾウ",price:45,cry:"パオーン！",desc:"陸上最大の巨獣。鼻と牙のパワーは圧倒的。",stats:[10,3,8,9,1,9]},
-    {id:"polarbear",name:"ホッキョクグマ",price:55,cry:"グルルル！",desc:"氷の世界の最強捕食者。雪の中でも平気で泳ぐ。",stats:[9,5,5,7,2,9]},
-    {id:"shark",name:"ホホジロザメ",price:70,cry:"ガブガブ！",desc:"海の最強ハンター。何列もの牙が獲物を逃がさない。",stats:[9,8,4,6,2,7]},
-    {id:"triceratops",name:"トリケラトプス",price:85,cry:"ドドドド！",desc:"3本の角の戦車恐竜。突進すれば岩も砕ける。",stats:[8,5,3,10,1,8]},
-    {id:"unicorn",name:"ユニコーン",price:100,cry:"ヒヒーン！",desc:"星空を駆ける聖獣。角には不思議な魔力が宿る。",stats:[6,9,8,5,9,6]},
-    {id:"trex",name:"ティラノサウルス",price:115,cry:"ギャオーッ！",desc:"恐竜の王。巨大な顎と牙で、すべてをかみ砕く。",stats:[10,6,4,7,1,8]},
-    {id:"phoenix",name:"フェニックス",price:135,cry:"キエエエ！",desc:"炎の不死鳥。燃え尽きても灰の中からよみがえる。",stats:[7,9,7,5,10,10]},
-    {id:"cerberus",name:"ケルベロス",price:155,cry:"グルルルル！",desc:"地獄の門番。3つの頭が同時に牙をむく。",stats:[9,7,6,7,6,8]},
-    {id:"seiryu",name:"青龍",price:180,cry:"シャアアア！",desc:"東の空を守る青い龍。水と雷を自在に操る。",stats:[9,10,9,8,10,9]},
-    {id:"firedrake",name:"ファイヤードレイク",price:200,cry:"ゴォォォ！",desc:"炎を吐く赤い竜。通ったあとは溶岩の海になる。",stats:[10,8,7,8,10,9]},
-    {id:"ouryu",name:"応龍",price:220,cry:"グオオオオ！",desc:"天地を統べる龍の王。青い体と大きな翼、白い鬣を持つ最強の龍。",stats:[10,10,10,10,10,10]}
+    {id:"croc",name:"ワニ",price:8,cry:"ガブリ！",desc:"沼の暗殺者。かむ力は動物界でもトップクラス。",stats:[8,5,3,9,1,6]},
+    {id:"hippo",name:"カバ",price:14,cry:"ガバー！",desc:"川の暴れん坊。大きな口と牙で、ワニも追い払う。",stats:[9,4,3,8,1,7]},
+    {id:"eagle",name:"ワシ",price:20,cry:"キエーッ！",desc:"空のハンター。するどい爪で獲物を一瞬でつかむ。",stats:[6,10,6,4,3,6]},
+    {id:"elephant",name:"ゾウ",price:25,cry:"パオーン！",desc:"陸上最大の巨獣。鼻と牙のパワーは圧倒的。",stats:[10,3,8,9,1,9]},
+    {id:"polarbear",name:"ホッキョクグマ",price:30,cry:"グルルル！",desc:"氷の世界の最強捕食者。雪の中でも平気で泳ぐ。",stats:[9,5,5,7,2,9]},
+    {id:"shark",name:"ホホジロザメ",price:38,cry:"ガブガブ！",desc:"海の最強ハンター。何列もの牙が獲物を逃がさない。",stats:[9,8,4,6,2,7]},
+    {id:"triceratops",name:"トリケラトプス",price:46,cry:"ドドドド！",desc:"3本の角の戦車恐竜。突進すれば岩も砕ける。",stats:[8,5,3,10,1,8]},
+    {id:"unicorn",name:"ユニコーン",price:55,cry:"ヒヒーン！",desc:"星空を駆ける聖獣。角には不思議な魔力が宿る。",stats:[6,9,8,5,9,6]},
+    {id:"trex",name:"ティラノサウルス",price:63,cry:"ギャオーッ！",desc:"恐竜の王。巨大な顎と牙で、すべてをかみ砕く。",stats:[10,6,4,7,1,8]},
+    {id:"phoenix",name:"フェニックス",price:74,cry:"キエエエ！",desc:"炎の不死鳥。燃え尽きても灰の中からよみがえる。",stats:[7,9,7,5,10,10]},
+    {id:"cerberus",name:"ケルベロス",price:85,cry:"グルルルル！",desc:"地獄の門番。3つの頭が同時に牙をむく。",stats:[9,7,6,7,6,8]},
+    {id:"seiryu",name:"青龍",price:98,cry:"シャアアア！",desc:"東の空を守る青い龍。水と雷を自在に操る。",stats:[9,10,9,8,10,9]},
+    {id:"firedrake",name:"ファイヤードレイク",price:110,cry:"ゴォォォ！",desc:"炎を吐く赤い竜。通ったあとは溶岩の海になる。",stats:[10,8,7,8,10,9]},
+    {id:"ouryu",name:"応龍",price:120,cry:"グオオオオ！",desc:"天地を統べる龍の王。青い体と大きな翼、白い鬣を持つ最強の龍。",stats:[10,10,10,10,10,10]}
   ];
 
   /* ---------- ステージテーマ（モンスターごと） ---------- */
@@ -1475,7 +1477,20 @@
   var RARITY = {lion:1,gorilla:1,croc:2,hippo:2,eagle:2,elephant:2,polarbear:3,shark:3,triceratops:3,unicorn:3,trex:4,phoenix:4,cerberus:4,seiryu:5,firedrake:5,ouryu:5};
   var RARE_LABEL = ["","レア","レア","スーパーレア","ウルトラレア","🌈 レジェンド"];
   function rareBadge(mon){ var r=RARITY[mon.id]||1; return '<div class="rare-badge">'+"★".repeat(r)+" "+RARE_LABEL[r]+'</div>'; }
-  function powerBar(mon){ return '<div class="power-bar" aria-hidden="true"><div class="power-fill" style="width:'+Math.max(4,Math.round(mon.price/220*100))+'%"></div></div>'; }
+  function powerBar(mon){ return '<div class="power-bar" aria-hidden="true"><div class="power-fill" style="width:'+Math.max(4,Math.round(mon.price/120*100))+'%"></div></div>'; }
+  var ELEM = {lion:"choki",gorilla:"gu",croc:"choki",hippo:"pa",eagle:"choki",elephant:"gu",polarbear:"pa",shark:"choki",triceratops:"gu",unicorn:"pa",trex:"choki",phoenix:"pa",cerberus:"gu",seiryu:"pa",firedrake:"choki",ouryu:"gu"};
+  var ELEM_LABEL = {gu:"✊ グー",choki:"✌️ チョキ",pa:"✋ パー"};
+  var ELEM_ICON = {gu:"✊",choki:"✌️",pa:"✋"};
+  function elemOf(mon){ return ELEM[mon.id] || "gu"; }
+  function atkOf(mon){ return 20 + Math.round(mon.price * 0.35); }
+  function hpOf(mon){ return 120 + Math.round(mon.price * 0.9); }
+  function elemMult(atkMon, defMon){
+    var a = elemOf(atkMon), d = elemOf(defMon);
+    if ((a==="gu"&&d==="choki")||(a==="choki"&&d==="pa")||(a==="pa"&&d==="gu")) return 1.5;
+    if ((a==="choki"&&d==="gu")||(a==="pa"&&d==="choki")||(a==="gu"&&d==="pa")) return 1/1.5;
+    return 1;
+  }
+  function statsLine(mon){ return '<div class="mon-stats">'+ELEM_LABEL[elemOf(mon)]+'　⚔️ '+atkOf(mon)+'　❤️ '+hpOf(mon)+'</div>'; }
   var SKILLS = {
     lion:{name:"サバンナロア！",fx:"🦁",kind:"roar"}, gorilla:{name:"ジャングルスマッシュ！",fx:"💥",kind:"hit"},
     croc:{name:"デスロールバイト！",fx:"🌀",kind:"water"}, hippo:{name:"リバークラッシュ！",fx:"💦",kind:"water"},
@@ -2465,28 +2480,30 @@
       var enemy = pickEnemy(mon);
       var boss = isBossStage();
       var rare = RARITY[mon.id] || 1;
-      var myMax = 90 + Math.round(mon.price * 0.6), myHp = myMax;
-      var enMax = 90 + Math.round(enemy.price * 0.6), enHp = enMax;
+      var myMax = hpOf(mon), myHp = myMax;
+      var enMax = hpOf(enemy), enHp = enMax;
+      var myMult = elemMult(mon, enemy), enMult = elemMult(enemy, mon);
+      var matchMsg = myMult > 1 ? "ゆうり！ こうげき 1.5ばい" : (myMult < 1 ? "ふり… こうげきは ÷1.5" : "あいこ");
       var specialLeft = true, busy = false, finished = false, winMsg = "";
       bgmBattle = true; if (save.bgm && soundOn) refreshBgm();
       var ov = document.createElement("div");
       ov.className = "battle-overlay";
       ov.innerHTML = '<div class="battle-box"><h3>' + (boss ? "エリアボス" : "バトル") + '</h3>' +
         '<div class="battle-appear">' + (boss ? "ボスの " : "てきの ") + enemy.name + ' が あらわれた！</div>' +
-        '<div class="battle-sub">💪 ⭐'+mon.price+'こ　VS　⭐'+enemy.price+'こ</div>' +
+        '<div class="battle-sub">'+ELEM_ICON[elemOf(mon)]+' VS '+ELEM_ICON[elemOf(enemy)]+'　'+matchMsg+'</div>' +
         '<div class="battle-stage">' +
         '<div class="fighter mine" id="myFighter"><div class="side-badge">じぶん</div>' +
         '<div class="img-wrap"><img src="'+imgSrc(mon.id,"token")+'" alt="'+mon.name+'" /></div>' +
-        '<div class="fname">'+mon.name+'</div><div class="fpower">💪 ⭐'+mon.price+'こ</div>'+powerBar(mon)+'<div class="hp-label">HP</div>' +
+        '<div class="fname">'+mon.name+'</div><div class="fpower">💪 ⭐'+mon.price+'こ</div>'+statsLine(mon)+powerBar(mon)+'<div class="hp-label">HP</div>' +
         '<div class="hpbar"><div class="hpfill" id="myHpFill" style="width:100%"></div></div><div class="hp-text" id="myHpText"></div></div>' +
         '<div class="vs">VS</div>' +
         '<div class="fighter enemy" id="enFighter"><div class="side-badge">てき</div>' +
         '<div class="img-wrap"><img src="'+imgSrc(enemy.id,"token")+'" alt="てきの '+enemy.name+'" /></div>' +
-        '<div class="fname">👹 '+enemy.name+'</div><div class="fpower">💪 ⭐'+enemy.price+'こ</div>'+powerBar(enemy)+'<div class="hp-label">HP</div>' +
+        '<div class="fname">👹 '+enemy.name+'</div><div class="fpower">💪 ⭐'+enemy.price+'こ</div>'+statsLine(enemy)+powerBar(enemy)+'<div class="hp-label">HP</div>' +
         '<div class="hpbar"><div class="hpfill" id="enHpFill" style="width:100%"></div></div><div class="hp-text" id="enHpText"></div></div>' +
         '</div><div class="battle-log" id="battleLog">⚔️ こうげき！</div>' +
         '<div class="battle-btns"><button type="button" class="attack-btn" id="attackBtn">こうげき</button>' +
-        '<button type="button" class="special-btn" id="specialBtn">ひっさつ</button></div>' +
+        '<button type="button" class="special-btn" id="specialBtn">ひっさつ（2ばい）</button></div>' +
         '<button type="button" class="battle-close-btn" id="battleClose">にげる</button></div>';
       document.body.appendChild(ov);
       var log = ov.querySelector("#battleLog");
@@ -2509,15 +2526,15 @@
       function anim(id, cls){ var el=ov.querySelector(id); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
       async function turn(isSpecial){
         if (busy || finished) return; busy = true;
-        var dmg = isSpecial ? Math.round(30 + mon.price*0.35)
-                            : Math.round(14 + mon.price*0.18) + Math.floor(Math.random()*9);
+        var base = atkOf(mon) + Math.floor(Math.random()*5);
+        var dmg = Math.max(1, Math.round(base * (isSpecial ? 2 : 1) * myMult));
         if (isSpecial){ specialLeft=false; ov.querySelector("#specialBtn").disabled=true;
           var sk=SKILLS[mon.id]; soundEffect(sk?sk.kind:"magic");
           log.textContent = mon.name+"の "+(sk?sk.name:"ひっさつわざ！");
         } else { soundHit(); log.textContent = mon.name+"の こうげき！"; }
         anim("#myFighter","attacking"); await sleep(420); anim("#enFighter","hit");
         enHp -= dmg; draw();
-        log.textContent += " "+dmg+" ダメージ！";
+        log.textContent += " "+dmg+" ダメージ！" + (myMult>1 ? " ゆうり！1.5ばい" : (myMult<1 ? " ふり…÷1.5" : ""));
         await sleep(650);
         if (enHp <= 0){
           var firstWin = !(save.battleWon && save.battleWon[current]);
@@ -2535,10 +2552,10 @@
           winMsg = (boss ? "ボスに かち！" : "バトルに かち！") + " " + bd;
           return;
         }
-        var edmg = Math.round(9 + enemy.price*0.1) + Math.floor(Math.random()*9);
+        var edmg = Math.max(1, Math.round((atkOf(enemy) + Math.floor(Math.random()*5)) * enMult));
         anim("#enFighter","attacking"); soundHit(); await sleep(420); anim("#myFighter","hit");
         myHp -= edmg; draw();
-        log.textContent = enemy.name+"の こうげき！ "+edmg+" ダメージ！";
+        log.textContent = enemy.name+"の こうげき！ "+edmg+" ダメージ！" + (enMult>1 ? " てきが ゆうり！1.5ばい" : (enMult<1 ? " てきは ふり…÷1.5" : ""));
         await sleep(650);
         if (myHp <= 0){
           log.textContent = "まけ… もういちど たたかえるよ";
@@ -2634,8 +2651,8 @@
       card.innerHTML = rareBadge(mon) + (selected ? '<div class="use-badge">⭐ つかってる！</div>' : '') +
         '<img src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" loading="lazy" />' +
         '<div class="mon-name">'+(owned?mon.name:"？？？")+'</div>' +
-        (owned ? '<div class="owned-tag">'+(selected?"⭐":"✅")+'</div><div class="mon-price">💪 ⭐'+mon.price+'こ</div>'+powerBar(mon)
-               : '<div class="mon-price">💪 ⭐'+mon.price+'こ　🔒⭐'+mon.price+'</div>'+powerBar(mon)) +
+        (owned ? '<div class="owned-tag">'+(selected?"⭐":"✅")+'</div><div class="mon-price">💪 ⭐'+mon.price+'こ</div>'+statsLine(mon)+powerBar(mon)
+               : '<div class="mon-price">💪 ⭐'+mon.price+'こ　🔒⭐'+mon.price+'</div>'+statsLine(mon)+powerBar(mon)) +
         '<div class="card-btns">' +
         (owned
           ? '<button type="button" class="card-use-btn"'+(selected?" disabled":"")+'>'+(selected?"⭐ つかってる":"🔄 つかう")+'</button>'
@@ -2691,7 +2708,7 @@
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
       '<p>'+(owned?mon.desc.split("。")[0]+"。":"🔒 ⭐"+mon.price)+'</p>' +
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
-      '<p>💪 ⭐'+mon.price+'こ</p>' + powerBar(mon) +
+      '<p>💪 ⭐'+mon.price+'こ</p>' + statsLine(mon) + powerBar(mon) +
       radarSvg(mon) +
       (owned ? '<button type="button" class="use-btn" id="useBtn">'+(save.selected===mon.id?"⭐ いま つかってる！":mon.name+"を つかう")+'</button>' : '') +
       '</div></div>';
@@ -2712,8 +2729,8 @@
       card.className = "mon-card rare-" + (RARITY[mon.id]||1) + (save.selected===mon.id ? " selected" : "") + (justBoughtId===mon.id ? " just-bought" : "");
       card.innerHTML = rareBadge(mon) + '<img src="'+imgSrc(mon.id,"card")+'" alt="'+mon.name+'" loading="lazy" />' +
         '<div class="mon-name">'+mon.name+'</div>' +
-        (owned ? '<div class="owned-tag">✅</div><div class="mon-price">💪 ⭐'+mon.price+'こ</div>'+powerBar(mon)
-               : '<div class="mon-price">💪 ⭐'+mon.price+'こ　🔒⭐'+mon.price+'</div>'+powerBar(mon));
+        (owned ? '<div class="owned-tag">✅</div><div class="mon-price">💪 ⭐'+mon.price+'こ</div>'+statsLine(mon)+powerBar(mon)
+               : '<div class="mon-price">💪 ⭐'+mon.price+'こ　🔒⭐'+mon.price+'</div>'+statsLine(mon)+powerBar(mon));
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "buy-btn";
       if (owned) {
