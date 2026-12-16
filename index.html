@@ -677,6 +677,24 @@
   .battle-log{border:3px dashed var(--gold);font-size:19px}
   @media(prefers-reduced-motion:reduce){.fighter.enemy,.battle-appear,.vs,.fighter.enemy .side-badge{animation:none}}
 
+
+  /* ---- きろくコード・リセット ---- */
+  .record-panel{margin:22px 0 6px;background:rgba(0,0,0,.5);border:3px solid #46538a;border-radius:20px;padding:14px 16px;box-shadow:inset 0 0 26px rgba(0,0,0,.8)}
+  .record-panel h3{margin:0 0 10px;color:var(--gold);font-size:20px;text-shadow:0 2px 0 #000}
+  .record-row{display:flex;gap:8px;margin:8px 0}
+  .record-row input{flex:1;min-width:0;min-height:52px;border-radius:12px;border:3px solid #46538a;background:#0d1226;color:#ffe9a8;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;font-weight:700;padding:8px 10px;letter-spacing:.05em}
+  .record-row input::placeholder{color:#8fa3c8;font-family:inherit}
+  .record-row button{min-height:52px;border:none;border-radius:12px;padding:8px 16px;font-family:inherit;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#38bdf8,#075985);box-shadow:0 5px 0 #082f49;white-space:nowrap;cursor:pointer}
+  .record-row button:active{transform:scale(.95)}
+  #importCodeBtn{background:linear-gradient(180deg,#35b558,#1b7a38);box-shadow:0 5px 0 #125c29}
+  .record-msg{min-height:26px;font-weight:900;color:#bcd7ff;line-height:1.5}
+  .record-msg.ok{color:#7dff9a}
+  .record-msg.bad{color:#fda4af}
+  .record-sub{justify-content:space-between;align-items:center;flex-wrap:wrap}
+  .record-link-btn{background:linear-gradient(180deg,#ffd23e,#f59a23)!important;color:#5a3800!important;box-shadow:0 5px 0 #a86a00!important}
+  .reset-btn{background:none!important;box-shadow:none!important;color:#8fa3c8!important;font-size:14px!important;text-decoration:underline;min-height:44px!important}
+  .reset-btn.armed{color:#fff!important;background:linear-gradient(180deg,#dc2626,#7f1d1d)!important;box-shadow:0 5px 0 #450a0a!important;text-decoration:none;font-size:16px!important}
+  .reset-cancel-btn{background:#1b2340!important;box-shadow:0 5px 0 #000!important}
 </style>
 </head>
 <body>
@@ -786,6 +804,25 @@
     <div class="title-panel" id="titlePanel"></div>
     <div class="mon-grid" id="zukanGrid"></div>
     <div id="zukanDetail"></div>
+    <div class="record-panel" id="recordPanel">
+      <h3>🔑 きろく</h3>
+      <div class="record-row">
+        <input type="text" id="recordCodeOut" readonly aria-label="きろくコード" />
+        <button type="button" id="copyCodeBtn">📋 コピー</button>
+      </div>
+      <div class="record-row">
+        <input type="text" id="recordCodeIn" placeholder="🔑 コードを はる" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="きろくコードを いれる" />
+        <button type="button" id="importCodeBtn">📥 よみこむ</button>
+      </div>
+      <div class="record-msg" id="recordMsg" role="status" aria-live="polite"></div>
+      <div class="record-row record-sub">
+        <button type="button" class="record-link-btn" id="copyLinkBtn">🔗 リンクをコピー</button>
+        <span>
+          <button type="button" class="reset-cancel-btn" id="resetCancelBtn" hidden>やめる</button>
+          <button type="button" class="reset-btn" id="resetBtn">🔄 さいしょから</button>
+        </span>
+      </div>
+    </div>
     <button type="button" class="back-game-btn">🎮 もどる</button>
   </section>
 
@@ -1863,6 +1900,7 @@
     }
     var countEl2 = document.getElementById("zukanCount");
     if (countEl2) countEl2.textContent = "✅ " + save.owned.length + " / " + MONSTERS.length;
+    updateRecordPanel();
     var grid = document.getElementById("zukanGrid");
     grid.innerHTML = "";
     grid.className = "";
@@ -2000,6 +2038,192 @@
   document.getElementById("changeMonBtn").addEventListener("click", function(){ soundTab(); showView("zukanView"); });
   Array.prototype.slice.call(document.querySelectorAll(".back-game-btn")).forEach(function(btn){
     btn.addEventListener("click", function(){ soundTab(); showView("gameView"); });
+  });
+
+
+  /* ---------- きろくコード・リセット ---------- */
+  var RECORD_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  var GAME_URL = "https://furo11049.github.io/kids-programming/";
+  var pendingRecord = null;
+  var resetArmed = false;
+  function recordChecksum(bytes) {
+    var crc = 0xffff;
+    bytes.forEach(function (b) {
+      crc ^= b << 8;
+      for (var i = 0; i < 8; i++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      crc &= 0xffff;
+    });
+    return crc;
+  }
+  function makeRecordCode() {
+    var bytes = [];
+    function push(v, n) { for (var i = n - 1; i >= 0; i--) bytes.push((v >>> (i * 8)) & 255); }
+    bytes.push(1);
+    push(Math.min(16777215, Math.max(0, Math.floor(save.stars || 0))), 3);
+    push(Math.min(65535, Math.max(0, Math.floor(save.wins || 0))), 2);
+    var mask = 0;
+    MONSTERS.forEach(function (m, i) { if (isOwned(m.id)) mask |= 1 << i; });
+    push(mask, 2);
+    var sel = 0;
+    MONSTERS.forEach(function (m, i) { if (m.id === save.selected) sel = i; });
+    bytes.push(sel | (save.bgm ? 128 : 0));
+    for (var b = 0; b < 7; b++) {
+      var v = 0;
+      for (var i = 0; i < 8; i++) { var idx = b * 8 + i; if (idx < PROBLEMS.length && cleared[idx]) v |= 1 << (7 - i); }
+      bytes.push(v);
+    }
+    for (var b2 = 0; b2 < 13; b2++) {
+      var v2 = 0;
+      for (var j = 0; j < 4; j++) {
+        var idx2 = b2 * 4 + j;
+        var best = idx2 < PROBLEMS.length ? Math.min(3, Math.max(0, (save.best && save.best[idx2]) || 0)) : 0;
+        v2 |= best << (6 - j * 2);
+      }
+      bytes.push(v2);
+    }
+    var crc = recordChecksum(bytes);
+    bytes.push(crc >> 8); bytes.push(crc & 255);
+    var out = "", acc = 0, bits = 0;
+    bytes.forEach(function (byte) {
+      acc = (acc << 8) | byte; bits += 8;
+      while (bits >= 5) { bits -= 5; out += RECORD_ALPHABET[(acc >>> bits) & 31]; }
+      acc &= (1 << bits) - 1;
+    });
+    if (bits > 0) out += RECORD_ALPHABET[(acc << (5 - bits)) & 31];
+    return out.replace(/(.{4})(?=.)/g, "$1-");
+  }
+  function parseRecordCode(text) {
+    var clean = String(text || "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+    if (clean.length !== 50) return null;
+    var bytes = [], acc = 0, bits = 0;
+    for (var i = 0; i < clean.length; i++) {
+      var v = RECORD_ALPHABET.indexOf(clean[i]);
+      if (v < 0) return null;
+      acc = (acc << 5) | v; bits += 5;
+      while (bits >= 8) { bits -= 8; bytes.push((acc >>> bits) & 255); }
+      acc &= (1 << bits) - 1;
+    }
+    if (bytes.length !== 31 || acc !== 0) return null;
+    var crc = recordChecksum(bytes.slice(0, 29));
+    if (bytes[29] !== (crc >> 8) || bytes[30] !== (crc & 255)) return null;
+    if (bytes[0] !== 1) return null;
+    function read(off, n) { var v = 0; for (var i = 0; i < n; i++) v = v * 256 + bytes[off + i]; return v; }
+    var mask = read(6, 2), selByte = bytes[8], sel = selByte & 127;
+    if (mask === 0 || sel >= MONSTERS.length || !(mask & (1 << sel))) return null;
+    var owned = [];
+    MONSTERS.forEach(function (m, i) { if (mask & (1 << i)) owned.push(m.id); });
+    var clearedArr = [], best = {};
+    for (var s = 0; s < PROBLEMS.length; s++) {
+      clearedArr.push(!!(bytes[9 + Math.floor(s / 8)] & (1 << (7 - (s % 8)))));
+      var bv = (bytes[16 + Math.floor(s / 4)] >> (6 - (s % 4) * 2)) & 3;
+      if (bv) best[s] = bv;
+    }
+    return { stars: read(1, 3), wins: read(4, 2), owned: owned,
+             selected: MONSTERS[sel].id, bgm: !!(selByte & 128),
+             cleared: clearedArr, best: best };
+  }
+  function recordMsg(text, kind) {
+    var el = document.getElementById("recordMsg");
+    if (!el) return;
+    el.textContent = text;
+    el.className = "record-msg" + (kind ? " " + kind : "");
+  }
+  function disarmRecord() {
+    pendingRecord = null;
+    resetArmed = false;
+    var ib = document.getElementById("importCodeBtn");
+    if (ib) ib.textContent = "📥 よみこむ";
+    var rb = document.getElementById("resetBtn");
+    if (rb) { rb.textContent = "🔄 さいしょから"; rb.classList.remove("armed"); }
+    var cb = document.getElementById("resetCancelBtn");
+    if (cb) cb.hidden = true;
+  }
+  function updateRecordPanel() {
+    var out = document.getElementById("recordCodeOut");
+    if (out) out.value = makeRecordCode();
+    disarmRecord();
+  }
+  function applyRecord(rec) {
+    save.stars = rec.stars; save.wins = rec.wins;
+    save.owned = rec.owned.slice(); save.selected = rec.selected;
+    save.best = rec.best; save.bgm = rec.bgm; save.uses = {}; save.title = "";
+    cleared = rec.cleared.slice();
+    programs = PROBLEMS.map(function () { return []; });
+    detailId = null;
+    persist(); saveCleared();
+    updateTopbar(); refreshBgm(); selectProblem(0, false); renderZukan();
+  }
+  function copyText(text, okMsg) {
+    function done(ok) { recordMsg(ok ? okMsg : "📋 ながおしで コピーしてね", ok ? "ok" : "bad"); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove(); done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else fallback();
+  }
+  document.getElementById("copyCodeBtn").addEventListener("click", function () {
+    soundTab();
+    var out = document.getElementById("recordCodeOut");
+    out.value = makeRecordCode();
+    out.select();
+    copyText(out.value, "✅ コードを コピーした！");
+  });
+  document.getElementById("copyLinkBtn").addEventListener("click", function () {
+    soundTab();
+    copyText(GAME_URL, "✅ リンクを コピーした！ ともだちに おくってね");
+  });
+  document.getElementById("recordCodeIn").addEventListener("input", function () {
+    pendingRecord = null;
+    document.getElementById("importCodeBtn").textContent = "📥 よみこむ";
+  });
+  document.getElementById("importCodeBtn").addEventListener("click", function () {
+    soundTab();
+    var input = document.getElementById("recordCodeIn");
+    var rec = parseRecordCode(input.value);
+    if (!rec) {
+      pendingRecord = null;
+      this.textContent = "📥 よみこむ";
+      recordMsg("❌ コードが ちがうよ。もういちど たしかめてね", "bad");
+      return;
+    }
+    if (!pendingRecord) {
+      pendingRecord = rec;
+      this.textContent = "ほんとに よみこむ？";
+      var clears = rec.cleared.filter(Boolean).length;
+      recordMsg("⭐" + rec.stars + "こ　🦁" + rec.owned.length + "たい　🎮" + clears + "こクリア → もういちど おしてね", "");
+      return;
+    }
+    applyRecord(pendingRecord);
+    input.value = "";
+    recordMsg("✅ よみこんだ！ つづきから あそべるよ", "ok");
+    soundBuy(); confetti();
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    soundTab();
+    if (!resetArmed) {
+      resetArmed = true;
+      this.textContent = "⚠️ ほんとに けす？";
+      this.classList.add("armed");
+      document.getElementById("resetCancelBtn").hidden = false;
+      recordMsg("⭐も🦁も🎮も ぜんぶ きえるよ", "bad");
+      return;
+    }
+    applyRecord({ stars: 0, wins: 0, owned: ["lion", "gorilla"], selected: "lion",
+                  best: {}, bgm: save.bgm,
+                  cleared: PROBLEMS.map(function () { return false; }) });
+    document.getElementById("recordCodeIn").value = "";
+    recordMsg("✅ さいしょから スタート！", "ok");
+  });
+  document.getElementById("resetCancelBtn").addEventListener("click", function () {
+    soundTab();
+    disarmRecord();
+    recordMsg("", "");
   });
 
   document.documentElement.style.setProperty("--step-ms", stepMs() + "ms");
