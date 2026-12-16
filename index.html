@@ -1266,6 +1266,49 @@
     .mon-card .card-stats{font-size:13px;padding:5px 8px}
   }
 
+
+  /* ===== スマホ表示修正＋カード風（説明欄・攻/HP） ===== */
+  html,body{overflow-x:hidden}
+  img{max-width:100%}
+  .icon-wrap{display:inline-block;flex:0 0 auto;vertical-align:top}
+  .enemy-info{flex-wrap:wrap;min-width:0}
+  .enemy-info .icon-wrap{margin:0 0 8px}
+  .enemy-info .ei-main{flex:1 1 150px;min-width:0}
+  .enemy-info .ei-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35;overflow-wrap:anywhere}
+  .enemy-info .ei-title .elem-badge{white-space:nowrap}
+  .enemy-info .ei-sub{line-height:1.45;overflow-wrap:anywhere}
+  .enemy-info .ei-match{margin-left:auto;white-space:nowrap}
+  .mon-card .mon-img-wrap{aspect-ratio:1/1}
+  .mon-card .mon-img-wrap img{object-position:center 20%}
+  .card-bottom{flex:0 0 88px;height:88px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;
+    margin-top:8px;padding:8px 9px;border-radius:10px;text-align:left;
+    background:linear-gradient(180deg,#f7ead0,#ecd9ae);color:#3a2a12;border:2px solid var(--elem)}
+  .card-desc{min-width:0}
+  .card-skill{font-weight:900;font-size:12px;line-height:1.35;color:#7c2d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-text{font-weight:700;font-size:11.5px;line-height:1.45;margin-top:3px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .card-power{display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:right;
+    font-weight:900;font-size:16px;line-height:1.25;white-space:nowrap;border-left:2px solid rgba(122,82,0,.35);padding-left:8px}
+  .card-power span{display:inline-block;min-width:1.7em;margin-right:4px;font-size:11px;color:#7c2d12;text-align:left}
+  .card-power .cs-price{color:#b45309;font-size:13px}
+  .fighter .card-stats{position:static;margin-top:6px;border-radius:8px;border:2px solid var(--elem)}
+  .card-btns{grid-template-columns:minmax(0,1fr) 52px}
+  .card-use-btn,.buy-btn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .detail .mon-card-frame .mon-img-wrap{aspect-ratio:1/1}
+  .detail .mon-card-frame .mon-img-wrap img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:center 20%}
+  @media(max-width:640px){
+    .enemy-info{gap:8px 10px}
+    .enemy-info .ei-main{min-width:170px}
+    .enemy-info .ei-match{margin-left:64px}
+    .card-bottom{padding:7px 8px;gap:7px}
+    .card-text{font-size:11px;-webkit-line-clamp:3}
+    .card-power{font-size:15px;padding-left:7px}
+    .mon-card .card-use-btn,.mon-card .buy-btn{font-size:14px}
+    .rare-section-head{flex-wrap:wrap}
+    .title-row .t-name{min-width:0}
+    .sort-btn{padding:6px 12px;font-size:14px}
+  }
+
 </style>
 </head>
 <body>
@@ -1582,9 +1625,16 @@
   function elemClass(mon){ return "elem-" + elemOf(mon); }
   function elemBadge(mon){ return '<span class="elem-badge">'+ELEM_LABEL[elemOf(mon)]+'</span>'; }
   function cardTop(mon, name){ return '<div class="card-top"><span class="card-name">'+name+'</span>'+elemBadge(mon)+'</div>'; }
-  function cardImg(mon, kind, alt){
-    return '<div class="mon-img-wrap"><img src="'+imgSrc(mon.id,kind)+'" alt="'+alt+'" loading="lazy" />' +
-      '<div class="card-stats"><span>⚔️ '+atkOf(mon)+'</span><span>❤️ '+hpOf(mon)+'</span><span class="cs-price">⭐'+mon.price+'</span></div></div>';
+  function cardImg(mon, kind, alt, info){
+    var img = '<div class="mon-img-wrap"><img src="'+imgSrc(mon.id,kind)+'" alt="'+alt+'" loading="lazy" /></div>';
+    if (info === "compact") {
+      return img + '<div class="card-stats"><span>⚔️ '+atkOf(mon)+'</span><span>❤️ '+hpOf(mon)+'</span><span class="cs-price">⭐'+mon.price+'</span></div>';
+    }
+    var skill = (typeof SKILLS !== "undefined" && SKILLS[mon.id]) ? SKILLS[mon.id].name : "";
+    var desc = info === "hidden" ? "🔒 ゲットすると わかるよ" : mon.desc;
+    var skillHtml = info === "hidden" ? "ひっさつ：？？？" : "ひっさつ："+skill;
+    return img + '<div class="card-bottom"><div class="card-desc"><div class="card-skill">'+skillHtml+'</div><div class="card-text">'+desc+'</div></div>' +
+      '<div class="card-power"><div><span>攻</span>'+atkOf(mon)+'</div><div><span>HP</span>'+hpOf(mon)+'</div><div class="cs-price">⭐'+mon.price+'</div></div></div>';
   }
   /* 小さい丸アイコン用（名前・説明なし。属性・攻撃力・HPだけ） */
   function iconHtml(mon){
@@ -1612,7 +1662,8 @@
     box.className = "enemy-info " + elemClass(enemy);
     box.innerHTML = iconHtml(enemy) +
       '<div class="ei-main"><div class="ei-title">てき：'+enemy.name+' '+elemBadge(enemy)+'</div>' +
-      '<div class="ei-sub">⚔️ '+atkOf(enemy)+'　❤️ '+hpOf(enemy)+'　→ '+ELEM_LABEL[strongElem(elemOf(enemy))]+' が ゆうり</div></div>' +
+      '<div class="ei-sub">⚔️ '+atkOf(enemy)+'　❤️ '+hpOf(enemy)+'</div>' +
+      '<div class="ei-sub ei-strong">'+ELEM_LABEL[strongElem(elemOf(enemy))]+' が ゆうり</div></div>' +
       '<div class="ei-match '+match[0]+'">'+ELEM_ICON[elemOf(mine)]+' '+match[1]+'</div>';
   }
   var SKILLS = {
@@ -2617,11 +2668,11 @@
         '<div class="battle-sub">'+elemBadge(mon)+' VS '+elemBadge(enemy)+'　'+matchMsg+'</div>' +
         '<div class="battle-stage">' +
         '<div class="fighter mine '+elemClass(mon)+'" id="myFighter"><div class="side-badge">じぶん</div>' + cardTop(mon, mon.name) +
-        cardImg(mon,"token",mon.name) + '<div class="hp-label">HP</div>' +
+        cardImg(mon,"token",mon.name,"compact") + '<div class="hp-label">HP</div>' +
         '<div class="hpbar"><div class="hpfill" id="myHpFill" style="width:100%"></div></div><div class="hp-text" id="myHpText"></div></div>' +
         '<div class="vs">VS</div>' +
         '<div class="fighter enemy '+elemClass(enemy)+'" id="enFighter"><div class="side-badge">てき</div>' + cardTop(enemy, enemy.name) +
-        cardImg(enemy,"token","てきの "+enemy.name) + '<div class="hp-label">HP</div>' +
+        cardImg(enemy,"token","てきの "+enemy.name,"compact") + '<div class="hp-label">HP</div>' +
         '<div class="hpbar"><div class="hpfill" id="enHpFill" style="width:100%"></div></div><div class="hp-text" id="enHpText"></div></div>' +
         '</div><div class="battle-log" id="battleLog">⚔️ こうげき！</div>' +
         '<div class="battle-btns"><button type="button" class="attack-btn" id="attackBtn">こうげき</button>' +
@@ -2771,13 +2822,13 @@
       card.setAttribute("role","button");
       card.setAttribute("aria-label", owned ? mon.name + "に チェンジ" : "？？？");
       card.innerHTML = (selected ? '<div class="use-badge">⭐ つかってる！</div>' : '') +
-        cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？") +
+        cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？",owned?"full":"hidden") +
         (owned ? '<div class="owned-tag">'+(selected?"⭐":"✅")+'</div>'
                : '<div class="mon-price">🔒 ⭐'+mon.price+'こ</div>') +
         '<div class="card-btns">' +
         (owned
           ? '<button type="button" class="card-use-btn"'+(selected?" disabled":"")+'>'+(selected?"⭐ つかってる":"🔄 つかう")+'</button>'
-          : '<button type="button" class="card-use-btn" disabled>まだ ゲットしてない</button>') +
+          : '<button type="button" class="card-use-btn" disabled>🔒 まだだよ</button>') +
         '<button type="button" class="card-detail-btn" aria-label="くわしく みる">🔍</button></div>';
       card.addEventListener("click", function(){
         if (owned) { switchMonster(mon.id, card); renderZukan(); }
@@ -2825,7 +2876,7 @@
     if (!detailId) { box.innerHTML = ""; window.scrollTo(0, y); return; }
     var mon = monsterById(detailId), owned = isOwned(mon.id);
     box.innerHTML = '<div class="detail'+(owned?"":" silhouette")+'">' +
-      '<div class="mon-card-frame '+elemClass(mon)+'">' + cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？") + '</div>' +
+      '<div class="mon-card-frame '+elemClass(mon)+'">' + cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？",owned?"full":"hidden") + '</div>' +
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
       '<p>'+(owned?mon.desc.split("。")[0]+"。":"🔒 ⭐"+mon.price)+'</p>' +
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
@@ -2848,7 +2899,7 @@
       var owned = isOwned(mon.id);
       var card = document.createElement("div");
       card.className = "mon-card " + elemClass(mon) + " rare-" + (RARITY[mon.id]||1) + (save.selected===mon.id ? " selected" : "") + (justBoughtId===mon.id ? " just-bought" : "");
-      card.innerHTML = cardTop(mon, mon.name) + cardImg(mon,"card",mon.name) +
+      card.innerHTML = cardTop(mon, mon.name) + cardImg(mon,"card",mon.name,"full") +
         (owned ? '<div class="owned-tag">✅</div>' : '<div class="mon-price">🔒 ⭐'+mon.price+'こ</div>');
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "buy-btn";
