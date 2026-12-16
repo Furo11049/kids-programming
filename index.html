@@ -1309,6 +1309,75 @@
     .sort-btn{padding:6px 12px;font-size:14px}
   }
 
+
+  /* ===== カード比率・スマホ幅の最終調整 =====
+     360px: body余白10+パネル余白10 → 内容320、2列gap8 → カード156px
+     カード本体: 名前28+星行20+絵(4:3=104)+説明80+余白/隙間18 ≒248px → 高さ/幅≒1.59
+     430px: カード191px、絵128px、本体≒266px → ≒1.43（一般的なカード比率に近い） */
+  .mon-card{background:none!important;border:none!important;box-shadow:none!important;padding:0!important}
+  .card-face{position:relative;flex:1 1 auto;display:flex;flex-direction:column;min-width:0;
+    border:3px solid var(--elem);border-radius:14px;padding:6px;
+    background:linear-gradient(180deg,var(--elem-dark),#05070f 72%);box-shadow:0 5px 0 #000}
+  .mon-card.selected .card-face{box-shadow:0 0 0 2px #ffd23e,0 5px 0 #000}
+  .mon-card.silhouette .card-face img{filter:brightness(0) contrast(1.2)}
+  .card-head{flex:0 0 auto}
+  .card-top{height:28px;min-height:28px;margin:0;padding:2px 4px;gap:6px}
+  .card-name{font-size:12px;letter-spacing:0;overflow:visible;text-overflow:clip}
+  .elem-badge{width:24px;height:24px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1}
+  .card-sub{height:20px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:1px 2px 0}
+  .elem-word{font-size:11px;font-weight:900;color:var(--elem-soft);white-space:nowrap}
+  .rare-stars{display:flex;gap:2px;margin-left:auto}
+  .rare-star{width:15px;height:15px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,#fbbf24,#ea580c 62%,#991b1b);
+    border:1px solid rgba(255,255,255,.75);color:#fff;font-size:10px;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.55)}
+  .mon-card .mon-img-wrap,.detail .mon-card-frame .mon-img-wrap,.fighter .mon-img-wrap{aspect-ratio:4/3}
+  .mon-img-wrap img{object-position:var(--pos,50% 35%)!important}
+  .mon-img-wrap[data-mon="lion"]{--pos:50% 20%}.mon-img-wrap[data-mon="gorilla"]{--pos:50% 27%}
+  .mon-img-wrap[data-mon="croc"]{--pos:50% 24%}.mon-img-wrap[data-mon="hippo"]{--pos:50% 27%}
+  .mon-img-wrap[data-mon="eagle"]{--pos:50% 36%}.mon-img-wrap[data-mon="elephant"]{--pos:50% 35%}
+  .mon-img-wrap[data-mon="polarbear"]{--pos:50% 37%}.mon-img-wrap[data-mon="shark"]{--pos:50% 40%}
+  .mon-img-wrap[data-mon="triceratops"]{--pos:50% 41%}.mon-img-wrap[data-mon="unicorn"]{--pos:50% 48%}
+  .mon-img-wrap[data-mon="trex"]{--pos:50% 42%}.mon-img-wrap[data-mon="phoenix"]{--pos:50% 56%}
+  .mon-img-wrap[data-mon="cerberus"]{--pos:50% 38%}.mon-img-wrap[data-mon="seiryu"]{--pos:50% 36%}
+  .mon-img-wrap[data-mon="firedrake"]{--pos:50% 32%}.mon-img-wrap[data-mon="ouryu"]{--pos:50% 33%}
+  .card-bottom{flex:0 0 80px;height:80px;grid-template-columns:minmax(0,1fr) 46px;gap:6px;margin-top:6px;padding:6px 7px}
+  .card-skill{font-size:10.5px;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+  .card-skill span{display:block;font-size:9px;letter-spacing:.12em;color:#9a3412}
+  .card-text{font-size:10px;line-height:1.3;margin-top:2px;display:block;overflow:visible;overflow-wrap:anywhere}
+  .card-power{font-size:14px;padding-left:6px}
+  .card-power span{min-width:1.55em;font-size:10px}
+  .card-power .cs-price{font-size:11.5px;white-space:nowrap}
+  .mon-card .card-btns{margin-top:6px}
+  .mon-card .buy-btn{margin-top:6px;width:100%}
+  .mon-card .buy-btn,.mon-card .card-use-btn,.mon-card .card-detail-btn{height:42px;min-height:42px}
+  .mon-card .use-badge{top:54px;left:10px;font-size:11px;padding:3px 8px}
+  .detail .mon-card-frame{padding:6px}
+  .detail .card-bottom{flex-basis:80px}
+  .fighter .mon-img-wrap{width:min(38vw,150px)}
+  .fighter .mon-img-wrap img{height:100%;aspect-ratio:auto;object-fit:cover}
+  .fighter .card-sub{justify-content:space-between}
+  .enemy-info .icon-wrap{width:56px;height:56px;margin:0 0 7px}
+  .enemy-info .icon-wrap img{width:56px;height:56px}
+  .icon-stats{font-size:9px;padding:1px 5px;bottom:-6px}
+  .icon-elem{width:22px;height:22px;font-size:12px;line-height:19px}
+  .character.elem-gu{--char-elem:#dc2626}.character.elem-choki{--char-elem:#2563eb}.character.elem-pa{--char-elem:#16a34a}
+  .char-elem{position:absolute;top:1px;right:1px;z-index:4;width:24px;height:24px;border-radius:50%;
+    display:grid;place-items:center;background:var(--char-elem,#64748b);border:2px solid #fff;
+    font-size:13px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.55)}
+  .char-stats{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);z-index:4;white-space:nowrap;
+    background:rgba(0,0,0,.86);border:1px solid var(--char-elem,#64748b);border-radius:999px;
+    color:#fff;font-size:9px;font-weight:900;line-height:1.35;padding:1px 6px}
+  @media(max-width:640px){
+    body{padding-left:10px;padding-right:10px}
+    .card,.dark-card{padding:12px 10px}
+    .mon-grid{gap:8px}
+    .card-name{font-size:12px}
+    .enemy-info{flex-wrap:wrap;gap:6px 10px;padding:8px 10px}
+    .enemy-info .ei-main{min-width:0;flex:1 1 auto}
+    .enemy-info .ei-match{margin-left:66px}
+    .enemy-info .ei-title{font-size:15px;flex-wrap:nowrap;white-space:nowrap}
+    .enemy-info .ei-sub{font-size:13px;white-space:nowrap}
+  }
 </style>
 </head>
 <body>
@@ -1348,7 +1417,7 @@
           <div class="board-deco" id="boardDeco" aria-hidden="true"></div>
           <div class="board" id="board">
             <div class="character" id="character" aria-hidden="true">
-              <div class="hop"><div class="char-aura" aria-hidden="true"></div><img id="characterImg" alt="モンスター" /><div class="char-shadow" aria-hidden="true"></div></div>
+              <div class="hop"><div class="char-aura" aria-hidden="true"></div><img id="characterImg" alt="モンスター" /><span class="char-elem" id="charElem" aria-hidden="true"></span><span class="char-stats" id="charStats" aria-hidden="true"></span><div class="char-shadow" aria-hidden="true"></div></div>
             </div>
           </div>
         </div>
@@ -1623,18 +1692,21 @@
   }
   function statsLine(mon){ return '<div class="mon-stats">'+ELEM_LABEL[elemOf(mon)]+'　⚔️ '+atkOf(mon)+'　❤️ '+hpOf(mon)+'</div>'; }
   function elemClass(mon){ return "elem-" + elemOf(mon); }
-  function elemBadge(mon){ return '<span class="elem-badge">'+ELEM_LABEL[elemOf(mon)]+'</span>'; }
-  function cardTop(mon, name){ return '<div class="card-top"><span class="card-name">'+name+'</span>'+elemBadge(mon)+'</div>'; }
+  function elemBadge(mon){ return '<span class="elem-badge" title="'+ELEM_LABEL[elemOf(mon)]+'" aria-label="'+ELEM_LABEL[elemOf(mon)]+'">'+ELEM_ICON[elemOf(mon)]+'</span>'; }
+  function rareStars(mon){ var r=RARITY[mon.id]||1,h=""; for(var i=0;i<r;i++) h+='<span class="rare-star" aria-hidden="true">★</span>'; return '<span class="rare-stars" role="img" aria-label="レア度 '+r+'">'+h+'</span>'; }
+  function cardTop(mon, name){ return '<div class="card-head"><div class="card-top"><span class="card-name">'+name+'</span>'+elemBadge(mon)+'</div><div class="card-sub"><span class="elem-word">'+ELEM_LABEL[elemOf(mon)]+'</span>'+rareStars(mon)+'</div></div>'; }
+  var SHORT_DESC = {lion:"百獣の王。牙と声がすごい",gorilla:"胸をたたく音が響く",croc:"かむ力はトップクラス",hippo:"大きな口でワニも追い払う",eagle:"するどい爪でつかむ",elephant:"鼻と牙のパワーが圧倒的",polarbear:"氷の最強ハンター",shark:"何列もの牙で逃がさない",triceratops:"3本の角で突進する",unicorn:"角に魔力が宿る",trex:"巨大な顎でかみ砕く",phoenix:"灰からよみがえる",cerberus:"3つの頭が牙をむく",seiryu:"水と雷を操る青い龍",firedrake:"炎を吐く赤い竜",ouryu:"青い体と白い鬣の龍王"};
   function cardImg(mon, kind, alt, info){
-    var img = '<div class="mon-img-wrap"><img src="'+imgSrc(mon.id,kind)+'" alt="'+alt+'" loading="lazy" /></div>';
+    var img = '<div class="mon-img-wrap" data-mon="'+mon.id+'"><img src="'+imgSrc(mon.id,kind)+'" alt="'+alt+'" loading="lazy" /></div>';
     if (info === "compact") {
-      return img + '<div class="card-stats"><span>⚔️ '+atkOf(mon)+'</span><span>❤️ '+hpOf(mon)+'</span><span class="cs-price">⭐'+mon.price+'</span></div>';
+      return img + '<div class="card-stats"><span>⚔️ '+atkOf(mon)+'</span><span>❤️ '+hpOf(mon)+'</span></div>';
     }
     var skill = (typeof SKILLS !== "undefined" && SKILLS[mon.id]) ? SKILLS[mon.id].name : "";
-    var desc = info === "hidden" ? "🔒 ゲットすると わかるよ" : mon.desc;
-    var skillHtml = info === "hidden" ? "ひっさつ：？？？" : "ひっさつ："+skill;
+    var desc = info === "hidden" ? "ゲットすると わかるよ" : (SHORT_DESC[mon.id] || mon.desc);
+    var skillHtml = '<span>ひっさつ</span>' + (info === "hidden" ? "？？？" : skill);
+    var priceHtml = info === "store" ? '<div class="cs-price">⭐'+mon.price+'こ</div>' : '';
     return img + '<div class="card-bottom"><div class="card-desc"><div class="card-skill">'+skillHtml+'</div><div class="card-text">'+desc+'</div></div>' +
-      '<div class="card-power"><div><span>攻</span>'+atkOf(mon)+'</div><div><span>HP</span>'+hpOf(mon)+'</div><div class="cs-price">⭐'+mon.price+'</div></div></div>';
+      '<div class="card-power"><div><span>攻</span>'+atkOf(mon)+'</div><div><span>HP</span>'+hpOf(mon)+'</div>'+priceHtml+'</div></div>';
   }
   /* 小さい丸アイコン用（名前・説明なし。属性・攻撃力・HPだけ） */
   function iconHtml(mon){
@@ -1661,8 +1733,7 @@
     var match = mult > 1 ? ["good","ゆうり！1.5ばい"] : (mult < 1 ? ["bad","ふり…÷1.5"] : ["","あいこ"]);
     box.className = "enemy-info " + elemClass(enemy);
     box.innerHTML = iconHtml(enemy) +
-      '<div class="ei-main"><div class="ei-title">てき：'+enemy.name+' '+elemBadge(enemy)+'</div>' +
-      '<div class="ei-sub">⚔️ '+atkOf(enemy)+'　❤️ '+hpOf(enemy)+'</div>' +
+      '<div class="ei-main"><div class="ei-title">てき：'+enemy.name+'</div>' +
       '<div class="ei-sub ei-strong">'+ELEM_LABEL[strongElem(elemOf(enemy))]+' が ゆうり</div></div>' +
       '<div class="ei-match '+match[0]+'">'+ELEM_ICON[elemOf(mine)]+' '+match[1]+'</div>';
   }
@@ -2600,6 +2671,10 @@
     starBankEl.textContent = "★ " + save.stars;
     characterImg.src = imgSrc(mon.id,"token");
     characterImg.alt = mon.name;
+    characterEl.classList.remove("elem-gu","elem-choki","elem-pa");
+    characterEl.classList.add(elemClass(mon));
+    document.getElementById("charElem").textContent = ELEM_ICON[elemOf(mon)];
+    document.getElementById("charStats").textContent = "⚔"+atkOf(mon)+" ❤"+hpOf(mon);
     applyTheme();
     var t = titleOf();
     if (save.title && save.title !== t) {
@@ -2821,10 +2896,8 @@
       card.className = "mon-card " + elemClass(mon) + " rare-" + (RARITY[mon.id]||1) + (owned ? "" : " silhouette not-owned") + (selected ? " selected" : "");
       card.setAttribute("role","button");
       card.setAttribute("aria-label", owned ? mon.name + "に チェンジ" : "？？？");
-      card.innerHTML = (selected ? '<div class="use-badge">⭐ つかってる！</div>' : '') +
-        cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？",owned?"full":"hidden") +
-        (owned ? '<div class="owned-tag">'+(selected?"⭐":"✅")+'</div>'
-               : '<div class="mon-price">🔒 ⭐'+mon.price+'こ</div>') +
+      card.innerHTML = '<div class="card-face">' + (selected ? '<div class="use-badge">⭐ つかってる！</div>' : '') +
+        cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？",owned?"full":"hidden") + '</div>' +
         '<div class="card-btns">' +
         (owned
           ? '<button type="button" class="card-use-btn"'+(selected?" disabled":"")+'>'+(selected?"⭐ つかってる":"🔄 つかう")+'</button>'
@@ -2878,9 +2951,8 @@
     box.innerHTML = '<div class="detail'+(owned?"":" silhouette")+'">' +
       '<div class="mon-card-frame '+elemClass(mon)+'">' + cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？",owned?"full":"hidden") + '</div>' +
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
-      '<p>'+(owned?mon.desc.split("。")[0]+"。":"🔒 ⭐"+mon.price)+'</p>' +
+      '<p>'+(owned?mon.desc.split("。")[0]+"。":"🔒 まだ ゲットしてないよ")+'</p>' +
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
-      '<p>💪 ⭐'+mon.price+'こ</p>' +
       radarSvg(mon) +
       (owned ? '<button type="button" class="use-btn" id="useBtn">'+(save.selected===mon.id?"⭐ いま つかってる！":mon.name+"を つかう")+'</button>' : '') +
       '</div></div>';
@@ -2899,8 +2971,7 @@
       var owned = isOwned(mon.id);
       var card = document.createElement("div");
       card.className = "mon-card " + elemClass(mon) + " rare-" + (RARITY[mon.id]||1) + (save.selected===mon.id ? " selected" : "") + (justBoughtId===mon.id ? " just-bought" : "");
-      card.innerHTML = cardTop(mon, mon.name) + cardImg(mon,"card",mon.name,"full") +
-        (owned ? '<div class="owned-tag">✅</div>' : '<div class="mon-price">🔒 ⭐'+mon.price+'こ</div>');
+      card.innerHTML = '<div class="card-face">' + cardTop(mon, mon.name) + cardImg(mon,"card",mon.name,owned?"full":"store") + '</div>';
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "buy-btn";
       if (owned) {
