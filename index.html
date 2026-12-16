@@ -418,6 +418,7 @@
   .mon-card:active{transform:scale(.96)}
   .mon-card img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 22%;border-radius:12px;display:block}
   .mon-card.silhouette img{filter:brightness(0) contrast(1.2)}
+  .detail.silhouette .mon-img-wrap img{filter:brightness(0)}
   .mon-card .mon-name{font-weight:900;font-size:17px;margin:8px 0 2px}
   .mon-card .mon-price{font-weight:900;color:#ffd23e;font-size:16px}
   .mon-stats{font-weight:900;font-size:14px;color:#ffe9a8;margin:2px 0;line-height:1.35}
@@ -1179,6 +1180,67 @@
   }
   @media(prefers-reduced-motion:reduce){.start-btn,body[data-boss="1"] .board-frame{animation:none}}
 
+  /* ===== モンスターカード（名前・属性／絵／攻撃力・HP） ===== */
+  .elem-gu{--elem:#dc2626;--elem-dark:#7f1d1d;--elem-soft:#fecaca}
+  .elem-choki{--elem:#2563eb;--elem-dark:#1e3a8a;--elem-soft:#bfdbfe}
+  .elem-pa{--elem:#16a34a;--elem-dark:#14532d;--elem-soft:#bbf7d0}
+  .mon-card.elem-gu,.mon-card.elem-choki,.mon-card.elem-pa{border:4px solid var(--elem)!important;background:linear-gradient(180deg,var(--elem-dark),#05070f 72%)!important;box-shadow:0 6px 0 #000!important}
+  .mon-card.selected{box-shadow:0 0 0 2px #ffd23e,0 6px 0 #000!important}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(0,0,0,.45);border:1px solid var(--elem);border-radius:8px;padding:5px 8px;margin-bottom:6px;min-height:34px}
+  .card-name{font-weight:900;font-size:16px;color:#fff;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .elem-badge{flex:0 0 auto;font-weight:900;font-size:13px;color:#fff;background:var(--elem);border:2px solid #fff;border-radius:999px;padding:2px 9px;line-height:1.3}
+  .mon-img-wrap{position:relative;border-radius:10px;overflow:hidden}
+  .mon-img-wrap img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 22%;display:block}
+  .card-stats{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:6px;background:rgba(0,0,0,.78);border-top:3px solid var(--elem);color:#fff;font-weight:900;font-size:15px;padding:5px 10px}
+  .card-stats .cs-price{color:#ffd23e}
+  .mon-card .rare-badge{top:auto;bottom:8px;right:8px;display:none}
+  .detail .mon-card-frame{border:4px solid var(--elem);background:linear-gradient(180deg,var(--elem-dark),#05070f 72%);border-radius:14px;padding:8px}
+  .detail .mon-img-wrap img{aspect-ratio:3/4}
+  .fighter.elem-gu,.fighter.elem-choki,.fighter.elem-pa{border:4px solid var(--elem)!important;background:linear-gradient(180deg,var(--elem-dark),#05070f 78%)!important}
+  .fighter .card-top{margin:2px 2px 6px}
+  .fighter .card-name{font-size:17px}
+  .fighter .mon-img-wrap{width:min(34vw,170px);margin:0 auto;border-radius:14px}
+  .fighter .mon-img-wrap img{width:100%;height:auto;aspect-ratio:1/1;border:none!important;border-radius:0;box-shadow:none!important}
+  .fighter.enemy .mon-img-wrap img{transform:scaleX(-1)}
+  .fighter .card-stats{font-size:14px;padding:4px 8px}
+  /* 小さい丸アイコン（簡略版：属性・攻撃力・HPだけ） */
+  .icon-wrap{position:relative;width:64px;height:64px;margin:0 auto}
+  .icon-wrap img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--elem)!important;display:block}
+  .icon-elem{position:absolute;top:-4px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--elem);border:2px solid #fff;font-size:13px;line-height:21px;text-align:center}
+  .icon-stats{position:absolute;left:50%;transform:translateX(-50%);bottom:-7px;white-space:nowrap;background:rgba(0,0,0,.85);border:1px solid var(--elem);border-radius:999px;color:#fff;font-weight:900;font-size:10px;padding:1px 7px}
+  .quick-chip{min-width:92px;padding:10px 6px 14px}
+  .quick-chip .q-star{position:absolute;top:2px;left:6px;font-size:13px}
+  .quick-chip{position:relative}
+  /* ステージの敵プレビュー */
+  .enemy-info{display:flex;align-items:center;gap:10px;margin:8px 0 0;background:rgba(0,0,0,.55);border:2px solid var(--elem,#64748b);border-radius:14px;padding:8px 12px;color:#fff}
+  .enemy-info .icon-wrap{width:52px;height:52px;flex:0 0 auto}
+  .enemy-info .icon-wrap img{width:52px;height:52px}
+  .enemy-info .ei-main{flex:1;min-width:0;text-align:left}
+  .enemy-info .ei-title{font-weight:900;font-size:16px}
+  .enemy-info .ei-sub{font-weight:800;font-size:14px;color:#ffe9a8}
+  .enemy-info .ei-match{flex:0 0 auto;font-weight:900;font-size:14px;border-radius:999px;padding:5px 10px;background:#1e293b;border:2px solid #64748b}
+  .enemy-info .ei-match.good{background:#14532d;border-color:#4ade80;color:#bbf7d0}
+  .enemy-info .ei-match.bad{background:#7f1d1d;border-color:#f87171;color:#fecaca}
+  .num-btn .n-enemy{font-size:12px;line-height:1.15;font-weight:900}
+  .num-btn .n-enemy.elem-gu{color:#fca5a5}.num-btn .n-enemy.elem-choki{color:#93c5fd}.num-btn .n-enemy.elem-pa{color:#86efac}
+  .num-btn[aria-current="true"] .n-enemy.elem-gu{color:#991b1b}
+  .num-btn[aria-current="true"] .n-enemy.elem-choki{color:#1d4ed8}
+  .num-btn[aria-current="true"] .n-enemy.elem-pa{color:#166534}
+  @media(max-width:640px){
+    .card-name{font-size:14px}.elem-badge{font-size:12px;padding:2px 7px}
+    .card-stats{font-size:13px;padding:4px 8px}
+    .fighter .mon-img-wrap{width:min(36vw,140px)}
+    .fighter .card-name{font-size:14px}.fighter .card-stats{font-size:12px}
+    .enemy-info{gap:8px;padding:7px 9px}
+    .enemy-info .ei-title{font-size:14px}.enemy-info .ei-sub{font-size:12px}
+    .enemy-info .ei-match{font-size:12px;padding:4px 8px}
+    .num-btn .n-enemy{font-size:11px}
+  }
+
+  .mon-card .use-badge{top:46px;left:14px;z-index:3}
+  .enemy-info .icon-wrap{margin:0 0 6px}
+  @media(max-width:640px){.num-btn{min-height:56px}.mon-card .use-badge{top:42px}}
+
 </style>
 </head>
 <body>
@@ -1201,6 +1263,7 @@
     <div class="area-tabs" id="areaTabs" role="group" aria-label="エリアを えらぶ"></div>
     <div class="area-info" id="areaInfo"></div>
     <div class="numbers" id="numbers" role="group" aria-label="もんだいを えらぶ"></div>
+    <div class="enemy-info" id="enemyInfo" aria-live="polite"></div>
 
     <div class="problem-nav">
       <button type="button" class="nav-btn" id="prevBtn">◀ まえ</button>
@@ -1491,6 +1554,42 @@
     return 1;
   }
   function statsLine(mon){ return '<div class="mon-stats">'+ELEM_LABEL[elemOf(mon)]+'　⚔️ '+atkOf(mon)+'　❤️ '+hpOf(mon)+'</div>'; }
+  function elemClass(mon){ return "elem-" + elemOf(mon); }
+  function elemBadge(mon){ return '<span class="elem-badge">'+ELEM_LABEL[elemOf(mon)]+'</span>'; }
+  function cardTop(mon, name){ return '<div class="card-top"><span class="card-name">'+name+'</span>'+elemBadge(mon)+'</div>'; }
+  function cardImg(mon, kind, alt){
+    return '<div class="mon-img-wrap"><img src="'+imgSrc(mon.id,kind)+'" alt="'+alt+'" loading="lazy" />' +
+      '<div class="card-stats"><span>⚔️ '+atkOf(mon)+'</span><span>❤️ '+hpOf(mon)+'</span><span class="cs-price">⭐'+mon.price+'</span></div></div>';
+  }
+  /* 小さい丸アイコン用（名前・説明なし。属性・攻撃力・HPだけ） */
+  function iconHtml(mon){
+    return '<span class="icon-wrap '+elemClass(mon)+'"><img src="'+imgSrc(mon.id,"token")+'" alt="" />' +
+      '<span class="icon-elem">'+ELEM_ICON[elemOf(mon)]+'</span>' +
+      '<span class="icon-stats">⚔️'+atkOf(mon)+' ❤️'+hpOf(mon)+'</span></span>';
+  }
+  var BOSSES = ["elephant","triceratops","trex","cerberus","ouryu"];
+  /* ステージごとの敵は固定（事前に属性を見て対策できるように） */
+  var ENEMY_BY_STAGE = [
+    "lion","gorilla","croc","hippo","gorilla","croc","hippo","eagle","croc","elephant",
+    "hippo","eagle","elephant","polarbear","shark","elephant","polarbear","shark","eagle","triceratops",
+    "polarbear","shark","triceratops","unicorn","trex","triceratops","unicorn","shark","unicorn","trex",
+    "unicorn","trex","phoenix","cerberus","trex","phoenix","cerberus","seiryu","trex","cerberus",
+    "cerberus","seiryu","firedrake","seiryu","firedrake","cerberus","seiryu","firedrake","seiryu","ouryu"
+  ];
+  function enemyForStage(idx){ return monsterById(ENEMY_BY_STAGE[idx] || "lion"); }
+  function strongElem(e){ return e==="gu" ? "pa" : (e==="choki" ? "gu" : "choki"); }
+  function renderEnemyInfo(){
+    var box = document.getElementById("enemyInfo");
+    if (!box || typeof current !== "number") return;
+    var enemy = enemyForStage(current), mine = monsterById(save.selected);
+    var mult = elemMult(mine, enemy);
+    var match = mult > 1 ? ["good","ゆうり！1.5ばい"] : (mult < 1 ? ["bad","ふり…÷1.5"] : ["","あいこ"]);
+    box.className = "enemy-info " + elemClass(enemy);
+    box.innerHTML = iconHtml(enemy) +
+      '<div class="ei-main"><div class="ei-title">てき：'+enemy.name+' '+elemBadge(enemy)+'</div>' +
+      '<div class="ei-sub">⚔️ '+atkOf(enemy)+'　❤️ '+hpOf(enemy)+'　→ '+ELEM_LABEL[strongElem(elemOf(enemy))]+' が ゆうり</div></div>' +
+      '<div class="ei-match '+match[0]+'">'+ELEM_ICON[elemOf(mine)]+' '+match[1]+'</div>';
+  }
   var SKILLS = {
     lion:{name:"サバンナロア！",fx:"🦁",kind:"roar"}, gorilla:{name:"ジャングルスマッシュ！",fx:"💥",kind:"hit"},
     croc:{name:"デスロールバイト！",fx:"🌀",kind:"water"}, hippo:{name:"リバークラッシュ！",fx:"💦",kind:"water"},
@@ -1740,8 +1839,10 @@
   });
   function refreshNumBtn(i) {
     var best = gotCount(i);
+    var en = enemyForStage(i);
     numBtns[i].innerHTML = '<span>' + (i + 1) + (i % 10 === 9 ? '<span class="n-boss">ボス</span>' : '') + '</span><span class="n-best" aria-hidden="true">' +
-      "★★★".slice(0, best) + "☆☆☆".slice(0, 3 - best) + '</span>';
+      "★★★".slice(0, best) + "☆☆☆".slice(0, 3 - best) + '</span>' +
+      '<span class="n-enemy ' + elemClass(en) + '" aria-hidden="true">' + ELEM_ICON[elemOf(en)] + '</span>';
   }
   function renderAreaTabs() {
     var tabs = document.getElementById("areaTabs");
@@ -2035,11 +2136,14 @@
       btn.classList.toggle("cleared", cleared[i]);
       btn.style.display = areaOf(i) === areaOf(index) ? "" : "none";
       refreshNumBtn(i);
+      var en2 = enemyForStage(i);
       btn.setAttribute("aria-label",
-        "もんだい " + (i + 1) + (cleared[i] ? "（クリアずみ）" : "") + "（ほし " + stageStarTotal(i) + " / 5）");
+        "もんだい " + (i + 1) + (cleared[i] ? "（クリアずみ）" : "") + "（ほし " + stageStarTotal(i) + " / 5）てき " +
+        en2.name + " " + ELEM_LABEL[elemOf(en2)] + " こうげき" + atkOf(en2) + " HP" + hpOf(en2));
     });
     applyArea();
     renderAreaTabs();
+    renderEnemyInfo();
     updateClearCount();
     prevBtn.disabled = running || index === 0;
     nextBtn.disabled = running || index === PROBLEMS.length - 1;
@@ -2433,6 +2537,7 @@
     if (save.title !== t) { save.title = t; persist(); }
     var label = document.getElementById("stageThemeLabel");
     if (label) label.textContent = area().emoji + " " + area().name + "｜" + mon.name;
+    renderEnemyInfo();
   }
   function radarSvg(mon) {
     var cx=110, cy=105, R=78, pts=[], grid="";
@@ -2467,14 +2572,8 @@
       setTimeout(function(){ ov.remove(); resolve(); }, 1550);
     });
   }
-  var BOSSES = ["elephant","triceratops","trex","cerberus","ouryu"];
   function isBossStage(){ return current % 10 === 9; }
-  function pickEnemy(mon){
-    if (isBossStage()) return monsterById(BOSSES[areaOf(current)]);
-    var pool = MONSTERS.filter(function(m){ return m.id !== mon.id; });
-    var tier = Math.min(pool.length-1, Math.floor(current/3) + Math.floor(Math.random()*4));
-    return pool[tier];
-  }
+  function pickEnemy(mon){ return enemyForStage(current); }
   function battle(mon, gotStars, gained){
     return new Promise(function(resolve){
       var enemy = pickEnemy(mon);
@@ -2490,16 +2589,14 @@
       ov.className = "battle-overlay";
       ov.innerHTML = '<div class="battle-box"><h3>' + (boss ? "エリアボス" : "バトル") + '</h3>' +
         '<div class="battle-appear">' + (boss ? "ボスの " : "てきの ") + enemy.name + ' が あらわれた！</div>' +
-        '<div class="battle-sub">'+ELEM_ICON[elemOf(mon)]+' VS '+ELEM_ICON[elemOf(enemy)]+'　'+matchMsg+'</div>' +
+        '<div class="battle-sub">'+elemBadge(mon)+' VS '+elemBadge(enemy)+'　'+matchMsg+'</div>' +
         '<div class="battle-stage">' +
-        '<div class="fighter mine" id="myFighter"><div class="side-badge">じぶん</div>' +
-        '<div class="img-wrap"><img src="'+imgSrc(mon.id,"token")+'" alt="'+mon.name+'" /></div>' +
-        '<div class="fname">'+mon.name+'</div><div class="fpower">💪 ⭐'+mon.price+'こ</div>'+statsLine(mon)+powerBar(mon)+'<div class="hp-label">HP</div>' +
+        '<div class="fighter mine '+elemClass(mon)+'" id="myFighter"><div class="side-badge">じぶん</div>' + cardTop(mon, mon.name) +
+        cardImg(mon,"token",mon.name) + '<div class="hp-label">HP</div>' +
         '<div class="hpbar"><div class="hpfill" id="myHpFill" style="width:100%"></div></div><div class="hp-text" id="myHpText"></div></div>' +
         '<div class="vs">VS</div>' +
-        '<div class="fighter enemy" id="enFighter"><div class="side-badge">てき</div>' +
-        '<div class="img-wrap"><img src="'+imgSrc(enemy.id,"token")+'" alt="てきの '+enemy.name+'" /></div>' +
-        '<div class="fname">👹 '+enemy.name+'</div><div class="fpower">💪 ⭐'+enemy.price+'こ</div>'+statsLine(enemy)+powerBar(enemy)+'<div class="hp-label">HP</div>' +
+        '<div class="fighter enemy '+elemClass(enemy)+'" id="enFighter"><div class="side-badge">てき</div>' + cardTop(enemy, enemy.name) +
+        cardImg(enemy,"token","てきの "+enemy.name) + '<div class="hp-label">HP</div>' +
         '<div class="hpbar"><div class="hpfill" id="enHpFill" style="width:100%"></div></div><div class="hp-text" id="enHpText"></div></div>' +
         '</div><div class="battle-log" id="battleLog">⚔️ こうげき！</div>' +
         '<div class="battle-btns"><button type="button" class="attack-btn" id="attackBtn">こうげき</button>' +
@@ -2616,8 +2713,8 @@
       var chip = document.createElement("button");
       chip.type = "button";
       chip.className = "quick-chip" + (save.selected===mon.id ? " selected" : "");
-      chip.innerHTML = '<img src="'+imgSrc(mon.id,"token")+'" alt="" /><span>'+mon.name+'</span>' +
-        (save.selected===mon.id ? '<span>⭐</span>' : '<span>🔄</span>');
+      chip.setAttribute("aria-label", mon.name + " " + ELEM_LABEL[elemOf(mon)] + " こうげき" + atkOf(mon) + " HP" + hpOf(mon));
+      chip.innerHTML = (save.selected===mon.id ? '<span class="q-star">⭐</span>' : '') + iconHtml(mon);
       chip.addEventListener("click", function(){ switchMonster(mon.id, chip); renderZukan(); });
       quick.appendChild(chip);
     });
@@ -2645,14 +2742,13 @@
     function makeCard(mon) {
       var owned = isOwned(mon.id), selected = save.selected===mon.id;
       var card = document.createElement("div");
-      card.className = "mon-card rare-" + (RARITY[mon.id]||1) + (owned ? "" : " silhouette not-owned") + (selected ? " selected" : "");
+      card.className = "mon-card " + elemClass(mon) + " rare-" + (RARITY[mon.id]||1) + (owned ? "" : " silhouette not-owned") + (selected ? " selected" : "");
       card.setAttribute("role","button");
       card.setAttribute("aria-label", owned ? mon.name + "に チェンジ" : "？？？");
-      card.innerHTML = rareBadge(mon) + (selected ? '<div class="use-badge">⭐ つかってる！</div>' : '') +
-        '<img src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" loading="lazy" />' +
-        '<div class="mon-name">'+(owned?mon.name:"？？？")+'</div>' +
-        (owned ? '<div class="owned-tag">'+(selected?"⭐":"✅")+'</div><div class="mon-price">💪 ⭐'+mon.price+'こ</div>'+statsLine(mon)+powerBar(mon)
-               : '<div class="mon-price">💪 ⭐'+mon.price+'こ　🔒⭐'+mon.price+'</div>'+statsLine(mon)+powerBar(mon)) +
+      card.innerHTML = (selected ? '<div class="use-badge">⭐ つかってる！</div>' : '') +
+        cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？") +
+        (owned ? '<div class="owned-tag">'+(selected?"⭐":"✅")+'</div>'
+               : '<div class="mon-price">🔒 ⭐'+mon.price+'こ</div>') +
         '<div class="card-btns">' +
         (owned
           ? '<button type="button" class="card-use-btn"'+(selected?" disabled":"")+'>'+(selected?"⭐ つかってる":"🔄 つかう")+'</button>'
@@ -2704,11 +2800,11 @@
     if (!detailId) { box.innerHTML = ""; window.scrollTo(0, y); return; }
     var mon = monsterById(detailId), owned = isOwned(mon.id);
     box.innerHTML = '<div class="detail'+(owned?"":" silhouette")+'">' +
-      '<img src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" />' +
+      '<div class="mon-card-frame '+elemClass(mon)+'">' + cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？") + '</div>' +
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
       '<p>'+(owned?mon.desc.split("。")[0]+"。":"🔒 ⭐"+mon.price)+'</p>' +
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
-      '<p>💪 ⭐'+mon.price+'こ</p>' + statsLine(mon) + powerBar(mon) +
+      '<p>💪 ⭐'+mon.price+'こ</p>' +
       radarSvg(mon) +
       (owned ? '<button type="button" class="use-btn" id="useBtn">'+(save.selected===mon.id?"⭐ いま つかってる！":mon.name+"を つかう")+'</button>' : '') +
       '</div></div>';
@@ -2726,11 +2822,9 @@
     MONSTERS.forEach(function(mon){
       var owned = isOwned(mon.id);
       var card = document.createElement("div");
-      card.className = "mon-card rare-" + (RARITY[mon.id]||1) + (save.selected===mon.id ? " selected" : "") + (justBoughtId===mon.id ? " just-bought" : "");
-      card.innerHTML = rareBadge(mon) + '<img src="'+imgSrc(mon.id,"card")+'" alt="'+mon.name+'" loading="lazy" />' +
-        '<div class="mon-name">'+mon.name+'</div>' +
-        (owned ? '<div class="owned-tag">✅</div><div class="mon-price">💪 ⭐'+mon.price+'こ</div>'+statsLine(mon)+powerBar(mon)
-               : '<div class="mon-price">💪 ⭐'+mon.price+'こ　🔒⭐'+mon.price+'</div>'+statsLine(mon)+powerBar(mon));
+      card.className = "mon-card " + elemClass(mon) + " rare-" + (RARITY[mon.id]||1) + (save.selected===mon.id ? " selected" : "") + (justBoughtId===mon.id ? " just-bought" : "");
+      card.innerHTML = cardTop(mon, mon.name) + cardImg(mon,"card",mon.name) +
+        (owned ? '<div class="owned-tag">✅</div>' : '<div class="mon-price">🔒 ⭐'+mon.price+'こ</div>');
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "buy-btn";
       if (owned) {
