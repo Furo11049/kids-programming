@@ -507,6 +507,7 @@
   .fighter img{width:min(30vw,150px);height:min(30vw,150px);object-fit:cover;border-radius:50%;border:5px solid #ffd23e;display:block;margin:0 auto}
   .fighter.enemy img{border-color:#f43f5e;transform:scaleX(-1)}
   .fighter .fname{font-weight:900;font-size:18px;margin:8px 0 4px}
+  .fighter .fpower{font-weight:900;font-size:clamp(16px,4.5vw,22px);color:#ffd23e;text-shadow:0 2px 0 #000;margin:2px 0 6px}
   .fighter.hit img{animation:bump .45s ease-in-out}
   .fighter.attacking img{animation:attackLunge .45s ease}
   @keyframes attackLunge{0%,100%{transform:translateX(0)}45%{transform:translateX(26px) scale(1.1)}}
@@ -1673,7 +1674,7 @@
     for (var i = 0; i < titles.length; i++) { if (!titles[i].done) { next = titles[i]; break; } }
     panel.innerHTML =
       '<div class="status-box"><div class="st-head">🐾 ' + mon.name + '　' + "★".repeat(rare) + ' ' + RARE_LABEL[rare] + '</div>' +
-      '<div class="st-sub">⚔️ バトルの つよさは モンスターの ★のかずで きまるよ！<br>ひっさつ：' +
+      '<div class="st-sub">⚔️ つよさは ⭐"+mon.price+"こ！ ストアで ゲットに ひつような ⭐ほしの かずが、そのまま つよさだよ！<br>ひっさつ：' +
       (SKILLS[mon.id] ? SKILLS[mon.id].name : "") + '</div></div>' +
       '<div class="status-box gold"><div class="st-head">🏅 しょうごう：' + cur + '</div>' +
       '<div class="st-sub">' + (next
@@ -1722,24 +1723,24 @@
     return new Promise(function(resolve){
       var enemy = pickEnemy(mon);
       var rare = RARITY[mon.id] || 1;
-      var myMax = 100 + rare*12, myHp = myMax;
-      var enMax = 100 + (RARITY[enemy.id]||1)*12, enHp = enMax;
+      var myMax = 80 + mon.price, myHp = myMax;
+      var enMax = 80 + enemy.price, enHp = enMax;
       var specialLeft = true, busy = false, finished = false, winMsg = "";
       bgmBattle = true; if (save.bgm && soundOn) refreshBgm();
       var ov = document.createElement("div");
       ov.className = "battle-overlay";
       ov.innerHTML = '<div class="battle-box"><h3>⚔️ バトル！</h3>' +
         '<div class="battle-appear">👹 てきの '+enemy.name+' が あらわれた！</div>' +
-        '<div class="battle-sub">'+mon.name+' の つよさは '+"★".repeat(rare)+' ！ ★が おおいほど つよいよ</div>' +
+        '<div class="battle-sub">つよさは ストアの ⭐ほしの かず！ '+mon.name+' ⭐'+mon.price+'こ VS てきの '+enemy.name+' ⭐'+enemy.price+'こ</div>' +
         '<div class="battle-stage">' +
         '<div class="fighter mine" id="myFighter"><div class="side-badge">🔵 じぶん</div>' +
         '<div class="img-wrap"><img src="'+imgSrc(mon.id,"token")+'" alt="'+mon.name+'" /></div>' +
-        '<div class="fname">'+mon.name+' '+"★".repeat(rare)+'</div><div class="hp-label">HP</div>' +
+        '<div class="fname">'+mon.name+'</div><div class="fpower">💪 つよさ ⭐'+mon.price+'こ</div><div class="hp-label">HP</div>' +
         '<div class="hpbar"><div class="hpfill" id="myHpFill" style="width:100%"></div></div><div class="hp-text" id="myHpText"></div></div>' +
         '<div class="vs">VS</div>' +
         '<div class="fighter enemy" id="enFighter"><div class="side-badge">🔴 てき</div>' +
         '<div class="img-wrap"><img src="'+imgSrc(enemy.id,"token")+'" alt="てきの '+enemy.name+'" /></div>' +
-        '<div class="fname">👹 '+enemy.name+'</div><div class="hp-label">HP</div>' +
+        '<div class="fname">👹 '+enemy.name+'</div><div class="fpower">💪 つよさ ⭐'+enemy.price+'こ</div><div class="hp-label">HP</div>' +
         '<div class="hpbar"><div class="hpfill" id="enHpFill" style="width:100%"></div></div><div class="hp-text" id="enHpText"></div></div>' +
         '</div><div class="battle-log" id="battleLog">てきの '+enemy.name+' を やっつけよう！ こうげき しよう！</div>' +
         '<div class="battle-btns"><button type="button" class="attack-btn" id="attackBtn">⚔️ こうげき</button>' +
@@ -1766,8 +1767,8 @@
       function anim(id, cls){ var el=ov.querySelector(id); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
       async function turn(isSpecial){
         if (busy || finished) return; busy = true;
-        var dmg = isSpecial ? 35 + rare*7
-                            : 18 + rare*5 + Math.floor(Math.random()*11);
+        var dmg = isSpecial ? Math.round(25 + mon.price*0.4)
+                            : Math.round(12 + mon.price*0.25) + Math.floor(Math.random()*9);
         if (isSpecial){ specialLeft=false; ov.querySelector("#specialBtn").disabled=true;
           var sk=SKILLS[mon.id]; soundEffect(sk?sk.kind:"magic");
           log.textContent = mon.name+"の "+(sk?sk.name:"ひっさつわざ！");
@@ -1789,7 +1790,7 @@
           winMsg = "バトルに かって ⭐+"+bonus+" ゲット！";
           return;
         }
-        var edmg = 9 + Math.floor(Math.random()*10) + (RARITY[enemy.id]||1)*2;
+        var edmg = Math.round(8 + enemy.price*0.15) + Math.floor(Math.random()*9);
         anim("#enFighter","attacking"); soundHit(); await sleep(420); anim("#myFighter","hit");
         myHp -= edmg; draw();
         log.textContent = enemy.name+"の こうげき！ "+edmg+" ダメージ！";
@@ -1871,8 +1872,8 @@
       card.innerHTML = rareBadge(mon) + (selected ? '<div class="use-badge">⭐ つかってる！</div>' : '') +
         '<img src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" loading="lazy" />' +
         '<div class="mon-name">'+(owned?mon.name:"？？？")+'</div>' +
-        (owned ? '<div class="owned-tag">'+(selected?"いま つかってる！":"✅ ゲットずみ")+'</div>'
-               : '<div class="mon-price">⭐ '+mon.price+'こ たまったら ゲットできる</div>') +
+        (owned ? '<div class="owned-tag">'+(selected?"いま つかってる！":"✅ ゲットずみ")+'</div><div class="mon-price">💪 つよさ ⭐'+mon.price+'こ</div>'
+               : '<div class="mon-price">💪 つよさ ⭐'+mon.price+'こ<br>⭐'+mon.price+'こ たまったら ゲットできる</div>') +
         '<div class="card-btns">' +
         (owned
           ? '<button type="button" class="card-use-btn"'+(selected?" disabled":"")+'>'+(selected?"⭐ つかってる":"🔄 つかう")+'</button>'
@@ -1909,7 +1910,7 @@
       });
     } else if (zukanSort === "power") {
       var ownedMons = MONSTERS.filter(function (mon) { return isOwned(mon.id); })
-        .sort(function (a,b) { return (RARITY[b.id]||1) - (RARITY[a.id]||1) || b.price - a.price; });
+        .sort(function (a,b) { return b.price - a.price; });
       var restMons = MONSTERS.filter(function (mon) { return !isOwned(mon.id); })
         .sort(function (a,b) { return a.price - b.price; });
       addSection('⭐ ゲットずみ（つよい じゅん）', ownedMons, "");
@@ -1927,6 +1928,7 @@
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
       '<p>'+(owned?mon.desc:"⭐ほしが "+mon.price+"こ たまったら ストアで ゲットできるよ。ほしは へらないよ。どんな モンスターかな？")+'</p>' +
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
+      '<p>💪 つよさ ⭐'+mon.price+'こ（ストアで ゲットに ひつような ⭐ほしの かず）</p>' +
       radarSvg(mon) +
       (owned ? '<button type="button" class="use-btn" id="useBtn">'+(save.selected===mon.id?"⭐ いま つかってる！":mon.name+"を つかう")+'</button>' : '') +
       '</div></div>';
@@ -1947,8 +1949,8 @@
       card.className = "mon-card rare-" + (RARITY[mon.id]||1) + (save.selected===mon.id ? " selected" : "") + (justBoughtId===mon.id ? " just-bought" : "");
       card.innerHTML = rareBadge(mon) + '<img src="'+imgSrc(mon.id,"card")+'" alt="'+mon.name+'" loading="lazy" />' +
         '<div class="mon-name">'+mon.name+'</div>' +
-        (owned ? '<div class="owned-tag">ゲットずみ</div>'
-               : '<div class="mon-price">⭐ '+mon.price+'こ たまったら ゲットできる</div>');
+        (owned ? '<div class="owned-tag">ゲットずみ</div><div class="mon-price">💪 つよさ ⭐'+mon.price+'こ</div>'
+               : '<div class="mon-price">💪 つよさ ⭐'+mon.price+'こ<br>⭐'+mon.price+'こ たまったら ゲットできる</div>');
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "buy-btn";
       if (owned) {
