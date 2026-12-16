@@ -956,10 +956,91 @@
   .special-overlay{background:radial-gradient(ellipse at center,rgba(216,178,92,.30),rgba(3,4,8,.92) 72%)}
   .special-overlay img{border:4px solid var(--gold); box-shadow:0 0 44px rgba(216,178,92,.5)}
   .special-skill{text-shadow:0 3px 18px #000}
+  html,body{overflow-x:hidden}
+  img{max-width:100%}
+  .howto{
+    margin-top:16px; background:transparent; border:1px solid var(--line);
+    border-radius:14px; padding:14px 18px; color:var(--muted);
+    font-size:15px; font-weight:600; line-height:1.85;
+  }
+  .howto ol{margin:0; padding-left:1.5em}
+  /* スマホ：幅360〜430pxで収まり、タップしやすく、スクロール少なく */
   @media(max-width:640px){
-    body{padding:16px 10px calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
-    .topbar{gap:6px}
-    .star-bank,.menu-btn{padding:8px 13px; font-size:15px}
+    body{padding:10px 8px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    header{margin:0 0 10px}
+    h1{font-size:clamp(19px,5.6vw,24px); letter-spacing:.05em; white-space:nowrap}
+    .topbar{display:grid; grid-template-columns:.85fr 1fr 1fr 1fr; gap:6px; margin-top:10px}
+    .star-bank,.menu-btn{min-height:46px; padding:4px 2px; font-size:15px; white-space:nowrap}
+    .card,.dark-card{padding:12px 10px; border-radius:16px}
+    .dark-card h2{font-size:24px}
+    .dark-sub{font-size:14px; margin-bottom:10px}
+    .back-game-btn{min-height:48px; width:100%; margin:10px 0 4px; font-size:15px}
+    .selector-head{font-size:13px; margin-bottom:6px}
+    .area-tabs{gap:4px; margin-bottom:6px}
+    .area-tab{min-height:60px; padding:4px 1px; border-radius:10px}
+    .area-tab .a-emoji{font-size:18px}
+    .area-tab .a-name{font-size:10px; line-height:1.25}
+    .area-tab .a-prog{font-size:10px}
+    .area-info{display:none}
+    .numbers{gap:5px}
+    .num-btn{min-height:46px; font-size:17px; border-radius:10px}
+    .num-btn .n-best{font-size:10px}
+    .num-btn .n-boss{font-size:9px}
+    .problem-nav{gap:6px; margin:8px 0}
+    .nav-btn{min-height:44px; font-size:14px}
+    .problem-title{font-size:16px}
+    .layout{gap:14px}
+    .stage-head{margin-bottom:6px}
+    .stage-theme{font-size:13px}
+    .board-frame{padding:6px; border-radius:14px}
+    .board{gap:4px}
+    .cell{border-radius:8px}
+    .message{min-height:46px; margin-top:8px; padding:6px 10px; font-size:16px}
+    .panel-title{margin-bottom:6px}
+    .commands{gap:6px}
+    .cmd{min-height:56px; padding:6px 2px; font-size:16px; gap:5px}
+    .repeat-row{gap:6px; margin-top:6px}
+    .repeat-btn{min-height:46px; font-size:14px}
+    .program-box{margin-top:10px; padding:10px; min-height:72px}
+    .actions{grid-template-columns:1fr 1fr; gap:7px; margin-top:10px}
+    .start-btn,.sub-btn{min-height:54px}
+    .start-btn{font-size:20px}
+    .sub-btn{font-size:15px}
+    .controls-row{gap:7px; margin-top:10px}
+    .speed{flex:1 1 100%; gap:8px}
+    .sound-btn{flex:1; min-height:44px; padding:6px 2px; font-size:13px; gap:4px; justify-content:center; white-space:nowrap}
+    .howto{margin-top:14px; padding:12px 14px; font-size:14px; line-height:1.75}
+    .quick-bar{gap:7px; padding:8px 2px 10px}
+    .quick-chip{min-width:74px; padding:6px 8px; font-size:12px}
+    .quick-chip img{width:50px; height:50px}
+    .sort-bar{display:grid; grid-template-columns:repeat(4,1fr); gap:5px}
+    .sort-label{display:none}
+    .sort-btn{min-height:44px; padding:6px 2px; font-size:13px; white-space:nowrap}
+    .rare-section-head{font-size:15px; padding:8px 10px; margin-bottom:8px}
+    .mon-grid{grid-template-columns:repeat(2,1fr); gap:8px}
+    .mon-card{padding:8px}
+    .mon-card .mon-name{font-size:15px}
+    .detail{padding:12px; gap:10px}
+    .detail img{aspect-ratio:16/10; object-position:center 25%}
+    .title-panel{padding:12px}
+    .title-row{font-size:14px; padding:7px 8px}
+    .title-row .t-name{min-width:0; font-size:15px}
+    .record-panel{padding:12px}
+    .record-row{gap:6px}
+    .record-row input{min-height:48px; font-size:18px; letter-spacing:.04em; padding:6px 8px}
+    .record-row button{min-height:48px; padding:8px 12px; font-size:15px}
+    .battle-overlay{padding:8px}
+    .battle-box{padding:14px 10px; border-radius:16px}
+    .battle-stage{gap:5px; margin:8px 0}
+    .fighter{padding:22px 6px 10px}
+    .fighter .img-wrap{width:min(29vw,120px); height:min(29vw,120px)}
+    .fighter .fname{font-size:15px; margin:8px 0 2px}
+    .fighter .fpower{font-size:14px}
+    .vs{font-size:20px}
+    .battle-log{min-height:48px; font-size:15px; padding:8px}
+    .battle-btns{gap:6px}
+    .attack-btn,.special-btn{min-height:54px; font-size:16px}
+    .battle-close-btn{min-height:48px; font-size:15px}
   }
 </style>
 </head>
@@ -994,7 +1075,6 @@
       <section aria-label="マスめ">
         <div class="stage-head">
           <span class="stage-theme" id="stageThemeLabel"></span>
-          <button type="button" class="change-mon-btn" id="changeMonBtn">モンスター</button>
         </div>
         <div class="board-frame" id="boardFrame">
           <div class="board-deco" id="boardDeco" aria-hidden="true"></div>
@@ -1055,6 +1135,15 @@
       </section>
     </div>
 
+    <div class="howto">
+      <ol>
+        <li>命令のボタンを押して、モンスターの進む道を作ろう。</li>
+        <li>木と落とし穴をよけて進もう。ワープに入ると、別の場所へ出るよ。</li>
+        <li>スタートを押すと、作った道の通りに動くよ。</li>
+        <li>星を集めてゴールすると、星がたまるよ。</li>
+        <li>たまった星で、ストアのモンスターをゲットできるよ。星は減らないよ。</li>
+      </ol>
+    </div>
   </main>
   <section class="dark-card view" id="zukanView" aria-label="モンスターずかん">
     <h2>モンスターずかん</h2>
@@ -2447,7 +2536,6 @@
   document.getElementById("menuGame").addEventListener("click", function(){ soundTab(); showView("gameView"); });
   document.getElementById("menuZukan").addEventListener("click", function(){ soundTab(); showView("zukanView"); });
   document.getElementById("menuStore").addEventListener("click", function(){ soundTab(); showView("storeView"); });
-  document.getElementById("changeMonBtn").addEventListener("click", function(){ soundTab(); showView("zukanView"); });
   Array.prototype.slice.call(document.querySelectorAll(".back-game-btn")).forEach(function(btn){
     btn.addEventListener("click", function(){ soundTab(); showView("gameView"); });
   });
@@ -2473,33 +2561,57 @@
     h = h ^ (h >> 32n);
     return Number(h & 1023n);
   }
+  /* 新コードは17文字：クリア50＋所持14＋選択4＋星9（511まで）＋勝利3（5まで）＋確認5ビット。
+     ベスト星とBGM設定は入れない（BGMは今の設定のまま）。旧32文字・50文字も読める。 */
   function makeRecordCode() {
-    var stageNum = 0n;
-    for (var i = PROBLEMS.length - 1; i >= 0; i--) {
-      var best = Math.min(3, Math.max(0, (save.best && save.best[i]) || 0));
-      var state = cleared[i] ? best + 1 : 0;
-      stageNum = stageNum * 5n + BigInt(state);
-    }
+    var n = 0n;
+    for (var i = PROBLEMS.length - 1; i >= 0; i--) n = n * 2n + (cleared[i] ? 1n : 0n);
     var mask = 0, sel = 0;
     MONSTERS.forEach(function (m, i) {
-      if (isOwned(m.id)) mask |= 1 << i;
+      if (i >= 2 && isOwned(m.id)) mask |= 1 << (i - 2);
       if (m.id === save.selected) sel = i;
     });
-    var n = stageNum;
-    n = n * 2n + (save.bgm ? 1n : 0n);
+    n = n * 16384n + BigInt(mask);
     n = n * 16n + BigInt(sel);
-    n = n * 65536n + BigInt(mask);
-    n = n * 16n + BigInt(Math.min(15, Math.max(0, Math.floor(save.wins || 0))));
     n = n * 512n + BigInt(Math.min(511, Math.max(0, Math.floor(save.stars || 0))));
-    n = n * 1024n + BigInt(recordHash(n));
+    n = n * 8n + BigInt(Math.min(5, Math.max(0, Math.floor(save.wins || 0))));
+    n = n * 32n + BigInt(recordHash(n) % 32);
     var out = "";
-    for (var k = 0; k < 32; k++) { out = RECORD_ALPHABET[Number(n & 31n)] + out; n >>= 5n; }
-    return out.replace(/(.{4})(?=.)/g, "$1-");
+    for (var k = 0; k < 17; k++) { out = RECORD_ALPHABET[Number(n & 31n)] + out; n >>= 5n; }
+    return out;
   }
   function parseRecordCode(text) {
-    var clean = String(text || "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+    var clean = String(text || "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1").replace(/U/g, "V");
     if (clean.length === 50) return parseRecordCodeV1(clean);
-    if (clean.length !== 32) return null;
+    if (clean.length === 32) return parseRecordCodeV2(clean);
+    if (clean.length !== 17) return null;
+    var n = 0n;
+    for (var i = 0; i < clean.length; i++) {
+      var v = RECORD_ALPHABET.indexOf(clean[i]);
+      if (v < 0) return null;
+      n = n * 32n + BigInt(v);
+    }
+    var hash = Number(n & 31n); n >>= 5n;
+    if (recordHash(n) % 32 !== hash) return null;
+    var wins = Number(n % 8n); n /= 8n;
+    if (wins > 5) return null;
+    var stars = Number(n % 512n); n /= 512n;
+    var sel = Number(n % 16n); n /= 16n;
+    var mask = Number(n % 16384n); n /= 16384n;
+    if (sel >= MONSTERS.length) return null;
+    if (sel >= 2 && !(mask & (1 << (sel - 2)))) return null;
+    var owned = [MONSTERS[0].id, MONSTERS[1].id];
+    MONSTERS.forEach(function (m, i) { if (i >= 2 && (mask & (1 << (i - 2)))) owned.push(m.id); });
+    var clearedArr = [];
+    for (var s2 = 0; s2 < PROBLEMS.length; s2++) {
+      clearedArr.push(Number(n % 2n) === 1); n /= 2n;
+    }
+    if (n !== 0n) return null;
+    return { stars: stars, wins: wins, owned: owned,
+             selected: MONSTERS[sel].id, bgm: !!save.bgm,
+             cleared: clearedArr, best: {} };
+  }
+  function parseRecordCodeV2(clean) {
     var n = 0n;
     for (var i = 0; i < clean.length; i++) {
       var v = RECORD_ALPHABET.indexOf(clean[i]);
