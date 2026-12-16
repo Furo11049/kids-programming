@@ -572,6 +572,9 @@
   .collect-star{display:flex;align-items:center;justify-content:center;width:92%;height:92%}
   .collect-star svg{width:100%;height:100%;filter:drop-shadow(0 0 12px var(--gold)) drop-shadow(0 5px 5px rgba(0,0,0,.7))}
   .collect-star.got{opacity:.22;filter:grayscale(.7)}
+  .collect-star{position:relative}
+  .collect-star.taken{opacity:.38;filter:grayscale(.85);animation:none}
+  .collect-star .got-check{position:absolute;right:-4px;bottom:-4px;z-index:2;display:flex;align-items:center;justify-content:center;width:46%;height:46%;min-width:18px;min-height:18px;border-radius:50%;background:#22c55e;color:#fff;font-size:clamp(13px,3.4vw,20px);font-weight:900;line-height:1;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.55)}
   .message{background:linear-gradient(180deg,#1b2340,#05070f);border:3px dashed var(--gold);color:#fff;text-shadow:0 2px 0 #000;box-shadow:inset 0 0 26px rgba(0,0,0,.8)}
   .message.good{background:linear-gradient(180deg,#14532d,#052e16);border-color:#7dff9a;color:#d9ffe2}
   .message.bad{background:linear-gradient(180deg,#7f1d1d,#2a0505);border-color:#f43f5e;color:#ffe2e2}
@@ -1517,7 +1520,7 @@
   var SAVE_KEY = "puroguramingu-save-v2";
   var save = loadSave();
   function loadSave() {
-    var def = { stars: 0, owned: ["lion","gorilla"], selected: "lion", best: {}, uses: {}, wins: 0, bgm: false, voice: false, title: "" };
+    var def = { stars: 0, owned: ["lion","gorilla"], selected: "lion", best: {}, got: {}, battleWon: {}, uses: {}, wins: 0, bgm: false, voice: false, title: "" };
     try {
       var raw = JSON.parse(window.localStorage.getItem(SAVE_KEY) || "null");
       if (raw && typeof raw === "object") {
@@ -1525,6 +1528,8 @@
         if (Array.isArray(raw.owned) && raw.owned.length) def.owned = raw.owned;
         if (raw.selected) def.selected = raw.selected;
         if (raw.best) def.best = raw.best;
+        if (raw.got && typeof raw.got === "object") def.got = raw.got;
+        if (raw.battleWon && typeof raw.battleWon === "object") def.battleWon = raw.battleWon;
         if (raw.uses) def.uses = raw.uses;
         if (typeof raw.wins === "number") def.wins = raw.wins;
         if (typeof raw.voice === "boolean") def.voice = raw.voice;
@@ -1537,6 +1542,19 @@
     if (!def.owned.length) def.owned = ["lion","gorilla"];
     if (def.uses) Object.keys(def.uses).forEach(function(id){ if (knownIds.indexOf(id) < 0) delete def.uses[id]; });
     if (def.owned.indexOf(def.selected) < 0) def.selected = def.owned[0];
+    /* 星の取得状態：旧データはベスト星の数だけ取得済みに移行（星の合計は減らさない） */
+    if (!def.best || typeof def.best !== "object") def.best = {};
+    if (!def.got || typeof def.got !== "object") def.got = {};
+    if (!def.battleWon || typeof def.battleWon !== "object") def.battleWon = {};
+    for (var si = 0; si < 50; si++) {
+      var mask = Math.floor(Number(def.got[si]) || 0) & 7;
+      var bestN = Math.max(0, Math.min(3, Math.floor(Number(def.best[si]) || 0)));
+      for (var bi = 0; bi < 3 && ((mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1)) < bestN; bi++) mask |= (1 << bi);
+      if (mask) def.got[si] = mask; else delete def.got[si];
+      var cnt = (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1);
+      if (cnt) def.best[si] = cnt; else delete def.best[si];
+      if (!def.battleWon[si]) delete def.battleWon[si];
+    }
     return def;
   }
   function persist() {
@@ -1607,8 +1625,18 @@
     return picked.map(function(x){return [x.r,x.c];});
   }
   var STARS = PROBLEMS.map(computeStars);
-  var collected = {}; /* "r,c" -> true（今回の実行分） */
-  function starAt(r,c){ return STARS[current].some(function(x){return x[0]===r&&x[1]===c;}); }
+  var collected = {}; /* "r,c" -> true（今回の実行で新しく取った分） */
+  var passedTaken = {}; /* 取得済みの星を通った表示用 */
+  function starIndexAt(r,c){
+    for (var i = 0; i < STARS[current].length; i++) {
+      if (STARS[current][i][0] === r && STARS[current][i][1] === c) return i;
+    }
+    return -1;
+  }
+  function starAt(r,c){ return starIndexAt(r,c) >= 0; }
+  function gotMask(idx){ return Math.floor(Number(save.got && save.got[idx]) || 0) & 7; }
+  function gotCount(idx){ var m = gotMask(idx); return (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1); }
+  function isStarTaken(idx, starIdx){ return starIdx >= 0 && (gotMask(idx) & (1 << starIdx)) !== 0; }
 
   function prob() { return PROBLEMS[current]; }
 
@@ -1680,9 +1708,9 @@
     return btn;
   });
   function refreshNumBtn(i) {
-    var best = (save.best && save.best[i]) || 0;
-    numBtns[i].innerHTML = '<span>' + (i + 1) + (i % 10 === 9 ? '<span class="n-boss">ボス</span>' : '') + '</span><span class="n-best">' +
-      (best ? "★★★".slice(0, best) + "☆☆☆".slice(0, 3 - best) : "") + '</span>';
+    var best = gotCount(i);
+    numBtns[i].innerHTML = '<span>' + (i + 1) + (i % 10 === 9 ? '<span class="n-boss">ボス</span>' : '') + '</span><span class="n-best" aria-hidden="true">' +
+      "★★★".slice(0, best) + "☆☆☆".slice(0, 3 - best) + '</span>';
   }
   function renderAreaTabs() {
     var tabs = document.getElementById("areaTabs");
@@ -1691,7 +1719,7 @@
     AREAS.forEach(function (a, ai) {
       var from = ai * 10, to = Math.min(from + 10, PROBLEMS.length);
       var done = 0, stars = 0;
-      for (var i = from; i < to; i++) { if (cleared[i]) done++; stars += (save.best && save.best[i]) || 0; }
+      for (var i = from; i < to; i++) { if (cleared[i]) done++; stars += gotCount(i); }
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "area-tab" + (ai === areaOf(current) ? " active" : "") + (done === to - from ? " done" : "");
@@ -1898,7 +1926,12 @@
         else if (isTree(r, c)) cell.innerHTML = wallSvg();
         else if (isPit(current, r, c)) cell.innerHTML = pitSvg();
         else if (isWarp(current, r, c)) cell.innerHTML = warpSvg();
-        else if (starAt(r, c)) cell.innerHTML = '<span class="collect-star' + (collected[r+","+c] ? " got" : "") + '" data-star="' + r + "," + c + '">' + collectStarSvg() + '</span>';
+        else if (starAt(r, c)) {
+          var sIdx = starIndexAt(r, c), taken = isStarTaken(current, sIdx), justGot = !!collected[r+","+c];
+          cell.innerHTML = '<span class="collect-star' + (justGot ? " got" : "") + (taken ? " taken" : "") +
+            '" data-star="' + r + "," + c + '" aria-label="' + (taken || justGot ? "とった ほし" : "ほし") + '">' +
+            collectStarSvg() + ((taken || justGot) ? '<span class="got-check" aria-hidden="true">✓</span>' : '') + '</span>';
+        }
         else if (r === p.start[0] && c === p.start[1]) cell.innerHTML = '<span class="start-mark">すたあと</span>';
         boardEl.insertBefore(cell, characterEl);
       }
@@ -1972,7 +2005,7 @@
       btn.style.display = areaOf(i) === areaOf(index) ? "" : "none";
       refreshNumBtn(i);
       btn.setAttribute("aria-label",
-        "もんだい " + (i + 1) + (cleared[i] ? "（クリアずみ）" : ""));
+        "もんだい " + (i + 1) + (cleared[i] ? "（クリアずみ）" : "") + "（ほし " + gotCount(i) + " / 3）");
     });
     applyArea();
     renderAreaTabs();
@@ -1980,7 +2013,7 @@
     prevBtn.disabled = running || index === 0;
     nextBtn.disabled = running || index === PROBLEMS.length - 1;
     nextBtn.classList.remove("next-ready");
-    collected = {};
+    collected = {}; passedTaken = {};
     resetPosition();
     renderBoard();
     renderChips(false);
@@ -2026,7 +2059,7 @@
     running = true;
     nextBtn.classList.remove("next-ready");
     setControlsEnabled(false);
-    collected = {};
+    collected = {}; passedTaken = {};
     renderBoard();
     soundRoar();
     resetPosition();
@@ -2091,12 +2124,25 @@
           break;
         }
         pos = next;
-        if (starAt(pos.row, pos.col) && !collected[pos.row+","+pos.col]) {
+        var sIdxNow = starIndexAt(pos.row, pos.col);
+        if (sIdxNow >= 0 && isStarTaken(current, sIdxNow)) {
+          if (!passedTaken[pos.row+","+pos.col]) {
+            passedTaken[pos.row+","+pos.col] = true;
+            setMessage("✓ その ほしは とったよ（" + gotCount(current) + " / 3）");
+          }
+        } else if (sIdxNow >= 0 && !collected[pos.row+","+pos.col]) {
           collected[pos.row+","+pos.col] = true;
           var starEl = boardEl.querySelector('[data-star="' + pos.row + "," + pos.col + '"]');
-          if (starEl) starEl.classList.add("got");
+          if (starEl) {
+            starEl.classList.add("got");
+            if (!starEl.querySelector(".got-check")) {
+              var chk = document.createElement("span");
+              chk.className = "got-check"; chk.setAttribute("aria-hidden", "true"); chk.textContent = "✓";
+              starEl.appendChild(chk);
+            }
+          }
           soundStar(Object.keys(collected).length);
-          setMessage("★ ゲット！ " + Object.keys(collected).length + " / 3");
+          setMessage("★ ゲット！ " + (gotCount(current) + Object.keys(collected).length) + " / 3");
         }
         characterEl.classList.remove("hopping");
         void characterEl.offsetWidth;
@@ -2117,15 +2163,22 @@
         }
 
         if (pos.row === prob().goal[0] && pos.col === prob().goal[1]) {
-          var gotStars = Object.keys(collected).length;
-          save.stars += gotStars;
-          if (!save.best[current] || gotStars > save.best[current]) save.best[current] = gotStars;
+          var newStars = Object.keys(collected).length;
+          var newMask = gotMask(current);
+          Object.keys(collected).forEach(function (key) {
+            var parts = key.split(","), idx2 = starIndexAt(Number(parts[0]), Number(parts[1]));
+            if (idx2 >= 0) newMask |= (1 << idx2);
+          });
+          if (newMask) save.got[current] = newMask;
+          var gotStars = gotCount(current);
+          save.stars += newStars;
+          if (gotStars) save.best[current] = gotStars; else delete save.best[current];
           persist();
           updateTopbar();
           cleared[current] = true;
           saveCleared();
           numBtns[current].classList.add("cleared");
-          numBtns[current].setAttribute("aria-label", "もんだい " + (current + 1) + "（クリアずみ）");
+          numBtns[current].setAttribute("aria-label", "もんだい " + (current + 1) + "（クリアずみ）（ほし " + gotStars + " / 3）");
           refreshNumBtn(current);
           updateClearCount();
           renderAreaTabs();
@@ -2135,9 +2188,9 @@
           var clearMon = monsterById(save.selected);
           var rating = "★★★".slice(0, gotStars) + "☆☆☆".slice(0, 3 - gotStars);
           if (cleared.every(Boolean)) {
-            setMessage("ぜんぶ クリア！ " + rating + " ★+" + gotStars + "（ぜんぶで " + save.stars + "こ）", "good");
+            setMessage("ぜんぶ クリア！ " + rating + " ★+" + newStars + "（ぜんぶで " + save.stars + "こ）", "good");
           } else {
-            setMessage("もんだい" + (current + 1) + " クリア！ " + rating + " ★+" + gotStars + "（ぜんぶで " + save.stars + "こ）", "good");
+            setMessage("もんだい" + (current + 1) + " クリア！ " + rating + " ★+" + newStars + "（ぜんぶで " + save.stars + "こ）", "good");
           }
           await sleep(800);
           await specialMove(clearMon);
@@ -2448,16 +2501,18 @@
         log.textContent += " "+dmg+" ダメージ！";
         await sleep(650);
         if (enHp <= 0){
-          var bonus = (boss ? 5 + areaOf(current) * 2 : 2) + (gotStars>=3?1:0);
+          var firstWin = !(save.battleWon && save.battleWon[current]);
+          var bonus = firstWin ? ((boss ? 5 + areaOf(current) * 2 : 2) + (gotStars>=3?1:0)) : 0;
+          if (firstWin) { if (!save.battleWon) save.battleWon = {}; save.battleWon[current] = true; }
           save.stars += bonus; save.wins = (save.wins||0)+1; persist(); updateTopbar();
           soundFanfare(); confetti();
-          log.textContent = (boss ? "ボスに かち！" : "かち！") + " ★+"+bonus+"（★"+save.stars+"）";
+          log.textContent = (boss ? "ボスに かち！" : "かち！") + (bonus ? " ★+"+bonus+"（★"+save.stars+"）" : "（ほしは もらったよ）");
           ov.querySelector("#attackBtn").disabled = true;
           ov.querySelector("#specialBtn").disabled = true;
           var cb = ov.querySelector("#battleClose");
           cb.textContent = "つぎへ すすむ";
           busy = false;
-          winMsg = (boss ? "ボスに かって" : "バトルに かって") + " ★+"+bonus+" ゲット！";
+          winMsg = (boss ? "ボスに かって" : "バトルに かって") + (bonus ? " ★+"+bonus+" ゲット！" : " かち！");
           return;
         }
         var edmg = Math.round(8 + enemy.price*0.15) + Math.floor(Math.random()*9);
@@ -2701,11 +2756,15 @@
     h = h ^ (h >> 32n);
     return Number(h & 1023n);
   }
-  /* 新コードは17文字：クリア50＋所持14＋選択4＋星9（511まで）＋勝利3（5まで）＋確認5ビット。
-     ベスト星とBGM設定は入れない（BGMは今の設定のまま）。旧32文字・50文字も読める。 */
+  /* 新コードは48文字：各ステージ17状態（未クリア／クリア×星取得マスク8×バトル勝利有無）
+     ＋所持14＋選択4＋星9（511まで）＋勝利3（5まで）＋確認5ビット。
+     BGM設定は入れない（今の設定のまま）。旧17文字・32文字・50文字も読める。 */
   function makeRecordCode() {
     var n = 0n;
-    for (var i = PROBLEMS.length - 1; i >= 0; i--) n = n * 2n + (cleared[i] ? 1n : 0n);
+    for (var i = PROBLEMS.length - 1; i >= 0; i--) {
+      var state = cleared[i] ? (1 + gotMask(i) + ((save.battleWon && save.battleWon[i]) ? 8 : 0)) : 0;
+      n = n * 17n + BigInt(state);
+    }
     var mask = 0, sel = 0;
     MONSTERS.forEach(function (m, i) {
       if (i >= 2 && isOwned(m.id)) mask |= 1 << (i - 2);
@@ -2717,13 +2776,22 @@
     n = n * 8n + BigInt(Math.min(5, Math.max(0, Math.floor(save.wins || 0))));
     n = n * 32n + BigInt(recordHash(n) % 32);
     var out = "";
-    for (var k = 0; k < 17; k++) { out = RECORD_ALPHABET[Number(n & 31n)] + out; n >>= 5n; }
+    for (var k = 0; k < 48; k++) { out = RECORD_ALPHABET[Number(n & 31n)] + out; n >>= 5n; }
     return out;
+  }
+  function gotFromBest(best) {
+    var got = {};
+    Object.keys(best || {}).forEach(function (k) {
+      var cnt = Math.max(0, Math.min(3, Math.floor(Number(best[k]) || 0)));
+      if (cnt) got[k] = (1 << cnt) - 1;
+    });
+    return got;
   }
   function parseRecordCode(text) {
     var clean = String(text || "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1").replace(/U/g, "V");
     if (clean.length === 50) return parseRecordCodeV1(clean);
     if (clean.length === 32) return parseRecordCodeV2(clean);
+    if (clean.length === 48) return parseRecordCodeV4(clean);
     if (clean.length !== 17) return null;
     var n = 0n;
     for (var i = 0; i < clean.length; i++) {
@@ -2749,7 +2817,40 @@
     if (n !== 0n) return null;
     return { stars: stars, wins: wins, owned: owned,
              selected: MONSTERS[sel].id, bgm: !!save.bgm,
-             cleared: clearedArr, best: {} };
+             cleared: clearedArr, best: {}, got: {}, battleWon: {} };
+  }
+  function parseRecordCodeV4(clean) {
+    var n = 0n;
+    for (var i = 0; i < clean.length; i++) {
+      var v = RECORD_ALPHABET.indexOf(clean[i]);
+      if (v < 0) return null;
+      n = n * 32n + BigInt(v);
+    }
+    var hash = Number(n & 31n); n >>= 5n;
+    if (recordHash(n) % 32 !== hash) return null;
+    var wins = Number(n % 8n); n /= 8n;
+    if (wins > 5) return null;
+    var stars = Number(n % 512n); n /= 512n;
+    var sel = Number(n % 16n); n /= 16n;
+    var mask = Number(n % 16384n); n /= 16384n;
+    if (sel >= MONSTERS.length) return null;
+    if (sel >= 2 && !(mask & (1 << (sel - 2)))) return null;
+    var owned = [MONSTERS[0].id, MONSTERS[1].id];
+    MONSTERS.forEach(function (m, i) { if (i >= 2 && (mask & (1 << (i - 2)))) owned.push(m.id); });
+    var clearedArr = [], best = {}, got = {}, battleWon = {};
+    for (var s2 = 0; s2 < PROBLEMS.length; s2++) {
+      var state = Number(n % 17n); n /= 17n;
+      clearedArr.push(state > 0);
+      if (state > 0) {
+        var gm = (state - 1) % 8;
+        if (gm) { got[s2] = gm; best[s2] = (gm & 1) + ((gm >> 1) & 1) + ((gm >> 2) & 1); }
+        if (state > 8) battleWon[s2] = true;
+      }
+    }
+    if (n !== 0n) return null;
+    return { stars: stars, wins: wins, owned: owned,
+             selected: MONSTERS[sel].id, bgm: !!save.bgm,
+             cleared: clearedArr, best: best, got: got, battleWon: battleWon };
   }
   function parseRecordCodeV2(clean) {
     var n = 0n;
@@ -2779,7 +2880,7 @@
     }
     return { stars: stars, wins: wins, owned: owned,
              selected: MONSTERS[sel].id, bgm: bgm,
-             cleared: clearedArr, best: best };
+             cleared: clearedArr, best: best, got: gotFromBest(best), battleWon: {} };
   }
   function parseRecordCodeV1(clean) {
     var bytes = [], acc = 0, bits = 0;
@@ -2807,7 +2908,7 @@
     }
     return { stars: read(1, 3), wins: read(4, 2), owned: owned,
              selected: MONSTERS[sel].id, bgm: !!(selByte & 128),
-             cleared: clearedArr, best: best };
+             cleared: clearedArr, best: best, got: gotFromBest(best), battleWon: {} };
   }
   function recordMsg(text, kind) {
     var el = document.getElementById("recordMsg");
@@ -2833,7 +2934,9 @@
   function applyRecord(rec) {
     save.stars = rec.stars; save.wins = rec.wins;
     save.owned = rec.owned.slice(); save.selected = rec.selected;
-    save.best = rec.best; save.bgm = rec.bgm; save.uses = {}; save.title = "";
+    save.best = rec.best || {}; save.got = rec.got || gotFromBest(rec.best);
+    save.battleWon = rec.battleWon || {};
+    save.bgm = rec.bgm; save.uses = {}; save.title = "";
     cleared = rec.cleared.slice();
     programs = PROBLEMS.map(function () { return []; });
     detailId = null;
@@ -2903,7 +3006,7 @@
       return;
     }
     applyRecord({ stars: 0, wins: 0, owned: ["lion", "gorilla"], selected: "lion",
-                  best: {}, bgm: save.bgm,
+                  best: {}, got: {}, battleWon: {}, bgm: save.bgm,
                   cleared: PROBLEMS.map(function () { return false; }) });
     document.getElementById("recordCodeIn").value = "";
     recordMsg("✅ さいしょから スタート！", "ok");
