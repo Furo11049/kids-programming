@@ -492,13 +492,7 @@
   .rare-5{border:4px solid #ffd23e!important;animation:rainbowGlow 1.6s linear infinite}
   @keyframes rainbowGlow{0%{box-shadow:0 0 18px #f43f5e,0 0 34px #f59a23}33%{box-shadow:0 0 18px #22c55e,0 0 34px #38bdf8}66%{box-shadow:0 0 18px #a855f7,0 0 34px #ec4899}100%{box-shadow:0 0 18px #f43f5e,0 0 34px #f59a23}}
   .rare-5 .rare-badge{background:linear-gradient(90deg,#f43f5e,#f59a23,#22c55e,#38bdf8,#a855f7);border-color:#fff}
-  .lv-badge{display:inline-block;background:#1b2340;color:#7dff9a;border:2px solid #35b558;border-radius:999px;padding:2px 12px;font-weight:900;font-size:14px;margin-top:4px}
   .character .hop{position:relative}
-  body.evo-2 .character .hop img{filter:saturate(1.25) brightness(1.06)}
-  body.evo-3 .character .hop img{filter:saturate(1.45) brightness(1.12);box-shadow:0 0 26px #ffd23e!important}
-  body.evo-4 .character .hop img{filter:saturate(1.65) brightness(1.18);box-shadow:0 0 36px #f59a23,0 0 54px #ffd23e!important}
-  body.evo-5 .character .hop img{filter:saturate(1.9) brightness(1.25);animation:rainbowGlow 1.4s linear infinite}
-  body.evo-3 .character .hop::after,body.evo-4 .character .hop::after,body.evo-5 .character .hop::after{content:"✨";position:absolute;inset:-14% -8% auto auto;font-size:26px;animation:starPulse 1s ease-in-out infinite}
   .special-overlay{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(ellipse at center,var(--theme-glow) 0%,rgba(2,6,23,.88) 72%);overflow:hidden}
   .special-overlay img{width:min(46vw,300px);height:min(46vw,300px);object-fit:cover;border-radius:50%;border:6px solid var(--theme-accent);box-shadow:0 0 60px var(--theme-glow);animation:specialZoom 1.5s ease}
   @keyframes specialZoom{0%{transform:scale(.3) rotate(-8deg);opacity:0}35%{transform:scale(1.18) rotate(3deg);opacity:1}60%{transform:scale(1)}100%{transform:scale(1.06)}}
@@ -627,7 +621,7 @@
   @media(prefers-reduced-motion:reduce){.char-aura,.start-btn{animation:none}}
 
 
-  /* ===== バトル敵表示・称号・進化 ===== */
+  /* ===== バトル敵表示・称号 ===== */
   button.title-badge{cursor:pointer;font-family:inherit}
   button.title-badge:active{transform:scale(.95)}
   .status-panel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
@@ -636,8 +630,6 @@
   .status-box.gold{border-color:var(--gold)}
   .status-box .st-head{font-weight:900;font-size:17px;color:#ffe9a8;text-shadow:0 2px 0 #000}
   .status-box .st-sub{font-weight:800;color:#dbe7ff;margin-top:4px;line-height:1.55}
-  .evo-bar{height:18px;background:#0d1226;border:2px solid #46538a;border-radius:999px;overflow:hidden;margin-top:8px}
-  .evo-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#7dff9a,#ffd23e);border-radius:999px;transition:width .5s ease}
   .title-panel{background:rgba(0,0,0,.5);border:3px solid var(--gold);border-radius:20px;padding:14px 18px;margin:6px 0 20px;box-shadow:inset 0 0 30px rgba(0,0,0,.8)}
   .title-panel h3{margin:0 0 10px;color:var(--gold);font-size:22px;text-shadow:0 2px 0 #000}
   .title-row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;padding:8px 10px;border-radius:12px;font-weight:800;color:#8fa3c8}
@@ -646,8 +638,6 @@
   .title-row .t-prog{margin-left:auto;color:#ffe9a8;white-space:nowrap}
   .title-row.done{color:#fff;background:rgba(255,210,62,.14)}
   .title-row.current{outline:3px solid var(--gold);background:rgba(255,210,62,.22)}
-  .evo-next{font-weight:900;color:#7dff9a;font-size:14px;margin-top:4px}
-  .detail .evo-line{color:#7dff9a;font-weight:900}
   /* バトル */
   .battle-box{border:5px solid var(--gold);background:linear-gradient(180deg,#1b2340,#05070f)}
   .battle-appear{font-size:clamp(22px,6vw,36px);font-weight:900;color:#fff;background:linear-gradient(90deg,#7f1d1d,#b91c1c,#7f1d1d);border:3px solid #f43f5e;border-radius:16px;padding:12px 10px;margin:8px 0 4px;text-shadow:0 3px 0 #000;box-shadow:0 0 26px rgba(244,63,94,.75);animation:appearPop .65s ease}
@@ -790,7 +780,7 @@
     <div class="sort-bar" role="group" aria-label="ならびかえ">
       <span class="sort-label">ならびかえ</span>
       <button type="button" class="sort-btn" data-sort="rare">★ レア順</button>
-      <button type="button" class="sort-btn" data-sort="level">Lv順</button>
+      <button type="button" class="sort-btn" data-sort="power">つよさ順</button>
       <button type="button" class="sort-btn" data-sort="price">⭐ ねだん順</button>
       <button type="button" class="sort-btn" data-sort="name">名前順</button>
     </div>
@@ -960,17 +950,6 @@
     seiryu:{name:"アクアストリーム！",fx:"🌊",kind:"water"}, firedrake:{name:"ファイヤーブレス！",fx:"🔥",kind:"fire"},
     ouryu:{name:"天地雷鳴！",fx:"⚡",kind:"thunder"}
   };
-  var LEVEL_AT = [0,3,8,15,25];
-  function usesOf(id){ return (save.uses && save.uses[id]) || 0; }
-  function levelOf(id){ var u=usesOf(id), lv=1; LEVEL_AT.forEach(function(at,i){ if(u>=at) lv=i+1; }); return lv; }
-  function nextLevelInfo(id){
-    var u = usesOf(id), lv = levelOf(id);
-    if (lv >= LEVEL_AT.length) return {max:true, lv:lv, uses:u, text:"👑 MAX Lv" + lv + "！ さいきょうの オーラ！"};
-    var need = LEVEL_AT[lv] - u;
-    return {max:false, lv:lv, uses:u, need:need, nextLv:lv+1,
-      from:LEVEL_AT[lv-1], to:LEVEL_AT[lv],
-      text:"あと " + need + "かい クリアで Lv" + (lv+1) + "に しんか！（いま " + u + "かい）"};
-  }
   function titleList(){
     var owned = save.owned.length;
     var clears = (typeof cleared!=="undefined") ? cleared.filter(Boolean).length : 0;
@@ -1550,11 +1529,6 @@
           soundFanfare();
           confetti();
           var clearMon = monsterById(save.selected);
-          var lvBefore = levelOf(clearMon.id);
-          if (!save.uses) save.uses = {};
-          save.uses[clearMon.id] = usesOf(clearMon.id) + 1;
-          persist();
-          var lvAfter = levelOf(clearMon.id);
           var rating = "★★★".slice(0, gotStars) + "☆☆☆".slice(0, 3 - gotStars);
           if (cleared.every(Boolean)) {
             setMessage("ぜんぶ クリア！ " + rating + " ⭐+" + gotStars + "（ぜんぶで " + save.stars + "こ）", "good");
@@ -1562,17 +1536,6 @@
             setMessage("もんだい" + (current + 1) + " クリア！ " + rating + " ⭐+" + gotStars + "（ぜんぶで " + save.stars + "こ）", "good");
           }
           await sleep(800);
-          if (lvAfter > lvBefore) {
-            soundLevelUp();
-            var lvToast = document.createElement("div");
-            lvToast.className = "switch-toast levelup-toast";
-            lvToast.innerHTML = '<div class="toast-inner"><img src="'+imgSrc(clearMon.id,"token")+'" alt="" />' +
-              '<div class="toast-name">'+clearMon.name+' Lv'+lvAfter+'</div><div class="toast-text">✨ レベルアップ！ オーラが つよくなった！</div></div>';
-            document.body.appendChild(lvToast);
-            setTimeout(function(){ lvToast.remove(); }, 1400);
-            updateTopbar();
-            await sleep(1450);
-          }
           await specialMove(clearMon);
           var battleMsg = await battle(clearMon, gotStars);
           if (battleMsg) setMessage(battleMsg + "（⭐ぜんぶで " + save.stars + "こ）", "good");
@@ -1687,7 +1650,6 @@
     characterImg.src = imgSrc(mon.id,"token");
     characterImg.alt = mon.name;
     applyTheme();
-    document.body.className = document.body.className.replace(/\bevo-\d\b/g,"").trim() + " evo-" + levelOf(mon.id);
     var t = titleOf();
     var badge = document.getElementById("titleBadge");
     if (badge) badge.textContent = t;
@@ -1701,20 +1663,19 @@
     }
     if (save.title !== t) { save.title = t; persist(); }
     var label = document.getElementById("stageThemeLabel");
-    if (label) label.textContent = area().emoji + " " + area().name + "｜" + mon.name + " Lv" + levelOf(mon.id);
+    if (label) label.textContent = area().emoji + " " + area().name + "｜" + mon.name;
   }
   function renderStatus() {
     var panel = document.getElementById("statusPanel");
     if (!panel) return;
     var mon = monsterById(save.selected);
-    var info = nextLevelInfo(mon.id);
-    var pct = info.max ? 100 : Math.round((info.uses - info.from) / (info.to - info.from) * 100);
+    var rare = RARITY[mon.id] || 1;
     var titles = titleList(), cur = titleOf(), next = null;
     for (var i = 0; i < titles.length; i++) { if (!titles[i].done) { next = titles[i]; break; } }
     panel.innerHTML =
-      '<div class="status-box"><div class="st-head">🐾 ' + mon.name + ' Lv' + info.lv + '（' + info.uses + 'かい クリア）</div>' +
-      '<div class="evo-bar"><div class="evo-fill" style="width:' + pct + '%"></div></div>' +
-      '<div class="st-sub">✨ しんか：' + info.text + '</div></div>' +
+      '<div class="status-box"><div class="st-head">🐾 ' + mon.name + '　' + "★".repeat(rare) + ' ' + RARE_LABEL[rare] + '</div>' +
+      '<div class="st-sub">⚔️ バトルの つよさは モンスターの レア度と、あつめた⭐ほしの かずで きまるよ！<br>ひっさつ：' +
+      (SKILLS[mon.id] ? SKILLS[mon.id].name : "") + '</div></div>' +
       '<div class="status-box gold"><div class="st-head">🏅 しょうごう：' + cur + '</div>' +
       '<div class="st-sub">' + (next
         ? 'つぎは ' + next.name + '<br>じょうけん：' + next.cond + '（いま ' + next.prog + '）'
@@ -1761,8 +1722,8 @@
   function battle(mon, gotStars){
     return new Promise(function(resolve){
       var enemy = pickEnemy(mon);
-      var lv = levelOf(mon.id);
-      var myMax = 100 + lv*10, myHp = myMax;
+      var rare = RARITY[mon.id] || 1;
+      var myMax = 100 + rare*12, myHp = myMax;
       var enMax = 90 + Math.min(80, current*2) + (RARITY[enemy.id]||1)*8, enHp = enMax;
       var specialLeft = true, busy = false, finished = false, winMsg = "";
       bgmBattle = true; if (save.bgm && soundOn) refreshBgm();
@@ -1774,7 +1735,7 @@
         '<div class="battle-stage">' +
         '<div class="fighter mine" id="myFighter"><div class="side-badge">🔵 じぶん</div>' +
         '<div class="img-wrap"><img src="'+imgSrc(mon.id,"token")+'" alt="'+mon.name+'" /></div>' +
-        '<div class="fname">'+mon.name+' Lv'+lv+'</div><div class="hp-label">HP</div>' +
+        '<div class="fname">'+mon.name+' '+"★".repeat(rare)+'</div><div class="hp-label">HP</div>' +
         '<div class="hpbar"><div class="hpfill" id="myHpFill" style="width:100%"></div></div><div class="hp-text" id="myHpText"></div></div>' +
         '<div class="vs">VS</div>' +
         '<div class="fighter enemy" id="enFighter"><div class="side-badge">🔴 てき</div>' +
@@ -1806,8 +1767,8 @@
       function anim(id, cls){ var el=ov.querySelector(id); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
       async function turn(isSpecial){
         if (busy || finished) return; busy = true;
-        var dmg = isSpecial ? 40 + gotStars*10 + lv*5
-                            : 20 + gotStars*10 + lv*4 + Math.floor(Math.random()*11);
+        var dmg = isSpecial ? 35 + gotStars*10 + rare*7
+                            : 18 + gotStars*10 + rare*5 + Math.floor(Math.random()*11);
         if (isSpecial){ specialLeft=false; ov.querySelector("#specialBtn").disabled=true;
           var sk=SKILLS[mon.id]; soundEffect(sk?sk.kind:"magic");
           log.textContent = mon.name+"の "+(sk?sk.name:"ひっさつわざ！");
@@ -1911,7 +1872,7 @@
       card.innerHTML = rareBadge(mon) + (selected ? '<div class="use-badge">⭐ つかってる！</div>' : '') +
         '<img src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" loading="lazy" />' +
         '<div class="mon-name">'+(owned?mon.name:"？？？")+'</div>' +
-        (owned ? '<div class="owned-tag">'+(selected?"いま つかってる！":"✅ ゲットずみ")+'</div><div><span class="lv-badge">Lv'+levelOf(mon.id)+'（'+usesOf(mon.id)+'かい つかった）</span></div><div class="evo-next">✨ '+nextLevelInfo(mon.id).text+'</div>'
+        (owned ? '<div class="owned-tag">'+(selected?"いま つかってる！":"✅ ゲットずみ")+'</div>'
                : '<div class="mon-price">⭐ '+mon.price+'（ストア）</div>') +
         '<div class="card-btns">' +
         (owned
@@ -1947,12 +1908,12 @@
           .sort(function (a,b) { return b.price - a.price; });
         addSection('<span class="rs-stars">' + "★".repeat(r) + '</span> ' + RARE_LABEL[r], mons, "r" + r);
       });
-    } else if (zukanSort === "level") {
+    } else if (zukanSort === "power") {
       var ownedMons = MONSTERS.filter(function (mon) { return isOwned(mon.id); })
-        .sort(function (a,b) { return levelOf(b.id) - levelOf(a.id) || usesOf(b.id) - usesOf(a.id); });
+        .sort(function (a,b) { return (RARITY[b.id]||1) - (RARITY[a.id]||1) || b.price - a.price; });
       var restMons = MONSTERS.filter(function (mon) { return !isOwned(mon.id); })
         .sort(function (a,b) { return a.price - b.price; });
-      addSection('⭐ ゲットずみ（Lvが たかい じゅん）', ownedMons, "");
+      addSection('⭐ ゲットずみ（つよい じゅん）', ownedMons, "");
       addSection('🔒 まだ ゲットしてない', restMons, "");
     } else if (zukanSort === "price") {
       addSection('⭐ ねだんが やすい じゅん', MONSTERS.slice().sort(function (a,b) { return a.price - b.price; }), "");
@@ -1966,8 +1927,7 @@
       '<img src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" />' +
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
       '<p>'+(owned?mon.desc:"ストアで ⭐"+mon.price+" で 買えるよ。どんな モンスターかな？")+'</p>' +
-      '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜Lv"+levelOf(mon.id)+"（"+usesOf(mon.id)+"かい つかった）｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
-      (owned ? '<p class="evo-line">✨ しんか：'+nextLevelInfo(mon.id).text+'<br>（Lv2=3かい、Lv3=8かい、Lv4=15かい、Lv5=25かい クリアで しんか）</p>' : '') +
+      '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
       radarSvg(mon) +
       (owned ? '<button type="button" class="use-btn" id="useBtn">'+(save.selected===mon.id?"⭐ いま つかってる！":mon.name+"を つかう")+'</button>' : '') +
       '</div></div>';
