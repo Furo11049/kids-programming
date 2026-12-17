@@ -2468,29 +2468,113 @@
     background-size:auto,auto,240% 100%;
     animation:detailRainbowPlate 6s ease-in-out infinite alternate}
   @keyframes detailRainbowPlate{from{background-position:0 0,0 0,0% 0}to{background-position:0 0,0 0,100% 0}}
-  /* タップ演出：URの金の閃光／レジェンドの必殺技バナー */
-  .detail-card{position:relative}
-  .detail-burst{position:absolute;inset:-12% -8%;z-index:8;pointer-events:none;border-radius:28px;opacity:0;
-    background:radial-gradient(circle at 50% 44%,rgba(255,255,255,1) 0%,rgba(255,244,190,.95) 26%,rgba(255,205,70,.75) 48%,rgba(255,170,30,.28) 66%,rgba(255,170,30,0) 78%);
-    animation:detailBurst .95s ease-out forwards}
-  .detail-burst.legend{background:
-    radial-gradient(circle at 50% 44%,rgba(255,255,255,1) 0%,rgba(255,240,210,.9) 22%,rgba(255,150,210,.55) 42%,rgba(120,200,255,.45) 60%,rgba(190,130,255,.28) 74%,rgba(190,130,255,0) 86%)}
-  @keyframes detailBurst{0%{opacity:0;transform:scale(.82)}16%{opacity:1}100%{opacity:0;transform:scale(1.14)}}
-  .detail-skill-banner{position:absolute;left:50%;top:44%;z-index:9;pointer-events:none;
-    transform:translate(-50%,-50%);max-width:97%;white-space:nowrap;
-    padding:12px 22px;border-radius:999px;
-    font-size:clamp(21px,6.4vw,33px);font-weight:900;letter-spacing:.03em;color:#fff;
-    background:linear-gradient(115deg,rgba(90,10,60,.9),rgba(20,16,70,.9) 55%,rgba(8,50,80,.9));
-    border:3px solid rgba(255,255,255,.92);
-    text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 14px rgba(255,190,240,.95),0 0 28px rgba(140,200,255,.8);
-    box-shadow:0 0 26px rgba(255,150,220,.9),0 0 52px rgba(120,200,255,.65),0 14px 30px rgba(0,0,0,.55);
-    animation:detailBanner 1.7s cubic-bezier(.2,1.3,.35,1) forwards}
-  @keyframes detailBanner{
-    0%{opacity:0;transform:translate(-50%,-38%) scale(.6) rotate(-3deg)}
-    16%{opacity:1;transform:translate(-50%,-50%) scale(1.06) rotate(1deg)}
-    26%{transform:translate(-50%,-50%) scale(1) rotate(0deg)}
-    78%{opacity:1}
-    100%{opacity:0;transform:translate(-50%,-58%) scale(1.02)}}
+  /* ===== 大きい必殺技演出（詳細タップ／ゲームクリア共通） =====
+     カードが元の場所から中央へ来て、モンスターと属性エフェクトがカードから飛び出す。
+     レア度が高いほどカード・粒子・光・音が豪華になり、レジェンドが最大。点の格子は使わない。 */
+  .detail-tap-hint{font-size:15px!important;color:#ffe9a8!important}
+  .big-special{position:fixed;inset:0;z-index:120;overflow:hidden;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;
+    --bs1:#ffedd5;--bs2:#f97316;--bs3:#7f1d1d;--bsd:2.1s;--cardw:min(50vw,220px,34dvh)}
+  .big-special.elem-choki{--bs1:#e0f2fe;--bs2:#0ea5e9;--bs3:#172554}
+  .big-special.elem-pa{--bs1:#dcfce7;--bs2:#22c55e;--bs3:#052e16}
+  .big-special.rare-2{--bsd:2.3s;--cardw:min(54vw,238px,35dvh)}
+  .big-special.rare-3{--bsd:2.5s;--cardw:min(58vw,256px,36dvh)}
+  .big-special.rare-4{--bsd:2.7s;--cardw:min(62vw,276px,37dvh)}
+  .big-special.rare-5{--bsd:3s;--cardw:min(66vw,296px,38dvh)}
+  .bs-dim{position:absolute;inset:0;opacity:0;
+    background:radial-gradient(72% 58% at 50% 43%,var(--bs1) 0%,var(--bs2) 34%,rgba(2,6,23,.88) 78%);
+    animation:bsDim var(--bsd) ease forwards}
+  .big-special.rare-5 .bs-dim{background:
+    radial-gradient(62% 50% at 50% 42%,rgba(255,255,255,.96) 0%,rgba(255,220,240,.72) 30%,rgba(120,200,255,.42) 52%,rgba(20,10,60,.9) 82%),
+    linear-gradient(120deg,rgba(255,80,120,.75),rgba(255,190,60,.75),rgba(90,230,150,.7),rgba(80,180,255,.75),rgba(190,120,255,.75))}
+  @keyframes bsDim{0%{opacity:0}14%{opacity:.92}82%{opacity:.92}100%{opacity:0}}
+  .bs-rays{position:absolute;left:50%;top:43%;width:175vmax;height:175vmax;opacity:0;
+    transform:translate(-50%,-50%);
+    background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.34) 0deg 5deg,rgba(255,255,255,0) 5deg 13deg);
+    -webkit-mask-image:radial-gradient(circle,#000 0 34%,rgba(0,0,0,.55) 52%,transparent 72%);
+    mask-image:radial-gradient(circle,#000 0 34%,rgba(0,0,0,.55) 52%,transparent 72%);
+    animation:bsRays var(--bsd) ease forwards}
+  .big-special.rare-1 .bs-rays{opacity:0;animation-name:bsRaysSoft}
+  .big-special.rare-5 .bs-rays{background:repeating-conic-gradient(from 0deg,
+    rgba(255,90,140,.5) 0deg 4deg,rgba(255,210,80,.5) 4deg 8deg,rgba(110,255,170,.45) 8deg 12deg,
+    rgba(90,190,255,.5) 12deg 16deg,rgba(200,140,255,.5) 16deg 20deg,rgba(255,255,255,0) 20deg 27deg)}
+  @keyframes bsRays{0%{opacity:0;transform:translate(-50%,-50%) rotate(0deg) scale(.72)}
+    30%{opacity:.75}58%{opacity:.95}84%{opacity:.8}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(46deg) scale(1.05)}}
+  @keyframes bsRaysSoft{0%{opacity:0;transform:translate(-50%,-50%) rotate(0deg) scale(.8)}
+    42%{opacity:.34}82%{opacity:.3}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(28deg) scale(1)}}
+  .bs-flash{position:absolute;inset:0;opacity:0;background:
+    radial-gradient(58% 44% at 50% 43%,#fff 0%,var(--bs1) 42%,rgba(255,255,255,0) 76%);
+    animation:bsFlash var(--bsd) ease forwards}
+  @keyframes bsFlash{0%,31%{opacity:0}38%{opacity:1}52%,100%{opacity:0}}
+  .big-special.rare-5 .bs-flash{animation-name:bsFlashLegend}
+  @keyframes bsFlashLegend{0%,30%{opacity:0}37%{opacity:1}50%{opacity:.18}63%{opacity:.9}80%,100%{opacity:0}}
+  .bs-stage{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;
+    width:min(96vw,560px);padding:10px 4px}
+  .bs-cardwrap{position:relative;width:var(--cardw);flex:0 0 auto;
+    filter:drop-shadow(0 22px 34px rgba(0,0,0,.62));
+    animation:bsCard var(--bsd) cubic-bezier(.2,1.25,.35,1) forwards}
+  @keyframes bsCard{
+    0%{opacity:0;transform:translate(var(--from-x,0px),var(--from-y,120px)) scale(var(--from-s,.32)) rotate(-9deg)}
+    13%{opacity:1}
+    24%{transform:translate(0,0) scale(1.06) rotate(2deg)}
+    33%{transform:translate(0,5px) scale(.94,.9) rotate(-1deg)}
+    43%{transform:translate(0,-4px) scale(1.03) rotate(0deg)}
+    82%{opacity:1;transform:translate(0,-2px) scale(1)}
+    100%{opacity:0;transform:translate(0,22px) scale(.92)}}
+  .bs-cardwrap .mon-card{cursor:default}
+  .bs-monster{position:absolute;z-index:4;left:50%;top:39%;width:min(178%,96vw);max-width:none;aspect-ratio:86/76;
+    object-fit:cover;object-position:center 38%;border:6px solid #fff;
+    border-radius:48% 52% 50% 50%/46% 48% 52% 54%;
+    box-shadow:0 0 0 5px var(--bs2),0 0 44px var(--bs2),0 24px 44px rgba(0,0,0,.58);
+    opacity:0;transform:translate(-50%,-38%) scale(.16);
+    animation:bsMonster var(--bsd) cubic-bezier(.16,1.35,.32,1) forwards}
+  .big-special.rare-5 .bs-monster{border-width:7px;
+    box-shadow:0 0 0 5px #fff,0 0 34px rgba(255,120,200,.95),0 0 68px rgba(90,190,255,.9),0 24px 48px rgba(0,0,0,.6)}
+  @keyframes bsMonster{
+    0%,31%{opacity:0;transform:translate(-50%,-34%) scale(.14) rotate(-5deg)}
+    38%{opacity:1}
+    50%{opacity:1;transform:translate(-50%,-58%) scale(1.08) rotate(1.5deg)}
+    62%{transform:translate(-50%,-55%) scale(1) rotate(0deg)}
+    84%{opacity:1;transform:translate(-50%,-57%) scale(1.02)}
+    100%{opacity:0;transform:translate(-50%,-66%) scale(1.13)}}
+  .bs-ring{position:absolute;z-index:3;left:50%;top:39%;width:44%;aspect-ratio:1;border-radius:50%;
+    border:7px solid rgba(255,255,255,.95);box-shadow:0 0 28px var(--bs2),inset 0 0 24px var(--bs2);
+    opacity:0;transform:translate(-50%,-50%) scale(.25);
+    animation:bsRing var(--bsd) ease-out forwards}
+  .bs-ring.ring2{animation-delay:.14s;border-width:4px}
+  @keyframes bsRing{0%,32%{opacity:0;transform:translate(-50%,-50%) scale(.25)}
+    40%{opacity:.95}72%,100%{opacity:0;transform:translate(-50%,-50%) scale(3.4)}}
+  .bs-particles{position:absolute;z-index:5;left:50%;top:43%;width:0;height:0}
+  .bs-particles span{position:absolute;left:0;top:0;line-height:1;opacity:0;
+    text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 16px var(--bs2);
+    animation:bsParticle calc(var(--bsd) * .62) ease-out forwards;animation-delay:var(--pd,0s)}
+  @keyframes bsParticle{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0deg)}
+    14%{opacity:1}
+    100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot))}}
+  .bs-text{position:relative;z-index:6;margin-top:16px;text-align:center;max-width:96vw;opacity:0;
+    animation:bsText var(--bsd) cubic-bezier(.18,1.45,.35,1) forwards}
+  .bs-name{font-size:clamp(18px,5vw,27px);font-weight:900;letter-spacing:.08em;color:#fff;
+    text-shadow:0 2px 0 rgba(0,0,0,.7),0 0 18px var(--bs2)}
+  .bs-skill{font-size:var(--skill-size,52px);line-height:1.12;font-weight:900;white-space:nowrap;color:#fff;
+    -webkit-text-stroke:2px rgba(40,16,0,.55);
+    text-shadow:0 4px 0 var(--bs3),0 7px 0 rgba(0,0,0,.55),0 0 26px var(--bs2),0 0 52px var(--bs2)}
+  .big-special.rare-5 .bs-skill{background:linear-gradient(92deg,#fff 4%,#ffe66d 24%,#ff8ac2 46%,#8be9ff 68%,#c4b5fd 88%,#fff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;
+    filter:drop-shadow(0 4px 0 rgba(50,10,80,.9)) drop-shadow(0 0 22px rgba(255,190,240,.95))}
+  @keyframes bsText{0%,42%{opacity:0;transform:translateY(34px) scale(.55) rotate(-3deg)}
+    56%{opacity:1;transform:translateY(0) scale(1.08) rotate(1deg)}
+    66%{transform:translateY(0) scale(1) rotate(0deg)}
+    86%{opacity:1}100%{opacity:0;transform:translateY(-14px) scale(1.02)}}
+  @media(max-width:430px){
+    .bs-text{margin-top:12px}.bs-monster{border-width:5px}.bs-ring{border-width:5px}}
+  @media(prefers-reduced-motion:reduce){
+    .big-special .bs-rays,.big-special .bs-flash,.big-special .bs-particles,.big-special .bs-ring{display:none}
+    .big-special .bs-dim{animation:none;opacity:.92}
+    .big-special .bs-cardwrap{animation:none;opacity:1;transform:none}
+    .big-special .bs-monster{animation:none;opacity:1;transform:translate(-50%,-56%) scale(.96)}
+    .big-special .bs-text{animation:none;opacity:1;transform:none}}
   /* 未ゲットは光らせない */
   .detail.silhouette::before,.detail.silhouette::after{display:none}
   .detail.silhouette .detail-card{animation:none}
@@ -2499,8 +2583,7 @@
   @media(prefers-reduced-motion:reduce){
     .detail::before,.detail::after,.detail-card.rare-5,
     .detail-card.rare-5 .card-top,.detail-card.rare-5 .card-descbox,
-    .detail-card.rare-3 .skill-name,.detail-burst,.detail-skill-banner{animation:none}
-    .detail-burst,.detail-skill-banner{opacity:0}
+    .detail-card.rare-3 .skill-name{animation:none}
   }
 </style>
 </head>
@@ -4056,19 +4139,87 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
 
 
-  function specialMove(mon){
+  /* 大きい必殺技演出：詳細タップとゲームクリアで共通。
+     カードが元の場所から中央へ来て、モンスターと属性エフェクトがカードから飛び出す。
+     レア度が高いほどカード・粒子・光・音が豪華になり、レジェンドが最大。 */
+  var bigSpecialTimer = null;
+  function bigSpecial(mon, originEl) {
     return new Promise(function(resolve){
+      var old = document.querySelector(".big-special");
+      if (old) old.remove();
+      if (bigSpecialTimer) { clearTimeout(bigSpecialTimer); bigSpecialTimer = null; }
+      var rareLv = RARITY[mon.id] || 1;
+      var elem = elemOf(mon);
       var sk = SKILLS[mon.id] || {name:"ひっさつわざ！",fx:"✨",kind:"magic"};
-      soundEffect(sk.kind);
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var durations = [0,2100,2300,2500,2700,3000];
+      var duration = reduced ? 1100 : durations[rareLv];
+      var vw = window.innerWidth || 390, vh = window.innerHeight || 700;
+      var cardW = Math.min(vw * [0,.50,.54,.58,.62,.66][rareLv],
+                           [0,220,238,256,276,296][rareLv],
+                           vh * [0,.34,.35,.36,.37,.38][rareLv]);
+      var fromX = 0, fromY = Math.round(vh * .30), fromS = .30;
+      if (originEl && originEl.getBoundingClientRect) {
+        var r = originEl.getBoundingClientRect();
+        if (r.width > 0) {
+          fromX = Math.round(r.left + r.width / 2 - vw / 2);
+          fromY = Math.round(r.top + r.height / 2 - vh * .43);
+          fromS = Math.max(.16, Math.min(1.12, r.width / cardW));
+        }
+      }
+      var icons = {gu:["🔥","💥","✨","⭐"], choki:["⚡","💨","✨","⭐"], pa:["🍃","🌿","✨","⭐"]}[elem];
+      if (rareLv === 5) icons = icons.concat(["🌈","💎","👑"]);
+      var counts = [0,10,14,20,28,40];
+      var distBase = Math.min(vw, vh) * (.34 + rareLv * .045);
+      var particles = "";
+      for (var i = 0; i < counts[rareLv]; i++) {
+        var ang = (Math.PI * 2 * i / counts[rareLv]) + Math.random() * .45;
+        var dist = distBase * (.68 + Math.random() * .55);
+        var size = Math.round((20 + rareLv * 3) + Math.random() * 18);
+        particles += '<span style="font-size:' + size + 'px;--dx:' + Math.round(Math.cos(ang) * dist) +
+          'px;--dy:' + Math.round(Math.sin(ang) * dist - vh * .05) + 'px;--rot:' +
+          Math.round(Math.random() * 300 - 150) + 'deg;--pd:' + (duration * .34 / 1000 + Math.random() * .16).toFixed(2) +
+          's">' + (i % 5 === 4 ? sk.fx : icons[i % icons.length]) + '</span>';
+      }
+      var skillText = sk.fx + " " + sk.name;
+      var skillSize = Math.max(22, Math.min(66, Math.floor(vw * .94 / Math.max(6, skillText.length * .96))));
       var ov = document.createElement("div");
-      ov.className = "special-overlay";
-      var fx = ""; for (var i=0;i<28;i++) fx += "<span>"+sk.fx+"</span>";
-      ov.innerHTML = '<div class="special-fx">'+fx+'</div>' +
-        '<img src="'+imgSrc(mon.id,"card")+'" alt="" />' +
-        '<div class="special-skill">'+mon.name+'<br>'+sk.name+'</div>';
+      ov.className = "big-special elem-" + elem + " rare-" + rareLv;
+      ov.setAttribute("role", "status");
+      ov.setAttribute("aria-label", mon.name + "の ひっさつわざ " + sk.name);
+      ov.style.setProperty("--from-x", fromX + "px");
+      ov.style.setProperty("--from-y", fromY + "px");
+      ov.style.setProperty("--from-s", fromS.toFixed(2));
+      ov.style.setProperty("--skill-size", skillSize + "px");
+      ov.innerHTML = '<div class="bs-dim"></div><div class="bs-rays"></div><div class="bs-flash"></div>' +
+        '<div class="bs-particles" aria-hidden="true">' + particles + '</div>' +
+        '<div class="bs-stage"><div class="bs-cardwrap">' +
+          '<div class="mon-card ' + elemClass(mon) + ' rare-' + rareLv + '"><div class="card-face">' +
+          cardTop(mon, mon.name) + cardImg(mon, "card", mon.name, "full") + '</div></div>' +
+          '<div class="bs-ring" aria-hidden="true"></div><div class="bs-ring ring2" aria-hidden="true"></div>' +
+          '<img class="bs-monster" src="' + imgSrc(mon.id, "card") + '" alt="" />' +
+        '</div>' +
+        '<div class="bs-text"><div class="bs-name">' + mon.name + 'の ひっさつわざ！</div>' +
+        '<div class="bs-skill">' + skillText + '</div></div></div>';
       document.body.appendChild(ov);
-      setTimeout(function(){ ov.remove(); resolve(); }, 1550);
+      soundBattleCharge(elem);
+      var burstAt = reduced ? 80 : Math.round(duration * .36);
+      setTimeout(function(){
+        if (!ov.isConnected) return;
+        soundEffect(sk.kind);
+        soundBattleImpact(true, elem);
+        if (rareLv >= 4) soundRoar();
+        if (rareLv === 5) { soundFanfare(); confetti(); }
+        try { if (navigator.vibrate) navigator.vibrate(rareLv >= 5 ? [50,40,90,40,120] : rareLv >= 4 ? [45,35,80] : 45); } catch (e) {}
+      }, burstAt);
+      bigSpecialTimer = setTimeout(function(){
+        ov.remove(); bigSpecialTimer = null; resolve();
+      }, duration);
     });
+  }
+  function specialMove(mon){
+    /* ゲームクリア時：盤面のモンスターの場所からカードが出てくる */
+    return bigSpecial(mon, characterEl);
   }
   function isBossStage(){ return current % 10 === 9; }
   function pickEnemy(mon){ return enemyForStage(current); }
@@ -4447,37 +4598,21 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
       '<p>'+(owned?mon.desc.split("。")[0]+"。":"🔒 まだ ゲットしてないよ")+'</p>' +
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
+      (owned ? '<p class="detail-tap-hint">👆 カードを タップすると ひっさつわざ！</p>' : '') +
       radarSvg(mon) +
       (owned ? '<button type="button" class="use-btn" id="useBtn">'+(save.selected===mon.id?"⭐ いま つかってる！":mon.name+"を つかう")+'</button>' : '') +
       '</div></div>';
     var useBtn = document.getElementById("useBtn");
     if (useBtn) useBtn.addEventListener("click", function(){ switchMonster(mon.id); renderZukan(); });
-    /* 詳細カードのタップ演出：URは金の閃光、レジェンドは必殺技バナー */
-    var rareLv = RARITY[mon.id]||1;
-    if (owned && rareLv >= 4) {
+    /* 詳細カードのタップ演出：全レア度で大きい必殺技演出（傾けるドラッグとは分ける） */
+    if (owned) {
       var dcard = box.querySelector(".detail-card");
       if (dcard) {
         var downX = 0, downY = 0;
         dcard.addEventListener("pointerdown", function(ev){ downX = ev.clientX; downY = ev.clientY; });
         dcard.addEventListener("click", function(ev){
           if (Math.hypot(ev.clientX - downX, ev.clientY - downY) > 14) return;
-          Array.prototype.slice.call(dcard.querySelectorAll(".detail-burst,.detail-skill-banner"))
-            .forEach(function(el){ el.remove(); });
-          var burst = document.createElement("div");
-          burst.className = "detail-burst" + (rareLv === 5 ? " legend" : "");
-          dcard.appendChild(burst);
-          setTimeout(function(){ burst.remove(); }, 1000);
-          if (rareLv === 5) {
-            var sk = SKILLS[mon.id] || {name:"ひっさつわざ！", fx:"✨", kind:"magic"};
-            var banner = document.createElement("div");
-            banner.className = "detail-skill-banner";
-            banner.textContent = sk.fx + " " + sk.name;
-            dcard.appendChild(banner);
-            setTimeout(function(){ banner.remove(); }, 1750);
-            soundEffect(sk.kind); soundRoar();
-          } else {
-            soundSwitch();
-          }
+          bigSpecial(mon, dcard);
         });
       }
     }
