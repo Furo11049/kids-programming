@@ -2717,6 +2717,64 @@
   .battle-fast-hint{font-size:13px;font-weight:800;color:#dbeafe;text-align:center;margin-top:6px}
   .bs-skip-hint{font-size:15px;font-weight:900;color:#fff;text-shadow:0 2px 0 #000;margin-top:8px}
   @media(prefers-reduced-motion:reduce){.num-btn.next-stage,.num-btn.next-stage::before,.star-burst i{animation:none}}
+
+  /* ===== シンプル画面：プログラミング主役＋操作ドック＋設定 ===== */
+  header h1{font-size:clamp(17px,4.6vw,24px);margin:0}
+  header{margin:0 0 6px}
+  .topbar{position:relative}
+  .settings-btn{position:absolute;right:0;top:-34px;width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:linear-gradient(180deg,#334155,#0f172a);color:#fff;font-size:19px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.85);z-index:7}
+  .settings-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.85)}
+  .settings-panel{margin:0 0 8px;border:3px solid var(--area-accent);border-radius:16px;background:rgba(2,6,23,.92);padding:10px 12px;color:#fff}
+  .settings-panel[hidden]{display:none}
+  .settings-title{font-weight:900;font-size:15px;margin:0 0 8px;color:#ffe9a8}
+  .settings-panel .controls-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .settings-panel .sound-btn{min-height:46px;font-size:14px;padding:6px 12px}
+  .settings-panel .speed{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px}
+  .settings-panel .speed input{width:130px;height:34px}
+  .settings-note{font-size:12px;color:#cbd5e1;margin:8px 0 0;font-weight:700}
+  .selector-head{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+  .stage-toggle{flex:1;min-height:44px;display:flex;align-items:center;gap:8px;border:3px solid var(--area-accent);border-radius:14px;background:linear-gradient(180deg,#1b2340,#05070f);color:#fff;font-family:inherit;font-size:15px;font-weight:900;padding:6px 12px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.85);text-shadow:0 2px 0 #000}
+  .stage-toggle:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.85)}
+  .stage-toggle .problem-title{flex:1;text-align:left;font-size:15px;margin:0}
+  .stage-toggle .toggle-arrow{font-size:13px;color:#ffe9a8;white-space:nowrap}
+  .selector-head .clear-count{font-size:13px;font-weight:900;color:#ffe9a8;white-space:nowrap}
+  .stage-picker[hidden]{display:none}
+  .stage-picker .area-tabs{gap:5px;margin-bottom:6px}
+  .stage-picker .area-tab{min-height:46px;padding:4px 1px;border-radius:12px;gap:0}
+  .stage-picker .area-tab .a-emoji{font-size:19px;line-height:1.1}
+  .stage-picker .area-tab .a-name{font-size:10.5px;line-height:1.15}
+  .stage-picker .area-info{display:none}
+  .enemy-info{flex-wrap:nowrap;gap:7px;margin:0;padding:4px 9px;border-radius:12px;min-height:44px}
+  .enemy-info .icon-wrap{width:34px;height:34px;margin:0;flex:0 0 auto}
+  .enemy-info .icon-wrap img{width:34px;height:34px}
+  .enemy-info .icon-stats{display:none}
+  .enemy-info .icon-elem{width:18px;height:18px;font-size:10px;line-height:15px;top:-3px;right:-4px}
+  .enemy-info .ei-main{display:flex;align-items:center;gap:7px;flex:1;min-width:0;white-space:nowrap}
+  .enemy-info .ei-title{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+  .enemy-info .ei-sub{font-size:12px}
+  .enemy-info .ei-stats{font-size:11.5px;font-weight:900;color:#dbeafe}
+  .enemy-info .ei-match{font-size:11.5px;padding:3px 8px;white-space:nowrap}
+  .quick-change{margin:6px 0 0}
+  .quick-change .quick-bar{padding:4px 0 6px}
+  .quick-change .quick-chip{padding:5px 1px 10px;border-radius:14px}
+  .quick-change .quick-chip .icon-wrap{width:42px;height:42px;margin:0 0 6px}
+  .quick-change .quick-chip .icon-wrap img{width:42px;height:42px}
+  /* 主役：盤面→プログラム列→操作ドック */
+  .layout{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+  .board-frame{width:100%}
+  .message{min-height:34px;display:flex;align-items:center;justify-content:center;margin-top:6px;font-size:15px}
+  .program-box{padding:8px 10px}
+  .program-guide{display:none}
+  .program-head{margin-bottom:2px}
+  .chips{max-height:150px}
+  .dock{position:sticky;bottom:6px;z-index:8;border:3px solid var(--area-accent);border-radius:20px;background:rgba(2,6,23,.94);padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.8),inset 0 0 24px rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+  .dock .palette{position:static;border:none;background:transparent;box-shadow:none;padding:0;backdrop-filter:none}
+  .dock .commands{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .dock .cmd{min-height:58px}
+  .dock .repeat-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .dock .actions{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:6px;margin-top:6px}
+  .dock .actions .start-btn,.dock .actions .sub-btn{min-height:54px;font-size:15px;padding:4px 2px}
+  @media(max-width:400px){.dock .actions .start-btn,.dock .actions .sub-btn{font-size:13px}}
 </style>
 </head>
 <body>
@@ -2736,34 +2794,51 @@
       <button type="button" class="menu-btn menu-game" id="menuGame">ゲーム</button>
       <button type="button" class="menu-btn menu-zukan" id="menuZukan">ずかん</button>
       <button type="button" class="menu-btn menu-store" id="menuStore">ストア</button>
+      <button type="button" class="settings-btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" aria-label="せってい">⚙️</button>
     </div>
   </header>
+  <div class="settings-panel" id="settingsPanel" hidden>
+    <p class="settings-title">⚙️ せってい</p>
+    <div class="controls-row">
+      <div class="speed">
+        <label for="speed">🐢 おそい</label>
+        <input type="range" id="speed" min="1" max="5" step="1" value="3" aria-label="すすむ はやさ" />
+        <label for="speed">はやい 🐇</label>
+      </div>
+      <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true">
+        <span id="soundIcon" aria-hidden="true">♪</span><span id="soundLabel">おと あり</span>
+      </button>
+      <button type="button" class="sound-btn" id="bgmBtn" aria-pressed="false">
+        <span aria-hidden="true">🎵</span><span id="bgmLabel">BGM なし</span>
+      </button>
+      <button type="button" class="sound-btn" id="voiceBtn" aria-pressed="false">
+        <span aria-hidden="true">🗣️</span><span id="voiceLabel">よみあげ なし</span>
+      </button>
+    </div>
+    <p class="settings-note">きろくコードと さいしょからは、ずかんの いちばん下にあるよ。</p>
+  </div>
 
   <main class="card view active" id="gameView">
     <div class="selector-head">
-      <span class="selector-label">ステージ</span>
+      <button type="button" class="stage-toggle" id="stageToggle" aria-expanded="false" aria-controls="stagePicker">
+        <span aria-hidden="true">🗺️</span><span>ステージ</span>
+        <span class="problem-title" id="problemTitle"></span>
+        <span class="toggle-arrow" id="stageToggleArrow" aria-hidden="true">▼ ひらく</span>
+      </button>
       <span class="clear-count" id="clearCount"></span>
     </div>
-    <div class="area-tabs" id="areaTabs" role="group" aria-label="エリアを えらぶ"></div>
-    <div class="area-info" id="areaInfo"></div>
-    <div class="numbers" id="numbers" role="group" aria-label="もんだいを えらぶ"></div>
+    <div class="stage-picker" id="stagePicker" hidden>
+      <div class="area-tabs" id="areaTabs" role="group" aria-label="エリアを えらぶ"></div>
+      <div class="area-info" id="areaInfo"></div>
+      <div class="numbers" id="numbers" role="group" aria-label="もんだいを えらぶ"></div>
+    </div>
     <div class="enemy-info" id="enemyInfo" aria-live="polite"></div>
     <div class="quick-change" aria-label="クイック チェンジ">
-      <p class="quick-label">クイック チェンジ</p>
       <div class="quick-bar" id="quickBar"></div>
-    </div>
-
-    <div class="problem-nav">
-      <button type="button" class="nav-btn" id="prevBtn">◀ まえ</button>
-      <p class="problem-title" id="problemTitle"></p>
-      <button type="button" class="nav-btn" id="nextBtn">つぎ ▶</button>
     </div>
 
     <div class="layout">
       <section aria-label="マスめ">
-        <div class="stage-head">
-          <span class="stage-theme" id="stageThemeLabel"></span>
-        </div>
         <div class="board-frame" id="boardFrame">
           <div class="board-deco" id="boardDeco" aria-hidden="true"></div>
           <div class="board" id="board">
@@ -2776,7 +2851,8 @@
       </section>
 
       <section aria-label="めいれいと プログラム">
-        <p class="panel-title">命令</p>
+        <div class="program-slot" id="programSlot"></div>
+        <div class="dock" aria-label="そうさパネル">
         <div class="palette">
         <div class="commands">
           <button type="button" class="cmd cmd-up" data-dir="up"><span class="arrow" aria-hidden="true">↑</span>うえに すすむ</button>
@@ -2812,27 +2888,11 @@
         </div>
 
         <div class="actions">
-          <button type="button" class="start-btn" id="startBtn">スタート</button>
+          <button type="button" class="start-btn" id="startBtn">▶ スタート</button>
           <button type="button" class="sub-btn" id="stepBtn">👣 1こずつ</button>
           <button type="button" class="sub-btn" id="deleteOneBtn">1つ けす</button>
           <button type="button" class="sub-btn" id="deleteAllBtn">ぜんぶ けす</button>
         </div>
-
-        <div class="controls-row">
-          <div class="speed">
-            <label for="speed">おそい</label>
-            <input type="range" id="speed" min="1" max="5" step="1" value="3" aria-label="すすむ はやさ" />
-            <label for="speed">はやい</label>
-          </div>
-          <button type="button" class="sound-btn" id="bgmBtn" aria-pressed="false">
-            <span aria-hidden="true">🎵</span><span id="bgmLabel">BGM なし</span>
-          </button>
-          <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true">
-            <span id="soundIcon" aria-hidden="true">♪</span><span id="soundLabel">おと あり</span>
-          </button>
-          <button type="button" class="sound-btn" id="voiceBtn" aria-pressed="false">
-            <span aria-hidden="true">声</span><span id="voiceLabel">よみあげ なし</span>
-          </button>
         </div>
       </section>
     </div>
@@ -3052,7 +3112,6 @@
     applyArea();
     var deco = document.getElementById("boardDeco");
     if (deco) { var h = ""; for (var i = 0; i < 24; i++) h += "<span>" + (i % 2 ? t[10] : area().deco) + "</span>"; deco.innerHTML = h; }
-    var label = document.getElementById("stageThemeLabel");
     if (label) label.textContent = t[11];
   }
 
@@ -3186,8 +3245,9 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     var match = mult > 1 ? ["good","ゆうり！1.5ばい"] : (mult < 1 ? ["bad","ふり…÷1.5"] : ["","あいこ"]);
     box.className = "enemy-info " + elemClass(enemy);
     box.innerHTML = iconHtml(enemy) +
-      '<div class="ei-main"><div class="ei-title">てき：'+enemy.name+'</div>' +
-      '<div class="ei-sub ei-strong">'+ELEM_LABEL[strongElem(elemOf(enemy))]+' が ゆうり</div></div>' +
+      '<div class="ei-main"><span class="ei-title">てき '+enemy.name+'</span>' +
+      '<span class="ei-sub ei-strong">'+ELEM_ICON[strongElem(elemOf(enemy))]+'ゆうり</span>' +
+      '<span class="ei-stats">⚔'+atkOf(enemy)+' ❤'+hpOf(enemy)+'</span></div>' +
       '<div class="ei-match '+match[0]+'">'+ELEM_ICON[elemOf(mine)]+' '+match[1]+'</div>';
   }
   var SKILLS = {
@@ -3337,7 +3397,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
   var save = loadSave();
   function loadSave() {
-    var def = { stars: 0, walletV: 2, owned: ["lion","gorilla"], selected: "lion", quick: [], battleStarV: 2, best: {}, got: {}, battleWon: {}, goalGot: {}, uses: {}, wins: 0, bgm: false, voice: false, title: "", programs: {} };
+    var def = { stars: 0, walletV: 2, owned: ["lion","gorilla"], selected: "lion", quick: [], battleStarV: 2, best: {}, got: {}, battleWon: {}, goalGot: {}, uses: {}, wins: 0, bgm: false, voice: false, sound: true, speed: 3, title: "", programs: {} };
     try {
       var stored = readStoredJson(SAVE_KEY);
       primarySaveState = stored.state;
@@ -3541,8 +3601,6 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   var soundLabel = document.getElementById("soundLabel");
   var numbersEl = document.getElementById("numbers");
   var clearCountEl = document.getElementById("clearCount");
-  var prevBtn = document.getElementById("prevBtn");
-  var nextBtn = document.getElementById("nextBtn");
   var starBankEl = document.getElementById("starBank");
   var characterImg = document.getElementById("characterImg");
   var boardFrameEl = document.getElementById("boardFrame");
@@ -3696,8 +3754,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     numBtns[i].style.gridRow = mp < 5 ? "1" : "2";
     numBtns[i].style.gridColumn = String(mp < 5 ? mp + 1 : 10 - mp);
     numBtns[i].innerHTML = '<span>' + (i % 10 === 9 ? '👑' : '') + (i + 1) + (i % 10 === 9 ? '<span class="n-boss">ボス</span>' : '') + '</span><span class="n-best" aria-hidden="true">' +
-      "★★★".slice(0, best) + "☆☆☆".slice(0, 3 - best) + '</span>' +
-      '<span class="n-enemy ' + elemClass(en) + '" aria-hidden="true">' + ELEM_ICON[elemOf(en)] + '</span>';
+      "★★★".slice(0, best) + "☆☆☆".slice(0, 3 - best) + '</span>';
   }
   function renderAreaTabs() {
     var tabs = document.getElementById("areaTabs");
@@ -3713,14 +3770,13 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       btn.style.setProperty("--a1", a.c1); btn.style.setProperty("--a2", a.c2);
       btn.disabled = running;
       btn.setAttribute("aria-label", a.name + "（もんだい " + (from + 1) + "から" + to + "）クリア " + done + "/" + (to - from));
-      btn.innerHTML = '<span class="a-emoji">' + a.emoji + '</span><span class="a-name">' + a.name + '</span>' +
-        '<span class="a-prog">' + (done === to - from ? "👑 " : "") + "★" + done + "/" + (to - from) + " ⭐" + stars + "/" + ((to - from) * 6) + '</span>';
+      btn.innerHTML = '<span class="a-emoji">' + a.emoji + '</span><span class="a-name">' + a.name + '</span>';
       btn.addEventListener("click", function () {
         if (running) return;
         soundTab();
         var target = from;
         for (var i = from; i < to; i++) { if (!cleared[i]) { target = i; break; } }
-        selectProblem(target, true);
+        selectProblem(target, true, true);
       });
       tabs.appendChild(btn);
     });
@@ -4147,8 +4203,6 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     Array.prototype.slice.call(document.querySelectorAll(".repeat-btn")).forEach(function (b) { b.disabled = !enabled; });
     numBtns.forEach(function (b) { b.disabled = !enabled; });
     Array.prototype.slice.call(document.querySelectorAll(".area-tab")).forEach(function (b) { b.disabled = !enabled; });
-    prevBtn.disabled = !enabled || current === 0;
-    nextBtn.disabled = !enabled || current === PROBLEMS.length - 1;
     /* 実行中はスタートが「とめる」に、1こずつは「つぎの 1こ」になる */
     startBtn.disabled = false;
     startBtn.textContent = running ? "■ とめる" : "▶ スタート";
@@ -4169,7 +4223,29 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     clearCountEl.textContent = "★ クリア " + count + " / " + PROBLEMS.length;
   }
 
-  function selectProblem(index, announce) {
+  var stagePickerEl = document.getElementById("stagePicker");
+  var stageToggleEl = document.getElementById("stageToggle");
+  function setStagePicker(open) {
+    stagePickerEl.hidden = !open;
+    stageToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
+    document.getElementById("stageToggleArrow").textContent = open ? "▲ とじる" : "▼ ひらく";
+    if (open) queueMapRoad();
+  }
+  stageToggleEl.addEventListener("click", function () {
+    soundTab();
+    setStagePicker(stagePickerEl.hidden);
+  });
+  var settingsPanelEl = document.getElementById("settingsPanel");
+  var settingsBtnEl = document.getElementById("settingsBtn");
+  settingsBtnEl.addEventListener("click", function () {
+    soundTab();
+    settingsPanelEl.hidden = !settingsPanelEl.hidden;
+    settingsBtnEl.setAttribute("aria-expanded", settingsPanelEl.hidden ? "false" : "true");
+  });
+  /* プログラム列を盤面のすぐ下（操作ドックの上）へ */
+  document.getElementById("programSlot").appendChild(document.querySelector(".program-box"));
+  function selectProblem(index, announce, keepPickerOpen) {
+    if (!keepPickerOpen) setStagePicker(false);
     current = index;
     titleEl.textContent = "もんだい " + (index + 1) + " / " + PROBLEMS.length + (index % 10 === 9 ? "　ボス" : "");
     numBtns.forEach(function (btn, i) {
@@ -4191,9 +4267,6 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     renderAreaTabs();
     renderEnemyInfo();
     updateClearCount();
-    prevBtn.disabled = running || index === 0;
-    nextBtn.disabled = running || index === PROBLEMS.length - 1;
-    nextBtn.classList.remove("next-ready");
     collected = {}; passedTaken = {};
     selectedChip = -1;
     insertPos = programs[current].length;
@@ -4244,7 +4317,6 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     stepMode = !!step;
     stopRequested = false;
     selectedChip = -1;
-    nextBtn.classList.remove("next-ready");
     setControlsEnabled(false);
     collected = {}; passedTaken = {};
     renderBoard();
@@ -4451,7 +4523,6 @@ document.addEventListener("pointerout", outTilt, {passive:true});
           insertPos = programs[current].length;
           setControlsEnabled(true);
           if (!cleared.every(Boolean) && current < PROBLEMS.length - 1) {
-            nextBtn.classList.add("next-ready");
           }
           return;
         }
@@ -4648,25 +4719,14 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     });
   });
 
-  prevBtn.addEventListener("click", function () {
-    if (running || current === 0) return;
-    soundTab();
-    selectProblem(current - 1, true);
-  });
-
-  nextBtn.addEventListener("click", function () {
-    if (running || current === PROBLEMS.length - 1) return;
-    soundTab();
-    selectProblem(current + 1, true);
-  });
-
   speedInput.addEventListener("input", function () {
+    save.speed = Number(speedInput.value); persist();
     document.documentElement.style.setProperty("--step-ms", stepMs() + "ms");
     tone(392 + Number(speedInput.value) * 110, 0.1, "triangle");
   });
 
   soundBtn.addEventListener("click", function () {
-    soundOn = !soundOn;
+    soundOn = !soundOn; save.sound = soundOn; persist();
     soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
     soundIcon.textContent = soundOn ? "♪" : "×";
     soundLabel.textContent = soundOn ? "おと あり" : "おと なし";
@@ -4680,7 +4740,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   });
   document.getElementById("bgmBtn").addEventListener("click", function () {
     save.bgm = !save.bgm; persist();
-    if (save.bgm && !soundOn) { soundOn = true; soundBtn.setAttribute("aria-pressed","true"); soundIcon.textContent="♪"; soundLabel.textContent="おと あり"; }
+    if (save.bgm && !soundOn) { soundOn = true; save.sound = true; persist(); soundBtn.setAttribute("aria-pressed","true"); soundIcon.textContent="♪"; soundLabel.textContent="おと あり"; }
     refreshBgm();
     if (save.bgm) tone(880, 0.16, "triangle");
   });
@@ -4697,7 +4757,6 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     document.getElementById("charElem").textContent = ELEM_ICON[elemOf(mon)];
     document.getElementById("charStats").textContent = "⚔"+atkOf(mon)+" ❤"+hpOf(mon);
     applyTheme();
-    var label = document.getElementById("stageThemeLabel");
     if (label) label.textContent = area().emoji + " " + area().name + "｜" + mon.name;
     renderEnemyInfo();
   }
@@ -6169,9 +6228,17 @@ cleared: clearedArr, best: best, got: got, battleWon: battleWon};
     var rp = document.getElementById("recordPanel");
     if (rp) setTimeout(function () { rp.scrollIntoView({ behavior: "smooth", block: "center" }); }, 350);
   })();
+  if (typeof save.sound === "boolean") soundOn = save.sound;
+  if (save.speed >= 1 && save.speed <= 5) speedInput.value = save.speed;
+  soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  soundIcon.textContent = soundOn ? "♪" : "×";
+  soundLabel.textContent = soundOn ? "おと あり" : "おと なし";
+  document.documentElement.style.setProperty("--step-ms", stepMs() + "ms");
   autosaveNow();
   refreshBgm();
-  selectProblem(0, true);
+  var firstStage = 0;
+  for (var fs = 0; fs < PROBLEMS.length; fs++) { if (!cleared[fs]) { firstStage = fs; break; } }
+  selectProblem(firstStage, true);
 })();
 </script>
 <script>
