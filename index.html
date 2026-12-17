@@ -1935,6 +1935,45 @@
   .mon-img-wrap[data-mon="rhino"]{--pos:42% 42%}
   @media(prefers-reduced-motion:reduce){.mon-card .card-face{transition:none;transform:none}}
 
+  /* 詳細：属性色の枠は付けず、キャラと背景そのものを傾けて光沢を流す */
+  .detail-full{
+    transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transform-origin:center;
+    transition:transform .35s ease;
+    touch-action:pan-y;
+    cursor:grab;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-touch-callout:none;
+    will-change:transform;
+  }
+  .detail-full img{-webkit-user-drag:none;pointer-events:none}
+  .detail-full.tilting{transition:transform .08s ease;cursor:grabbing}
+  .detail-full.tilting::after{
+    animation:none;
+    opacity:1;
+    transform:none;
+    background:
+      radial-gradient(58% 40% at var(--mx,50%) var(--my,50%),rgba(255,255,255,.58),rgba(255,255,255,0) 72%),
+      linear-gradient(105deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.42) 50%,rgba(255,255,255,0) 68%);
+    background-size:auto,220% 100%;
+    background-position:0 0,calc(100% - var(--mx,50%)) 0;
+  }
+  .detail-full.rare-3.tilting::after,
+  .detail-full.rare-4.tilting::after,
+  .detail-full.rare-5.tilting::after{
+    background:
+      radial-gradient(58% 40% at var(--mx,50%) var(--my,50%),rgba(255,255,255,.78),rgba(255,255,255,0) 72%),
+      radial-gradient(circle,rgba(255,255,255,.85) 1px,rgba(255,255,255,0) 2px),
+      linear-gradient(105deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 70%);
+    background-size:auto,13px 13px,220% 100%;
+    background-position:0 0,0 0,calc(100% - var(--mx,50%)) 0;
+  }
+  @media(prefers-reduced-motion:reduce){
+    .detail-full{transition:none;transform:none}
+    .detail-full.tilting::after{animation:none}
+  }
+
   /* ストアはスマホで3枚ずつ（3列）表示 */
   @media(max-width:640px){
     #storeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}
@@ -2301,28 +2340,51 @@ return img +
 '</div>' +
 '<div class="card-foot"><span>No.'+("00"+no).slice(-3)+'</span><span>さいきょうモンスター</span></div>';
 }
-/* カードをタップ／なぞると傾いて光沢が流れる */
+/* カード／詳細をタップ・なぞると、指の位置へ傾いて光沢が流れる */
 (function(){
-function tilt(e){
-var face = e.target.closest? e.target.closest(".card-face"): null;
-if (!face) return;
+var active = null;
+function applyTilt(face, e){
 var r = face.getBoundingClientRect();
+if (!r.width || !r.height) return;
 var px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
 var py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
 face.style.setProperty("--ry", ((px -.5) * 14).toFixed(1) + "deg");
 face.style.setProperty("--rx", ((.5 - py) * 12).toFixed(1) + "deg");
 face.style.setProperty("--mx", (px * 100).toFixed(0) + "%");
+face.style.setProperty("--my", (py * 100).toFixed(0) + "%");
 face.classList.add("tilting");
 }
-function untilt(e){
-var face = e.target.closest? e.target.closest(".card-face"): null;
-if (face) face.classList.remove("tilting");
+function resetTilt(face){
+if (!face) return;
+face.classList.remove("tilting");
+face.style.setProperty("--rx", "0deg");
+face.style.setProperty("--ry", "0deg");
+}
+function tilt(e){
+var face = e.target.closest? e.target.closest(".card-face,.detail-full"): null;
+if (!face) return;
+if (active && active !== face) resetTilt(active);
+active = face;
+applyTilt(face, e);
+}
+function moveTilt(e){
+if (active) { applyTilt(active, e); return; }
+if (e.pointerType === "mouse") tilt(e);
+}
+function untilt(){
+resetTilt(active);
+active = null;
+}
+function outTilt(e){
+if (e.pointerType !== "mouse" || !active) return;
+if (e.relatedTarget && active.contains(e.relatedTarget)) return;
+untilt();
 }
 document.addEventListener("pointerdown", tilt, {passive:true});
-document.addEventListener("pointermove", function(e){ if (e.pointerType === "mouse") tilt(e);}, {passive:true});
+document.addEventListener("pointermove", moveTilt, {passive:true});
 document.addEventListener("pointerup", untilt, {passive:true});
 document.addEventListener("pointercancel", untilt, {passive:true});
-document.addEventListener("pointerout", untilt, {passive:true});
+document.addEventListener("pointerout", outTilt, {passive:true});
 })();
   /* 小さい丸アイコン用（名前・説明なし。属性・攻撃力・HPだけ） */
   function iconHtml(mon){
