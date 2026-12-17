@@ -1454,6 +1454,76 @@
   .detail h3{font-size:30px;color:#f5c542;text-shadow:0 2px 0 #000,0 0 18px rgba(245,197,66,.45)}
   .detail p{color:#e2e8f0}
   @media(max-width:640px){.detail{padding:18px 12px 16px}.detail .mon-card-frame{margin-top:8px}}
+
+  /* ===== 詳細は全体像／説明・価格削除／絵を縦に拡大／金枠→キラキラ ===== */
+  /* カード下部：必殺技名と攻・HPだけにし、空いた分を絵へ */
+  .card-bottom{flex-basis:56px;height:56px;margin-top:6px}
+  .detail .card-bottom{flex-basis:56px}
+  .card-desc{display:flex;align-items:center}
+  .card-skill{font-size:11.5px;line-height:1.3}
+  .card-power{align-self:stretch;justify-content:center}
+  /* モンスター表示エリアを縦に広げる（4:3 → 5:6） */
+  .mon-card .mon-img-wrap{aspect-ratio:5/6}
+  .fighter .mon-img-wrap{aspect-ratio:4/3}
+  /* 金枠をやめる：枠は属性色のまま、内側ラインも白系に */
+  .card-face::before,.fighter::before{border-color:rgba(255,255,255,.16)}
+  .card-top{border-color:rgba(255,255,255,.32)}
+  .mon-img-wrap{box-shadow:0 0 0 1px rgba(255,255,255,.22),0 4px 10px rgba(0,0,0,.65)}
+  .mon-card.rare-4 .card-face,.fighter.rare-4{border-color:var(--elem)!important;
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.65),inset 0 0 34px rgba(0,0,0,.78),0 6px 0 #000,0 14px 26px rgba(0,0,0,.55)}
+  .mon-card.rare-5 .card-face,.fighter.rare-5{border-color:var(--elem)!important;animation:none;
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.65),inset 0 0 34px rgba(0,0,0,.78),0 6px 0 #000,0 14px 26px rgba(0,0,0,.55)}
+  /* モンスター自体がキラッと光る：光沢が走り、星屑がきらめく。レア度が高いほど強く速く */
+  .mon-card .mon-img-wrap::before,.fighter .mon-img-wrap::before{content:"";position:absolute;inset:-12% -75%;z-index:2;pointer-events:none;
+    background:
+      radial-gradient(circle at 30% 18%,rgba(255,255,255,.95) 0 1.6px,transparent 3.5px),
+      radial-gradient(circle at 46% 62%,rgba(255,255,255,.9) 0 1.3px,transparent 3px),
+      radial-gradient(circle at 58% 30%,rgba(255,255,255,.95) 0 1.8px,transparent 4px),
+      radial-gradient(circle at 68% 78%,rgba(255,255,255,.85) 0 1.2px,transparent 3px),
+      linear-gradient(105deg,transparent 40%,rgba(255,255,255,.34) 50%,transparent 60%);
+    transform:translateX(-58%);opacity:0;animation:monShine 5.2s ease-in-out infinite}
+  @keyframes monShine{0%,55%{transform:translateX(-58%);opacity:0}
+    72%{opacity:var(--shine,.35)}88%,100%{transform:translateX(58%);opacity:0}}
+  .mon-card.rare-1,.fighter.rare-1{--shine:.22}
+  .mon-card.rare-2,.fighter.rare-2{--shine:.38}
+  .mon-card.rare-2 .mon-img-wrap::before,.fighter.rare-2 .mon-img-wrap::before{animation-duration:4.6s}
+  .mon-card.rare-3,.fighter.rare-3{--shine:.58}
+  .mon-card.rare-3 .mon-img-wrap::before,.fighter.rare-3 .mon-img-wrap::before{animation-duration:4s}
+  .mon-card.rare-4,.fighter.rare-4{--shine:.85}
+  .mon-card.rare-4 .mon-img-wrap::before,.fighter.rare-4 .mon-img-wrap::before{animation-duration:3.3s}
+  .mon-card.rare-4 .mon-img-wrap,.fighter.rare-4 .mon-img-wrap{box-shadow:0 0 18px var(--elem),0 4px 10px rgba(0,0,0,.65)}
+  .mon-card.rare-5,.fighter.rare-5{--shine:1}
+  .mon-card.rare-5 .mon-img-wrap::before,.fighter.rare-5 .mon-img-wrap::before{animation-duration:2.6s}
+  .mon-card.rare-5 .mon-img-wrap,.fighter.rare-5 .mon-img-wrap{box-shadow:0 0 26px var(--elem),0 0 8px rgba(255,255,255,.55),0 4px 10px rgba(0,0,0,.65)}
+  .mon-card.rare-5 .mon-img-wrap img,.fighter.rare-5 .mon-img-wrap img{animation:monGlowPulse 2.6s ease-in-out infinite}
+  @keyframes monGlowPulse{0%,100%{filter:contrast(1.14) saturate(1.16) brightness(.96)}
+    50%{filter:contrast(1.16) saturate(1.28) brightness(1.1)}}
+  .mon-card.silhouette .mon-img-wrap::before{display:none}
+  .mon-card.silhouette .mon-img-wrap img{animation:none}
+  /* 詳細：枠なし、元の絵全体（景色まで）を切り抜かず表示 */
+  .detail{border-color:rgba(255,255,255,.2);align-items:center}
+  .detail-full{position:relative;margin:0 auto;text-align:center;max-width:100%}
+  .detail-full::before{content:"";position:absolute;inset:6% -6%;z-index:0;border-radius:50%;
+    background:radial-gradient(closest-side,var(--elem),transparent 72%);opacity:.45;filter:blur(22px)}
+  .detail-full img{position:relative;z-index:1;width:auto;max-width:100%;max-height:78vh;height:auto;
+    margin:0 auto;border:none;border-radius:16px;aspect-ratio:auto;object-fit:contain;
+    box-shadow:0 26px 44px rgba(0,0,0,.8);animation:detailPop .5s cubic-bezier(.2,1.4,.4,1)}
+  .detail.silhouette .detail-full img{filter:brightness(0) contrast(1.25)}
+  .detail-full::after{content:"";position:absolute;inset:-6% -45%;z-index:2;pointer-events:none;
+    background:
+      radial-gradient(circle at 34% 14%,rgba(255,255,255,.95) 0 2px,transparent 4.5px),
+      radial-gradient(circle at 52% 58%,rgba(255,255,255,.9) 0 1.6px,transparent 4px),
+      radial-gradient(circle at 62% 26%,rgba(255,255,255,.95) 0 2.2px,transparent 5px),
+      radial-gradient(circle at 70% 82%,rgba(255,255,255,.85) 0 1.5px,transparent 4px),
+      linear-gradient(105deg,transparent 40%,rgba(255,255,255,.3) 50%,transparent 60%);
+    transform:translateX(-58%);opacity:0;animation:monShine 4.2s ease-in-out infinite}
+  .detail-full.rare-4::after{animation-duration:3.2s}
+  .detail-full.rare-5::after{animation-duration:2.5s}
+  .detail-full.rare-5 img{box-shadow:0 26px 44px rgba(0,0,0,.8),0 0 34px var(--elem)}
+  @media(max-width:640px){.detail-full img{max-height:72vh}}
+  @media(prefers-reduced-motion:reduce){
+    .mon-card .mon-img-wrap::before,.fighter .mon-img-wrap::before,.detail-full::after,
+    .mon-card.rare-5 .mon-img-wrap img,.fighter.rare-5 .mon-img-wrap img,.detail-full img{animation:none}}
 </style>
 </head>
 <body>
@@ -1779,11 +1849,9 @@
       return img + '<div class="card-stats"><span>⚔️ '+atkOf(mon)+'</span><span>❤️ '+hpOf(mon)+'</span></div>';
     }
     var skill = (typeof SKILLS !== "undefined" && SKILLS[mon.id]) ? SKILLS[mon.id].name : "";
-    var desc = info === "hidden" ? "ゲットすると わかるよ" : (SHORT_DESC[mon.id] || mon.desc);
     var skillHtml = '<span>ひっさつ</span>' + (info === "hidden" ? "？？？" : skill);
-    var priceHtml = info === "store" ? '<div class="cs-price">⭐'+mon.price+'こ</div>' : '';
-    return img + '<div class="card-bottom"><div class="card-desc"><div class="card-skill">'+skillHtml+'</div><div class="card-text">'+desc+'</div></div>' +
-      '<div class="card-power"><div><span>攻</span>'+atkOf(mon)+'</div><div><span>HP</span>'+hpOf(mon)+'</div>'+priceHtml+'</div></div>';
+    return img + '<div class="card-bottom"><div class="card-desc"><div class="card-skill">'+skillHtml+'</div></div>' +
+      '<div class="card-power"><div><span>攻</span>'+atkOf(mon)+'</div><div><span>HP</span>'+hpOf(mon)+'</div></div></div>';
   }
   /* 小さい丸アイコン用（名前・説明なし。属性・攻撃力・HPだけ） */
   function iconHtml(mon){
@@ -3026,7 +3094,7 @@
     if (!detailId) { box.innerHTML = ""; window.scrollTo(0, y); return; }
     var mon = monsterById(detailId), owned = isOwned(mon.id);
     box.innerHTML = '<div class="detail'+(owned?"":" silhouette")+'">' +
-      '<div class="mon-card-frame '+elemClass(mon)+' rare-'+(RARITY[mon.id]||1)+'">' + cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？",owned?"full":"hidden") + '</div>' +
+      '<figure class="detail-full '+elemClass(mon)+' rare-'+(RARITY[mon.id]||1)+'"><img src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" /></figure>' +
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
       '<p>'+(owned?mon.desc.split("。")[0]+"。":"🔒 まだ ゲットしてないよ")+'</p>' +
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
