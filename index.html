@@ -2738,9 +2738,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     }
     return def;
   }
-  var BATTLE_DEMO = !!window.__BATTLE_DEMO || /[?&]battle-demo/.test(window.location.search || "");
   function persist() {
-    if (BATTLE_DEMO) return;
     try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
   }
   function monsterById(id) {
@@ -2885,7 +2883,6 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     return result;
   }
   function saveCleared() {
-    if (BATTLE_DEMO) return;
     try {
       var indexes = [];
       cleared.forEach(function (done, i) { if (done) indexes.push(i); });
@@ -4427,27 +4424,6 @@ cleared: clearedArr, best: best, got: got, battleWon: battleWon};
   })();
   refreshBgm();
   selectProblem(0, true);
-  if (BATTLE_DEMO) {
-    current = 0; applyArea();
-    var demoBar = document.createElement("div");
-    demoBar.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:94;display:flex;gap:10px;align-items:center;background:rgba(5,7,15,.92);border:2px solid #ffd23e;border-radius:999px;padding:10px 16px;color:#fff;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.6)";
-    demoBar.innerHTML = '<span>⚔️ バトル体験デモ</span>';
-    var demoBtn = document.createElement("button");
-    demoBtn.type = "button";
-    demoBtn.textContent = "バトルスタート";
-    demoBtn.style.cssText = "border:none;border-radius:999px;padding:10px 20px;font:inherit;font-weight:900;color:#5a3800;background:linear-gradient(180deg,#ffd23e,#f59a23);cursor:pointer";
-    demoBar.appendChild(demoBtn);
-    document.body.appendChild(demoBar);
-    var startDemo = function(){
-      demoBar.style.display = "none";
-      battle(monsterById("gorilla"), 0, null).then(function(){
-        demoBtn.textContent = "もういちど バトル";
-        demoBar.style.display = "flex";
-      });
-    };
-    demoBtn.addEventListener("click", startDemo);
-    setTimeout(startDemo, 450);
-  }
 })();
 </script>
 </body>
