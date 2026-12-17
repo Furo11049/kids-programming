@@ -1569,6 +1569,38 @@
   .card-power{border-width:1px;border-radius:6px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -7px 12px rgba(122,82,0,.24),0 2px 4px rgba(0,0,0,.45)}
   .detail{border-width:1px}
+
+  /* ===== コレクター感：カードは独立、ボタンはカードの外／詳細は空白なしcover ===== */
+  /* 外側の入れ物は透明にし、キャラのカード（card-face）だけを1枚のカードとして見せる */
+  .mon-card.elem-gu,.mon-card.elem-choki,.mon-card.elem-pa{
+    border:none!important;background:none!important;box-shadow:none!important;padding:0!important}
+  .mon-card{gap:10px}
+  .mon-card .card-face{flex:0 0 auto;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 26px rgba(0,0,0,.72),
+      0 2px 4px rgba(0,0,0,.85),0 12px 22px rgba(0,0,0,.6),0 22px 34px rgba(0,0,0,.4)}
+  /* 「あと○こ」などのボタンはカードの外・下に、少し内側へ入れて独立表示 */
+  .mon-card .buy-btn{margin:2px 6px 0;width:calc(100% - 12px);border-radius:999px}
+  .mon-card .card-btns{margin:2px 6px 0}
+  .mon-card .card-use-btn,.mon-card .card-detail-btn{border-radius:999px}
+  /* カードがコレクションとして並ぶ見せ方：間隔を広げ、ストアも暗い展示背景に */
+  .mon-grid{gap:18px 14px}
+  #storeView{background:
+    radial-gradient(120% 60% at 50% -10%,rgba(245,197,66,.12),transparent 55%),
+    radial-gradient(90% 50% at 50% 0%,rgba(124,58,237,.2),transparent 60%),
+    linear-gradient(180deg,#0b0618,#02040a 55%,#000)}
+  @media(max-width:640px){.mon-grid{gap:20px 12px}}
+  /* 詳細：左右の空白なし。枠にぴったり埋めるcoverで全モンスター統一 */
+  .detail-full::before{display:none}
+  .detail-full::after{inset:0}
+  .detail-full img.detail-main{object-fit:cover;object-position:var(--pos,50% 35%)}
+  .detail-full[data-mon="lion"]{--pos:50% 18%}.detail-full[data-mon="gorilla"]{--pos:50% 24%}
+  .detail-full[data-mon="croc"]{--pos:50% 31%}.detail-full[data-mon="hippo"]{--pos:50% 34%}
+  .detail-full[data-mon="eagle"]{--pos:50% 33%}.detail-full[data-mon="elephant"]{--pos:50% 32%}
+  .detail-full[data-mon="polarbear"]{--pos:50% 34%}.detail-full[data-mon="shark"]{--pos:50% 36%}
+  .detail-full[data-mon="triceratops"]{--pos:50% 36%}.detail-full[data-mon="unicorn"]{--pos:50% 42%}
+  .detail-full[data-mon="trex"]{--pos:50% 31%}.detail-full[data-mon="phoenix"]{--pos:50% 50%}
+  .detail-full[data-mon="cerberus"]{--pos:50% 34%}.detail-full[data-mon="seiryu"]{--pos:50% 32%}
+  .detail-full[data-mon="firedrake"]{--pos:50% 29%}.detail-full[data-mon="ouryu"]{--pos:50% 29%}
 </style>
 </head>
 <body>
@@ -3139,7 +3171,7 @@
     if (!detailId) { box.innerHTML = ""; window.scrollTo(0, y); return; }
     var mon = monsterById(detailId), owned = isOwned(mon.id);
     box.innerHTML = '<div class="detail'+(owned?"":" silhouette")+'">' +
-      '<figure class="detail-full '+elemClass(mon)+' rare-'+(RARITY[mon.id]||1)+'"><img class="detail-bg" src="'+imgSrc(mon.id,"card")+'" alt="" aria-hidden="true" /><img class="detail-main" src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" /></figure>' +
+      '<figure class="detail-full '+elemClass(mon)+' rare-'+(RARITY[mon.id]||1)+'" data-mon="'+mon.id+'"><img class="detail-main" src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" /></figure>' +
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
       '<p>'+(owned?mon.desc.split("。")[0]+"。":"🔒 まだ ゲットしてないよ")+'</p>' +
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
