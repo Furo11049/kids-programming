@@ -2270,12 +2270,13 @@
     .quick-change .quick-chip .icon-wrap img{width:52px;height:52px}
   }
 
-  /* レア度ごとにエフェクトの種類自体を変える（色・速さだけの違いにしない）。
+  /* レア度ごとにエフェクトを段階化する（2026-12-17本人決定）。
      N：ほぼなし（傾けたときの柔らかい白光だけ）
      R：斜めの銀光沢帯が1本横切るだけ
-     SR：紫〜青〜桃のオーロラがゆらゆら流れる（帯なし）
-     UR：金の放射光線が回り、芯が閃光のように明滅する
+     SR：斜め光沢帯に戻す。細い虹色（紫〜青〜桃）の帯が2本、間隔を空けて横切る＋控えめなきらめき
+     UR：斜め光沢帯に戻す。太い金の閃光帯1本（白熱した芯）＋細い追随帯＋多めの金のきらめき
      レジェンド：虹色の渦が逆回転＋上部の後光＋粒子が下から舞い上がる
+     SRとURの差は色・速さだけでなく帯の本数・太さ・きらめきの量でも付ける。
      点の格子・繰り返し斜線は全レア度で禁止。 */
   @property --fxa{syntax:"<angle>";initial-value:0deg;inherits:false}
   @property --fxb{syntax:"<angle>";initial-value:0deg;inherits:false}
@@ -2299,55 +2300,49 @@
     background-position:calc(100% - var(--mx,50%)) 0;
   }
 
-  /* SR：オーロラがゆらゆら流れる（大きな色の雲が別々に漂う） */
+  /* SR：細い虹色の光沢帯が2本横切る（薄め。文字・絵の読みやすさ優先） */
   .mon-card.rare-3 .card-face::after{
     background:
-      radial-gradient(85% 34% at 20% 18%,rgba(168,130,255,.55),rgba(168,130,255,0) 70%),
-      radial-gradient(80% 30% at 82% 42%,rgba(80,210,255,.45),rgba(80,210,255,0) 70%),
-      radial-gradient(90% 36% at 45% 78%,rgba(255,150,220,.42),rgba(255,150,220,0) 70%),
-      linear-gradient(160deg,rgba(140,100,255,.20),rgba(80,220,255,.14) 55%,rgba(255,160,230,.18));
-    background-size:190% 190%,190% 190%,190% 190%,220% 220%;
+      linear-gradient(115deg,rgba(150,110,255,0) 36%,rgba(150,110,255,.20) 42%,rgba(255,255,255,.55) 45%,rgba(90,200,255,.22) 48%,rgba(90,200,255,0) 52%,rgba(255,150,220,0) 57%,rgba(255,150,220,.18) 61%,rgba(255,255,255,.45) 63.5%,rgba(170,140,255,.16) 66%,rgba(170,140,255,0) 70%),
+      radial-gradient(3cqw 3cqw at 18% 22%,rgba(210,190,255,.45),rgba(210,190,255,0) 70%),
+      radial-gradient(2.4cqw 2.4cqw at 84% 58%,rgba(160,220,255,.40),rgba(160,220,255,0) 70%),
+      radial-gradient(2.6cqw 2.6cqw at 66% 86%,rgba(255,190,230,.38),rgba(255,190,230,0) 70%);
+    background-size:260% 100%,auto,auto,auto;
+    background-position:100% 0,0 0,0 0,0 0;
     background-repeat:no-repeat;
-    opacity:.8;animation:fxAurora 7s ease-in-out infinite alternate;
+    opacity:.75;animation:fxBandSweep4 3.8s ease-in-out infinite;
   }
-  @keyframes fxAurora{
-    from{background-position:0% 0%,100% 20%,30% 100%,0% 0%;opacity:.65}
-    to{background-position:72% 42%,8% 82%,92% 6%,100% 100%;opacity:1}
+  @keyframes fxBandSweep4{
+    0%,45%{background-position:100% 0,0 0,0 0,0 0}
+    85%,100%{background-position:0% 0,0 0,0 0,0 0}
   }
   .mon-card.rare-3 .card-face.tilting::after{
-    animation:none;opacity:1;filter:saturate(1.35);
-    background:
-      radial-gradient(58% 40% at var(--mx,50%) var(--my,40%),rgba(255,255,255,.55),rgba(255,255,255,0) 72%),
-      radial-gradient(85% 34% at 20% 18%,rgba(168,130,255,.55),rgba(168,130,255,0) 70%),
-      radial-gradient(80% 30% at 82% 42%,rgba(80,210,255,.45),rgba(80,210,255,0) 70%),
-      radial-gradient(90% 36% at 45% 78%,rgba(255,150,220,.42),rgba(255,150,220,0) 70%),
-      linear-gradient(160deg,rgba(140,100,255,.20),rgba(80,220,255,.14) 55%,rgba(255,160,230,.18));
-    background-size:auto,190% 190%,190% 190%,190% 190%,220% 220%;
-    background-position:0 0,calc(var(--mx,50%) * .72) 20%,calc(100% - var(--mx,50%) * .8) 55%,40% calc(100% - var(--my,40%) * .6),0 0;
-    background-repeat:no-repeat;
+    animation:none;opacity:.9;
+    background-position:calc(100% - var(--mx,50%)) 0,0 0,0 0,0 0;
   }
 
-  /* UR：金の放射光線がゆっくり回り、芯が閃く（広い楔・低コントラスト） */
+  /* UR：太い金の閃光帯1本＋細い追随帯＋多めのきらめき（薄め。芯だけ少し強く） */
   .mon-card.rare-4 .card-face::after{
     background:
-      radial-gradient(46% 34% at var(--cx,50%) var(--cy,30%),rgba(255,252,220,.85),rgba(255,215,90,.45) 42%,rgba(255,215,90,0) 72%),
-      repeating-conic-gradient(from var(--fxa) at var(--cx,50%) var(--cy,30%),rgba(255,205,60,.32) 0deg 7deg,rgba(255,205,60,0) 7deg 19deg),
-      radial-gradient(3cqw 3cqw at 16% 20%,rgba(255,246,200,.9),rgba(255,246,200,0) 70%),
-      radial-gradient(2.2cqw 2.2cqw at 86% 34%,rgba(255,230,150,.85),rgba(255,230,150,0) 70%),
-      radial-gradient(2.5cqw 2.5cqw at 74% 84%,rgba(255,240,180,.8),rgba(255,240,180,0) 70%),
-      radial-gradient(120% 90% at var(--cx,50%) var(--cy,30%),rgba(255,170,30,0) 42%,rgba(255,170,30,.20) 78%,rgba(255,170,30,0) 100%);
+      linear-gradient(115deg,rgba(255,170,30,0) 30%,rgba(255,170,30,.22) 40%,rgba(255,205,60,.42) 46%,rgba(255,252,225,.78) 50%,rgba(255,205,60,.42) 54%,rgba(255,170,30,.22) 60%,rgba(255,170,30,0) 66%,rgba(255,215,90,0) 70%,rgba(255,215,90,.30) 73%,rgba(255,255,255,.55) 74.5%,rgba(255,215,90,0) 77%),
+      radial-gradient(3.2cqw 3.2cqw at 16% 20%,rgba(255,240,190,.55),rgba(255,240,190,0) 70%),
+      radial-gradient(2.4cqw 2.4cqw at 86% 32%,rgba(255,225,140,.50),rgba(255,225,140,0) 70%),
+      radial-gradient(2.8cqw 2.8cqw at 74% 82%,rgba(255,235,170,.48),rgba(255,235,170,0) 70%),
+      radial-gradient(2.2cqw 2.2cqw at 30% 68%,rgba(255,245,205,.45),rgba(255,245,205,0) 70%),
+      radial-gradient(2cqw 2cqw at 56% 14%,rgba(255,230,150,.42),rgba(255,230,150,0) 70%);
+    background-size:260% 100%,auto,auto,auto,auto,auto;
+    background-position:100% 0,0 0,0 0,0 0,0 0,0 0;
     background-repeat:no-repeat;
-    opacity:.6;
-    animation:fxRaysSpin 16s linear infinite,fxFlash 3.4s ease-in-out infinite;
+    opacity:.8;animation:fxBandSweep6 2.8s ease-in-out infinite;
   }
-  @keyframes fxRaysSpin{to{--fxa:360deg}}
-  @keyframes fxFlash{
-    0%,70%,100%{opacity:.55}
-    80%{opacity:1}
-    87%{opacity:.68}
+  @keyframes fxBandSweep6{
+    0%,38%{background-position:100% 0,0 0,0 0,0 0,0 0,0 0}
+    82%,100%{background-position:0% 0,0 0,0 0,0 0,0 0,0 0}
   }
-  .mon-card.rare-4 .card-face.tilting{--cx:var(--mx,50%);--cy:var(--my,30%)}
-  .mon-card.rare-4 .card-face.tilting::after{opacity:1;animation:fxRaysSpin 16s linear infinite}
+  .mon-card.rare-4 .card-face.tilting::after{
+    animation:none;opacity:.95;
+    background-position:calc(100% - var(--mx,50%)) 0,0 0,0 0,0 0,0 0,0 0;
+  }
 
   /* レジェンド：虹の渦（逆回転）＋後光＋舞い上がる粒子 */
   .mon-card.rare-5 .card-face::after{
