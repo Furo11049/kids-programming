@@ -2344,7 +2344,6 @@
   }
   function statsLine(mon){ return '<div class="mon-stats">'+ELEM_LABEL[elemOf(mon)]+'　⚔️ '+atkOf(mon)+'　❤️ '+hpOf(mon)+'</div>'; }
   function elemClass(mon){ return "elem-" + elemOf(mon); }
- var RARE_PREFIX = ["","N ","R ","SR ","UR ",""];
 var RUBY = {ouryu:"おうりゅう",seiryu:"せいりゅう"};
 var TRIBE = {lion:"けもの／通常",gorilla:"けもの／通常",croc:"はちゅうるい／通常",hippo:"けもの／通常",eagle:"とり／通常",elephant:"けもの／通常",polarbear:"けもの／通常",shark:"さかな／通常",triceratops:"きょうりゅう／通常",unicorn:"せいじゅう／しんわ",trex:"きょうりゅう／通常",phoenix:"ふしちょう／しんわ",cerberus:"まじゅう／でんせつ",seiryu:"りゅう／でんせつ",firedrake:"りゅう／でんせつ",ouryu:"りゅう／でんせつ",rhino:"けもの／通常"};
 var FLAVOR = {lion:"百獣の王。するどい牙と<br>大きな声で草原を支配する。",gorilla:"ジャングルの王者。<br>胸を叩く音は遠くまで響く。",croc:"沼の暗殺者。かむ力は<br>動物界でもトップクラス。",hippo:"川の暴れん坊。大きな口と<br>牙で、ワニも追い払う。",eagle:"空のハンター。するどい爪で<br>獲物を一瞬でつかむ。",elephant:"陸上最大の巨獣。<br>鼻と牙のパワーは圧倒的。",polarbear:"氷の世界の最強捕食者。<br>雪の中でも平気で泳ぐ。",shark:"海の最強ハンター。何列もの<br>牙が獲物を逃がさない。",triceratops:"3本の角の戦車恐竜。<br>突進すれば岩も砕ける。",unicorn:"星空を駆ける聖獣。角には<br>不思議な魔力が宿る。",trex:"恐竜の王。巨大な顎と牙で、<br>すべてをかみ砕く。",phoenix:"炎の不死鳥。燃え尽きても<br>灰の中からよみがえる。",cerberus:"地獄の門番。3つの頭が<br>同時に牙をむく。",seiryu:"東の空を守る青い龍。<br>水と雷を自在に操る。",firedrake:"炎を吐く赤い竜。通ったあとは<br>溶岩の海になる。",ouryu:"天地を統べる龍の王。<br>青い体と白い鬣を持つ最強の龍。",rhino:"草原の戦車。するどい角で<br>まっすぐ突進する。"};
@@ -2356,7 +2355,7 @@ var r = RARITY[mon.id]||1;
 var ruby = (name === mon.name && RUBY[mon.id])? '<span class="card-ruby">'+RUBY[mon.id]+'</span>': '';
 return '<div class="card-head"><div class="card-top'+(ruby?' has-ruby':'')+'">' + ruby +
 '<span class="card-name" style="--ns:'+nameSize(name)+'cqw">'+name+'</span>'+elemBadge(mon)+'</div>' +
-'<div class="card-sub"><span class="rare-word">'+RARE_PREFIX[r]+RARE_WORD[r]+'</span>'+rareStars(mon)+'</div></div>';
+'<div class="card-sub"><span class="rare-word">'+RARE_WORD[r]+'</span>'+rareStars(mon)+'</div></div>';
 }
 function cardImg(mon, kind, alt, info){
 var img = '<div class="mon-img-wrap" data-mon="'+mon.id+'"><img src="'+imgSrc(mon.id,kind)+'" alt="'+alt+'" loading="lazy" /></div>';
