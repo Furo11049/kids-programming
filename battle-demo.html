@@ -2128,6 +2128,125 @@
     .fighter.attacking,.fighter.enemy.attacking,.fighter.hit,.fighter.enemy.hit,.battle-box.shake,.battle-box.shake-big{animation:none}
   }
 
+
+  /* ===== バトル冒頭・カード同士の対戦（2026-12-17） ===== */
+  .battle-hero{position:relative;overflow:hidden;margin:-2px 0 8px;padding:14px 12px 12px;border-radius:20px;
+    border:1px solid rgba(255,210,62,.75);
+    background:
+      radial-gradient(ellipse 72% 62% at 50% -12%,rgba(255,226,130,.42),transparent 66%),
+      radial-gradient(ellipse 58% 80% at 0% 112%,rgba(56,189,248,.34),transparent 68%),
+      radial-gradient(ellipse 58% 80% at 100% 112%,rgba(244,63,94,.42),transparent 68%),
+      linear-gradient(180deg,#25204a 0%,#111733 58%,#080b1d 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -18px 30px rgba(0,0,0,.48),0 14px 30px rgba(0,0,0,.48)}
+  .battle-hero::before,.battle-hero::after{content:"";position:absolute;top:8px;width:34px;height:34px;pointer-events:none;opacity:.95}
+  .battle-hero::before{left:8px;border-top:3px solid #ffd23e;border-left:3px solid #ffd23e;border-radius:12px 0 0 0;filter:drop-shadow(0 0 7px rgba(255,210,62,.8))}
+  .battle-hero::after{right:8px;border-top:3px solid #ffd23e;border-right:3px solid #ffd23e;border-radius:0 12px 0 0;filter:drop-shadow(0 0 7px rgba(255,210,62,.8))}
+  .battle-kicker{font-size:11px;font-weight:900;letter-spacing:.34em;color:#ffe9a8;text-shadow:0 2px 0 #000,0 0 14px rgba(255,210,62,.8)}
+  .battle-hero h3{margin:1px 0 8px;font-size:clamp(34px,10vw,52px);line-height:1.05;font-weight:900;letter-spacing:.14em;
+    color:#fff3b0;background:linear-gradient(180deg,#fffbe6 0%,#ffe36e 38%,#f59a23 72%,#fff0a6 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 3px 0 #5a2b00) drop-shadow(0 7px 12px rgba(0,0,0,.72))}
+  .battle-hero.boss h3{background:linear-gradient(180deg,#fff1f2,#fda4af 36%,#e11d48 72%,#ffe4e6);-webkit-background-clip:text;background-clip:text}
+  .battle-hero .battle-appear{display:flex;align-items:baseline;justify-content:center;gap:.28em;flex-wrap:wrap;
+    margin:0 auto 10px;padding:9px 18px;max-width:100%;border:none;border-radius:6px;
+    clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);
+    background:linear-gradient(90deg,#450a0a,#b91c1c 22%,#f43f5e 50%,#b91c1c 78%,#450a0a);
+    font-size:clamp(17px,5.2vw,27px);font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.72);
+    box-shadow:0 0 26px rgba(244,63,94,.72);animation:appearPop .65s cubic-bezier(.2,1.5,.4,1)}
+  .battle-hero .battle-appear strong{font-size:1.18em;color:#fff7cc;white-space:nowrap}
+  .battle-matchup{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+  .match-side{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 10px;border-radius:999px;
+    background:rgba(2,6,23,.72);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 18px rgba(0,0,0,.38)}
+  .match-side.mine{justify-content:flex-start;border-color:rgba(125,211,252,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 18px rgba(56,189,248,.34)}
+  .match-side.enemy{justify-content:flex-end;border-color:rgba(253,164,175,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 18px rgba(244,63,94,.38)}
+  .match-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(13px,4vw,18px);font-weight:900;color:#fff;text-shadow:0 2px 0 #000}
+  .match-side .elem-badge{flex:0 0 auto;width:34px;height:34px;padding:4px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.98),var(--elem) 48%,rgba(0,0,0,.62) 118%);
+    border:1px solid rgba(255,255,255,.75);box-shadow:0 0 14px var(--elem),inset 0 -3px 6px rgba(0,0,0,.42)}
+  .match-side .elem-badge svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+  .match-side.long{gap:4px;padding-left:6px;padding-right:6px}
+  .match-side.long .elem-badge{width:24px;height:24px;padding:2px}
+  .match-side.long .match-name{font-size:11px;letter-spacing:-.03em}
+  .match-vs{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;font-size:19px;font-weight:900;color:#fff7cc;
+    background:radial-gradient(circle at 35% 28%,#fff7cc,#f59a23 38%,#991b1b 76%);border:2px solid #ffe9a8;
+    text-shadow:0 2px 0 #450a0a;box-shadow:0 0 22px rgba(245,154,35,.9),inset 0 -6px 10px rgba(0,0,0,.42);animation:starPulse 1.25s ease-in-out infinite}
+  .battle-meta{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .battle-advantage{display:inline-block;padding:5px 13px;border-radius:999px;font-size:14px;font-weight:900;color:#2a1600;
+    background:linear-gradient(180deg,#fff3b0,#f5c542);border:1px solid #fff7cc;box-shadow:0 0 16px rgba(255,210,62,.55);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+  .battle-advantage.bad{color:#fff;background:linear-gradient(180deg,#fb7185,#be123c);border-color:#fecdd3;text-shadow:0 2px 0 rgba(0,0,0,.55)}
+  .battle-advantage.draw{color:#e2e8f0;background:linear-gradient(180deg,#475569,#1e293b);border-color:#94a3b8;text-shadow:0 2px 0 #000}
+  .battle-hero .battle-field-label{margin:0}
+
+  /* バトルは作ったカード全体同士。外側の太い箱は付けない */
+  .battle-stage{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:6px;max-width:580px;margin-left:auto;margin-right:auto;
+    padding:20px 8px 18px;align-items:start}
+  .battle-stage .fighter{position:relative;overflow:visible!important;background:none!important;border:none!important;box-shadow:none!important;
+    padding:36px 0 0!important;min-width:0}
+  .battle-stage .fighter::before{display:none!important}
+  .battle-stage .fighter::after{inset:14px 0 0;border-radius:18px}
+  .battle-stage .fighter.mine{animation:mineIn .7s ease,fighterBob 2.4s ease-in-out .7s infinite}
+  @keyframes mineIn{0%{transform:translateX(-70px) scale(.8);opacity:0}60%{transform:translateX(8px) scale(1.06);opacity:1}100%{transform:translateX(0) scale(1)}}
+  .battle-stage .side-badge{top:0;z-index:12;font-size:15px;letter-spacing:.12em;padding:6px 20px;border-radius:999px}
+  .battle-stage .fighter.mine .side-badge{background:linear-gradient(180deg,#38bdf8,#075985);border:2px solid #bae6fd;box-shadow:0 0 18px rgba(56,189,248,.9);text-shadow:0 2px 0 rgba(0,0,0,.55)}
+  .battle-stage .fighter.enemy .side-badge{background:linear-gradient(180deg,#f43f5e,#7f1d1d);border:2px solid #fecdd3;box-shadow:0 0 20px rgba(244,63,94,.95);text-shadow:0 2px 0 rgba(0,0,0,.55)}
+  .battle-card{display:block;width:100%;height:auto!important;min-width:0}
+  .fighter.mine .battle-card{filter:drop-shadow(0 0 11px rgba(56,189,248,.78)) drop-shadow(0 16px 18px rgba(0,0,0,.58))}
+  .fighter.enemy .battle-card{filter:drop-shadow(0 0 11px rgba(244,63,94,.82)) drop-shadow(0 16px 18px rgba(0,0,0,.58))}
+  .battle-card .card-face{width:100%;border-radius:12px}
+  .fighter.mine .battle-card .card-face{transform:perspective(680px) rotateX(var(--rx,0deg)) rotateY(calc(7deg + var(--ry,0deg))) rotate(-1.2deg)}
+  .fighter.enemy .battle-card .card-face{transform:perspective(680px) rotateX(var(--rx,0deg)) rotateY(calc(-7deg + var(--ry,0deg))) rotate(1.2deg)}
+  /* 旧バトル用CSSで潰れたカード内部を、図鑑・ストアと同じ比率へ戻す */
+  .battle-card .card-face .card-head{position:absolute;top:5.2cqw;left:6.1cqw;right:6.1cqw;z-index:2}
+  .battle-card .card-face .card-top{position:relative;height:12.35cqw;min-height:0;margin:0;padding:0 15cqw 0 3.5cqw;border-radius:1.6cqw}
+  .battle-card .card-face .card-top.has-ruby{padding-top:2.4cqw}
+  .battle-card .card-face .card-ruby{display:block}
+  .battle-card .card-face .card-name{font-size:var(--ns,9.25cqw);line-height:1.05;overflow:visible;text-overflow:clip}
+  .battle-card .card-face .card-top.has-ruby .card-name{font-size:8.2cqw}
+  .battle-card .card-face .elem-badge{right:-1.2cqw;top:50%;width:12.7cqw;height:12.7cqw;padding:1.1cqw}
+  .battle-card .card-face .card-sub{height:7.6cqw;padding:0 .6cqw}
+  .battle-card .card-face .rare-word{font-size:3.6cqw}
+  .battle-card .card-face .rare-stars{gap:.55cqw}
+  .battle-card .card-face .rare-star{width:7.05cqw;height:7.05cqw}
+  /* 絵は枠と原画の比率を合わせ、containで右端まで見切れさせない */
+  .battle-card .card-face .mon-img-wrap{top:25.9cqw;left:7cqw;right:7cqw;width:auto;height:75.9cqw;aspect-ratio:auto;margin:0}
+  .battle-card .card-face .mon-img-wrap img{width:100%;height:100%;object-fit:contain!important;object-position:center!important;background:linear-gradient(180deg,#8fd8ff,#e8f7ff)}
+  .battle-hp{margin-top:10px;padding:8px 10px 9px;border-radius:14px;background:rgba(2,6,23,.78);
+    border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 20px rgba(0,0,0,.42)}
+  .fighter.mine .battle-hp{border-color:rgba(125,211,252,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 16px rgba(56,189,248,.3)}
+  .fighter.enemy .battle-hp{border-color:rgba(253,164,175,.76);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 16px rgba(244,63,94,.34)}
+  .battle-hp .hp-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .battle-hp .hp-label{font-size:13px;font-weight:900;letter-spacing:.18em;color:#fff!important;text-shadow:0 2px 0 #000}
+  .battle-hp .hp-text{font-size:16px;font-weight:900;color:#fff;text-shadow:0 2px 0 #000;white-space:nowrap}
+  .battle-hp .hpbar{height:18px;border:2px solid rgba(255,255,255,.9);background:#020617;box-shadow:inset 0 0 10px rgba(0,0,0,.9),0 2px 6px rgba(0,0,0,.55)}
+  .fighter.mine .battle-hp .hpfill{background:linear-gradient(90deg,#0284c7,#38bdf8,#7dff9a)}
+  .fighter.enemy .battle-hp .hpfill{background:linear-gradient(90deg,#7f1d1d,#f43f5e,#fb923c)}
+  .battle-stage .vs{align-self:start;margin-top:clamp(128px,36vw,174px);width:40px;height:40px;font-size:17px}
+  .fighter.charging{box-shadow:none!important;filter:drop-shadow(0 0 24px var(--elem)) drop-shadow(0 0 48px var(--elem))}
+  .fighter.winner{box-shadow:none!important}
+  .fighter.winner .battle-card{filter:drop-shadow(0 0 18px #ffd23e) drop-shadow(0 0 42px rgba(255,210,62,.85)) drop-shadow(0 16px 18px rgba(0,0,0,.58))}
+  @media(max-width:640px){
+    .battle-hero{padding:12px 9px 11px;border-radius:17px}
+    .battle-kicker{font-size:10px;letter-spacing:.26em}
+    .battle-hero h3{font-size:clamp(32px,10vw,44px)}
+    .battle-hero .battle-appear{padding:8px 16px;font-size:clamp(16px,5vw,22px)}
+    .battle-matchup{gap:6px}
+    .match-side{gap:6px;padding:6px 8px}
+    .match-side .elem-badge{width:30px;height:30px;padding:3px}
+    .match-vs{width:40px;height:40px;font-size:16px}
+    .battle-advantage{font-size:13px;padding:5px 11px}
+    .battle-stage{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:4px;padding:18px 5px 15px}
+    .battle-stage .fighter{padding-top:34px!important}
+    .battle-stage .side-badge{font-size:14px;padding:5px 17px}
+    .battle-hp{margin-top:8px;padding:7px 8px 8px;border-radius:12px}
+    .battle-hp .hp-text{font-size:14px}
+    .battle-hp .hpbar{height:16px}
+    .battle-stage .vs{width:36px;height:36px;font-size:15px;margin-top:clamp(120px,37vw,148px)}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .battle-hero .battle-appear,.match-vs,.battle-stage .fighter.mine{animation:none}
+    .fighter.mine .battle-card .card-face,.fighter.enemy .battle-card .card-face{transform:none}
+  }
+
 </style>
 </head>
 <body>
@@ -3552,18 +3671,28 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       bgmBattle = true; if (save.bgm && soundOn) refreshBgm();
       var ov = document.createElement("div");
       ov.className = "battle-overlay";
-      ov.innerHTML = '<div class="battle-box"><div class="battle-flash" id="battleFlash"></div><h3>' + (boss ? "エリアボス" : "バトル") + '</h3>' +
-        '<div class="battle-appear">' + (boss ? "ボスの " : "てきの ") + enemy.name + ' が あらわれた！</div>' +
-        '<div class="battle-sub">'+elemBadge(mon)+' VS '+elemBadge(enemy)+'　'+matchMsg+'</div>' +
-        '<div><span class="battle-field-label">'+field.emoji+' '+field.name+' フィールド</span></div>' +
+      var advClass = myMult > 1 ? "" : (myMult < 1 ? " bad" : " draw");
+      ov.innerHTML = '<div class="battle-box"><div class="battle-flash" id="battleFlash"></div>' +
+        '<div class="battle-hero'+(boss?' boss':'')+'"><div class="battle-kicker">⚔️ MONSTER CARD BATTLE ⚔️</div>' +
+        '<h3>' + (boss ? "エリアボス" : "カードバトル") + '</h3>' +
+        '<div class="battle-appear"><span>' + (boss ? "ボスの" : "てきの") + '</span><strong>' + enemy.name + '</strong><span>が あらわれた！</span></div>' +
+        '<div class="battle-matchup"><div class="match-side mine '+(mon.name.length>=8?'long ':'')+elemClass(mon)+'">'+elemBadge(mon)+'<span class="match-name">'+mon.name+'</span></div>' +
+        '<div class="match-vs">VS</div>' +
+        '<div class="match-side enemy '+elemClass(enemy)+'"><span class="match-name">'+enemy.name+'</span>'+elemBadge(enemy)+'</div></div>' +
+        '<div class="battle-meta"><span class="battle-advantage'+advClass+'">'+matchMsg+'</span>' +
+        '<span class="battle-field-label">'+field.emoji+' '+field.name+' フィールド</span></div></div>' +
         '<div class="battle-stage field-'+fieldIdx+'" id="battleStage">' + decoHtml +
-        '<div class="fighter mine '+elemClass(mon)+' rare-'+(RARITY[mon.id]||1)+'" id="myFighter"><div class="side-badge">じぶん</div>' + cardTop(mon, mon.name) +
-        cardImg(mon,"token",mon.name,"compact") + '<div class="hp-label">HP</div>' +
-        '<div class="hpbar" id="myHpBar"><div class="hp-ghost" id="myHpGhost" style="width:100%"></div><div class="hpfill" id="myHpFill" style="width:100%"></div></div><div class="hp-text" id="myHpText"></div></div>' +
+        '<div class="fighter mine '+elemClass(mon)+' rare-'+(RARITY[mon.id]||1)+'" id="myFighter"><div class="side-badge">じぶん</div>' +
+        '<div class="battle-card mon-card '+elemClass(mon)+' rare-'+(RARITY[mon.id]||1)+'"><div class="card-face">' + cardTop(mon, mon.name) +
+        cardImg(mon,"card",mon.name,"full") + '</div></div>' +
+        '<div class="battle-hp"><div class="hp-row"><span class="hp-label">HP</span><span class="hp-text" id="myHpText"></span></div>' +
+        '<div class="hpbar" id="myHpBar"><div class="hp-ghost" id="myHpGhost" style="width:100%"></div><div class="hpfill" id="myHpFill" style="width:100%"></div></div></div></div>' +
         '<div class="vs">VS</div>' +
-        '<div class="fighter enemy '+elemClass(enemy)+' rare-'+(RARITY[enemy.id]||1)+'" id="enFighter"><div class="side-badge">てき</div>' + cardTop(enemy, enemy.name) +
-        cardImg(enemy,"token","てきの "+enemy.name,"compact") + '<div class="hp-label">HP</div>' +
-        '<div class="hpbar" id="enHpBar"><div class="hp-ghost" id="enHpGhost" style="width:100%"></div><div class="hpfill" id="enHpFill" style="width:100%"></div></div><div class="hp-text" id="enHpText"></div></div>' +
+        '<div class="fighter enemy '+elemClass(enemy)+' rare-'+(RARITY[enemy.id]||1)+'" id="enFighter"><div class="side-badge">てき</div>' +
+        '<div class="battle-card mon-card '+elemClass(enemy)+' rare-'+(RARITY[enemy.id]||1)+'"><div class="card-face">' + cardTop(enemy, enemy.name) +
+        cardImg(enemy,"card","てきの "+enemy.name,"full") + '</div></div>' +
+        '<div class="battle-hp"><div class="hp-row"><span class="hp-label">HP</span><span class="hp-text" id="enHpText"></span></div>' +
+        '<div class="hpbar" id="enHpBar"><div class="hp-ghost" id="enHpGhost" style="width:100%"></div><div class="hpfill" id="enHpFill" style="width:100%"></div></div></div></div>' +
         '</div><div class="battle-log" id="battleLog">⚔️ こうげき！</div>' +
         '<div class="battle-btns"><button type="button" class="attack-btn" id="attackBtn">こうげき</button>' +
         '<button type="button" class="special-btn" id="specialBtn">ひっさつ（2ばい）</button></div>' +
