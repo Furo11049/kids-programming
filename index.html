@@ -674,7 +674,6 @@
   .record-row{display:flex;gap:8px;margin:8px 0}
   .record-row input{flex:1;min-width:0;min-height:52px;text-align:center;border-radius:12px;border:3px solid #46538a;background:#0d1226;color:#ffe9a8;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(14px,4.2vw,18px);font-weight:800;padding:8px 6px;letter-spacing:.02em}
   .record-note{margin:2px 0 8px;color:#bcd7ff;font-size:13px;font-weight:800;line-height:1.5}
-  .undo-record-btn{background:linear-gradient(180deg,#a78bfa,#6d28d9)!important;box-shadow:0 5px 0 #3b1470!important}
   .record-row input::placeholder{color:#8fa3c8;font-family:inherit}
   .record-row button{min-height:52px;border:none;border-radius:12px;padding:8px 16px;font-family:inherit;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#38bdf8,#075985);box-shadow:0 5px 0 #082f49;white-space:nowrap;cursor:pointer}
   .record-row button:active{transform:scale(.95)}
@@ -2250,14 +2249,14 @@
   /* クイックチェンジはゲーム画面の敵表示の直下 */
   .quick-change{margin:8px 0 2px;min-width:0}
   .quick-change .quick-label{margin:0 2px 2px}
-  .quick-change .quick-bar{gap:8px;padding:6px 2px 10px;scrollbar-width:thin}
-  .quick-change .quick-chip{min-width:82px;padding:8px 6px 12px}
+  .quick-change .quick-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px 0 10px;overflow:visible}
+  .quick-change .quick-chip{width:100%;min-width:0;padding:8px 2px 12px}
   .quick-change .quick-chip .icon-wrap{width:56px;height:56px;margin:0 0 7px}
   .quick-change .quick-chip .icon-wrap img{width:56px;height:56px}
   @media(max-width:640px){
     .quick-change{margin-top:7px}
-    .quick-change .quick-bar{gap:7px;padding:5px 2px 9px}
-    .quick-change .quick-chip{min-width:76px;padding:7px 5px 11px}
+    .quick-change .quick-bar{gap:6px;padding:5px 0 9px}
+    .quick-change .quick-chip{min-width:0;padding:7px 2px 11px}
     .quick-change .quick-chip .icon-wrap{width:52px;height:52px}
     .quick-change .quick-chip .icon-wrap img{width:52px;height:52px}
   }
@@ -2397,7 +2396,7 @@
     <div id="zukanDetail"></div>
     <div class="record-panel" id="recordPanel">
       <h3>きろく</h3>
-      <p class="record-note">コードは Mクリア数-ほし数-エリアごとの きろく。まちがえたら おしえてくれるよ。</p>
+      <p class="record-note">コードは Mクリア数-ほし数-チェック数字。おぼえやすいよ。</p>
       <div class="record-row">
         <input type="text" id="recordCodeOut" readonly aria-label="きろくコード" />
         <button type="button" id="copyCodeBtn">コピー</button>
@@ -2409,7 +2408,6 @@
       <div class="record-msg" id="recordMsg" role="status" aria-live="polite"></div>
       <div class="record-row record-sub">
         <button type="button" class="record-link-btn" id="copyLinkBtn">きろくリンクを コピー</button>
-        <button type="button" class="undo-record-btn" id="undoRecordBtn" hidden>まえの きろくに もどす</button>
         <span>
           <button type="button" class="reset-cancel-btn" id="resetCancelBtn" hidden>やめる</button>
           <button type="button" class="reset-btn" id="resetBtn">さいしょから</button>
@@ -4081,10 +4079,13 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   function renderQuickBar() {
     var quick = document.getElementById("quickBar");
     if (!quick) return;
-    var x = quick.scrollLeft;
     quick.innerHTML = "";
-    MONSTERS.forEach(function(mon){
-      if (!isOwned(mon.id)) return;
+    MONSTERS.filter(function(mon){ return isOwned(mon.id); })
+      .sort(function(a,b){
+        return atkOf(b) - atkOf(a) || hpOf(b) - hpOf(a) || b.price - a.price;
+      })
+      .slice(0, 4)
+      .forEach(function(mon){
       var chip = document.createElement("button");
       chip.type = "button";
       chip.className = "quick-chip" + (save.selected===mon.id ? " selected" : "");
@@ -4093,7 +4094,6 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       chip.addEventListener("click", function(){ switchMonster(mon.id, chip); renderQuickBar(); });
       quick.appendChild(chip);
     });
-    quick.scrollLeft = x;
   }
   function renderZukan() {
     var y = window.scrollY;
@@ -4306,20 +4306,249 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     for (var i = 0; i < text.length; i++) bytes.push(text.charCodeAt(i) & 255);
     return recordBase32(recordChecksum(bytes) % 1024, 2);
   }
+  function recordScores() {
+    return PROBLEMS.map(function (_, i) { return recordStageScore(i); });
+  }
+  function eligibleMonsterIds(stars) {
+    return MONSTERS.filter(function (m) { return m.price <= stars; })
+      .map(function (m) { return m.id; });
+  }
+  function sameIdSet(a, b) {
+    if (!Array.isArray(a) || a.length !== b.length) return false;
+    return b.every(function (id) { return a.indexOf(id) >= 0; });
+  }
+  function semanticRecordCheck(clears, stars) {
+    return (clears * 3 + stars * 7 + 4) % 10;
+  }
+  function recordCheckChar(text) {
+    var bytes = [];
+    for (var i = 0; i < text.length; i++) bytes.push(text.charCodeAt(i) & 255);
+    return RECORD_ALPHABET[recordChecksum(bytes) % 32];
+  }
+  function recordBase32BigInt(value) {
+    if (value === 0n) return "0";
+    var out = "";
+    while (value > 0n) {
+      out = RECORD_ALPHABET[Number(value % 32n)] + out;
+      value /= 32n;
+    }
+    return out;
+  }
+  /* ふつうの進み具合は「Mクリア数-ほし数-チェック数字」だけ。
+     ステージを飛ばした等、数字だけでは表せない場合だけKコードで正確に表す。
+     Kコードは各ステージの星の数・ほし合計・所持・選択中を詰めた短い形式。 */
+  function makeExactRecordCode(scores, stars, owned, selectedId) {
+    var L = 0, derived = 0;
+    scores.forEach(function (score, i) {
+      derived += score;
+      if (score) L = i + 1;
+    });
+    var delta = Math.max(-250, Math.min(999, stars - derived));
+    var sel = 0;
+    MONSTERS.forEach(function (m, i) { if (m.id === selectedId) sel = i; });
+    var eligible = eligibleMonsterIds(derived + delta);
+    var ownedMode = sameIdSet(owned, eligible) ? 0 : 1;
+    var mask = 0;
+    MONSTERS.forEach(function (m, i) {
+      if (Array.isArray(owned) && owned.indexOf(m.id) >= 0) mask |= 1 << i;
+    });
+    if (ownedMode && !(mask & (1 << sel))) { sel = 0; mask |= 1; }
+    function build(mode, scoreValue) {
+      var header = L * 3 + mode;
+      var meta = BigInt(header) | (BigInt(sel) << 8n);
+      var bits = 13;
+      if (delta !== 0) {
+        meta |= 1n << 13n;
+        meta |= BigInt(delta + 250) << 14n;
+        bits = 25;
+      } else {
+        bits = 14;
+      }
+      meta |= BigInt(ownedMode) << BigInt(bits);
+      bits += 1;
+      if (ownedMode) {
+        meta |= BigInt(mask) << BigInt(bits);
+        bits += 17;
+      }
+      var payload = recordBase32BigInt(meta | (scoreValue << BigInt(bits)));
+      return "K" + payload + recordCheckChar(payload);
+    }
+    var candidates = [];
+    if (scores.slice(0, L).every(function (score) { return score > 0; })) {
+      var prefixValue = 0n;
+      for (var i = L - 1; i >= 0; i--) prefixValue = prefixValue * 5n + BigInt(scores[i] - 1);
+      candidates.push(build(0, prefixValue));
+    }
+    var generalValue = 0n;
+    for (var j = L - 1; j >= 0; j--) generalValue = generalValue * 6n + BigInt(scores[j]);
+    candidates.push(build(1, generalValue));
+    var rleValue = 0n;
+    if (L) {
+      rleValue = 1n;
+      var runScore = scores[0], runLength = 1;
+      for (var k = 1; k <= L; k++) {
+        if (k < L && scores[k] === runScore) {
+          runLength++;
+        } else {
+          rleValue = rleValue * 300n + BigInt(runScore * 50 + runLength - 1);
+          if (k < L) { runScore = scores[k]; runLength = 1; }
+        }
+      }
+    }
+    candidates.push(build(2, rleValue));
+    candidates.sort(function (a, b) { return a.length - b.length; });
+    var code = candidates[0];
+    if (code.length > 8) {
+      var split = Math.ceil(code.length / 2);
+      code = code.slice(0, split) + "-" + code.slice(split);
+    }
+    return code;
+  }
   function makeRecordCode() {
     var clears = cleared.filter(Boolean).length;
-    var stars = Math.min(999, Math.max(0, Math.floor(save.stars || 0)));
-    var segments = [];
-    for (var areaIndex = 0; areaIndex < 5; areaIndex++) segments.push(recordAreaSegment(areaIndex));
-    while (segments.length && segments[segments.length - 1] === "1") segments.pop();
-    var mask = 0, sel = 0;
-    MONSTERS.forEach(function (m, i) {
-      if (i >= 2 && isOwned(m.id)) mask |= 1 << (i - 2);
-      if (m.id === save.selected) sel = i;
+    var stars = Math.max(0, Math.min(1249, Math.floor(save.stars || 0)));
+    var prefix = cleared.every(function (done, i) { return done === (i < clears); });
+    var owned = Array.isArray(save.owned) ? save.owned : [];
+    var eligible = eligibleMonsterIds(stars);
+    var ownedSubset = owned.every(function (id) { return eligible.indexOf(id) >= 0; });
+    if (prefix && stars >= clears && ownedSubset) {
+      return "M" + clears + "-" + stars + "-" + semanticRecordCheck(clears, stars);
+    }
+    return makeExactRecordCode(recordScores(), stars, owned, save.selected);
+  }
+  function recordFromScores(scores, stars, owned, selectedId) {
+    var best = {}, got = {}, battleWon = {}, battleWins = 0;
+    scores.forEach(function (score, index) {
+      if (!score) return;
+      var board = Math.min(3, score - 1);
+      if (board) { best[index] = board; got[index] = (1 << board) - 1; }
+      if (score === 5) { battleWon[index] = true; battleWins++; }
     });
-    var payload = recordBase32(mask * 32 + sel, 4);
-    var body = ["M" + clears, String(stars)].concat(segments, [payload]).join("-");
-    return body + recordChecksumText(body);
+    return { stars: stars, wins: Math.min(5, battleWins), owned: owned.slice(),
+             selected: selectedId, bgm: !!save.bgm,
+             cleared: scores.map(function (score) { return score > 0; }),
+             best: best, got: got, battleWon: battleWon, corrected: false };
+  }
+  function parseSemanticRecordCode(text) {
+    var match = /^M(0|[1-9]\d*)-(0|[1-9]\d*)-(\d)$/.exec(normalizeRecordText(text));
+    if (!match) return null;
+    var clears = Number(match[1]), stars = Number(match[2]);
+    if (clears > PROBLEMS.length || stars > 1249 || stars < clears ||
+        Number(match[3]) !== semanticRecordCheck(clears, stars)) return null;
+    var scores = PROBLEMS.map(function () { return 0; });
+    if (clears) {
+      var target = Math.min(stars, clears * 5);
+      var base = Math.floor(target / clears), rest = target % clears;
+      for (var i = 0; i < clears; i++) scores[i] = base + (i < rest ? 1 : 0);
+    }
+    var owned = eligibleMonsterIds(stars);
+    var selectedId = owned.indexOf(save.selected) >= 0 ? save.selected : owned[0];
+    if (owned.indexOf(save.selected) < 0) {
+      var bestPrice = -1;
+      MONSTERS.forEach(function (m) {
+        if (owned.indexOf(m.id) >= 0 && m.price > bestPrice) {
+          bestPrice = m.price;
+          selectedId = m.id;
+        }
+      });
+    }
+    return recordFromScores(scores, stars, owned, selectedId);
+  }
+  function parseExactRecordCode(text) {
+    var compact = normalizeRecordText(text).replace(/-/g, "");
+    if (!/^K[0-9A-Z]+$/.test(compact) || compact.length < 3) return null;
+    var payload = compact.slice(1, -1), check = compact.slice(-1);
+    if ((payload.length > 1 && payload[0] === "0") || recordCheckChar(payload) !== check) return null;
+    var n = 0n;
+    for (var i = 0; i < payload.length; i++) {
+      var digit = RECORD_ALPHABET.indexOf(payload[i]);
+      if (digit < 0) return null;
+      n = n * 32n + BigInt(digit);
+    }
+    var header = Number(n & 255n), mode = header % 3, L = Math.floor(header / 3);
+    if (L > PROBLEMS.length) return null;
+    var sel = Number((n >> 8n) & 31n);
+    if (sel >= MONSTERS.length) return null;
+    var bits = 13, delta = 0;
+    if (((n >> 13n) & 1n) !== 0n) {
+      delta = Number((n >> 14n) & 2047n) - 250;
+      if (delta === 0 || delta < -250 || delta > 999) return null;
+      bits = 25;
+    } else {
+      bits = 14;
+    }
+    var ownedMode = Number((n >> BigInt(bits)) & 1n);
+    bits += 1;
+    var mask = 0;
+    if (ownedMode) {
+      mask = Number((n >> BigInt(bits)) & 131071n);
+      bits += 17;
+    }
+    var scoreValue = n >> BigInt(bits);
+    var scores = PROBLEMS.map(function () { return 0; });
+    if (mode === 0 || mode === 1) {
+      var base = mode === 0 ? 5n : 6n, limit = 1n;
+      for (var a = 0; a < L; a++) limit *= base;
+      if (scoreValue >= limit) return null;
+      var value = scoreValue;
+      for (var b = 0; b < L; b++) {
+        scores[b] = Number(value % base) + (mode === 0 ? 1 : 0);
+        value /= base;
+      }
+      if (value !== 0n || (mode === 1 && L && !scores[L - 1])) return null;
+    } else if (!L) {
+      if (scoreValue !== 0n) return null;
+    } else {
+      if (scoreValue <= 1n) return null;
+      var runs = [], restValue = scoreValue;
+      while (restValue > 1n) {
+        runs.push(Number(restValue % 300n));
+        restValue /= 300n;
+        if (runs.length > PROBLEMS.length) return null;
+      }
+      if (restValue !== 1n) return null;
+      runs.reverse();
+      var pos = 0, prev = -1;
+      for (var r = 0; r < runs.length; r++) {
+        var score = Math.floor(runs[r] / 50), length = runs[r] % 50 + 1;
+        if (score > 5 || score === prev || pos + length > L) return null;
+        for (var q = 0; q < length; q++) scores[pos++] = score;
+        prev = score;
+      }
+      if (pos !== L || !scores[L - 1]) return null;
+    }
+    var derived = scores.reduce(function (sum, score) { return sum + score; }, 0);
+    var stars = derived + delta;
+    if (stars < 0 || stars > 1249) return null;
+    var owned = ownedMode
+      ? MONSTERS.filter(function (_, index) { return !!(mask & (1 << index)); })
+          .map(function (m) { return m.id; })
+      : eligibleMonsterIds(stars);
+    var selectedId = MONSTERS[sel].id;
+    if (!owned.length || owned.indexOf(selectedId) < 0) return null;
+    if (makeExactRecordCode(scores, stars, owned, selectedId).replace(/-/g, "") !== compact) return null;
+    return recordFromScores(scores, stars, owned, selectedId);
+  }
+  function parseExactRecordCodeWithCorrection(text) {
+    var compact = normalizeRecordText(text).replace(/-/g, "");
+    var exact = parseExactRecordCode(compact);
+    if (exact) return exact;
+    if (compact[0] === "M" || !/^[0-9A-Z]{3,40}$/.test(compact)) return null;
+    var found = null, foundKey = "";
+    for (var pos = 0; pos < compact.length; pos++) {
+      for (var r = 0; r < RECORD_ALPHABET.length; r++) {
+        if (RECORD_ALPHABET[r] === compact[pos]) continue;
+        var rec = parseExactRecordCode(
+          compact.slice(0, pos) + RECORD_ALPHABET[r] + compact.slice(pos + 1));
+        if (!rec) continue;
+        var key = JSON.stringify([rec.stars, rec.owned, rec.selected, rec.cleared, rec.best, rec.battleWon]);
+        if (found && key !== foundKey) return null;
+        found = rec;
+        foundKey = key;
+      }
+    }
+    if (found) found.corrected = true;
+    return found;
   }
   function normalizeRecordText(text) {
     return String(text || "").trim().toUpperCase()
@@ -4412,9 +4641,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     });
     return got;
   }
-  function parseRecordCode(text) {
-    var newRecord = parseNewRecordCodeWithCorrection(text);
-    if (newRecord) return newRecord;
+  function parseLegacyRecordCode(text) {
     var clean = String(text || "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1").replace(/U/g, "V");
     if (clean.length === 50) return parseRecordCodeV1(clean);
     if (clean.length === 32) return parseRecordCodeV2(clean);
@@ -4446,6 +4673,21 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     return { stars: stars, wins: wins, owned: owned,
              selected: MONSTERS[sel].id, bgm: !!save.bgm,
              cleared: clearedArr, best: {}, got: {}, battleWon: {} };
+  }
+  function parseRecordCode(text) {
+    var semantic = parseSemanticRecordCode(text);
+    if (semantic) return semantic;
+    var oldM = parseNewRecordCodeWithCorrection(text);
+    if (oldM) return oldM;
+    var normalized = normalizeRecordText(text);
+    var compact = normalized.replace(/-/g, "");
+    if ([17, 32, 48, 49, 50].indexOf(compact.length) >= 0 && normalized.indexOf("-") < 0) {
+      var legacy = parseLegacyRecordCode(text);
+      if (legacy) return legacy;
+    }
+    var exact = parseExactRecordCodeWithCorrection(text);
+    if (exact) return exact;
+    return parseLegacyRecordCode(text);
   }
     function parseRecordCodeV5(clean) {
 var n = 0n;
@@ -4585,36 +4827,6 @@ cleared: clearedArr, best: best, got: got, battleWon: battleWon};
       return match ? decodeURIComponent(match[1]) : "";
     } catch (e) { return ""; }
   }
-  var undoArmed = false;
-  function restoreCandidate() {
-    var store = loadBackupStore();
-    var currentKey = snapshotKey(makeSnapshot("current"));
-    var candidates = [store.undo].concat(store.history).filter(validSnapshot);
-    for (var i = 0; i < candidates.length; i++) {
-      if (snapshotKey(candidates[i]) !== currentKey) return candidates[i];
-    }
-    return null;
-  }
-  function snapshotSummary(snap) {
-    return "⭐" + (snap.save.stars || 0) + "こ　🦁" + (snap.save.owned || []).length +
-      "たい　🎮" + snap.cleared.length + "こクリア";
-  }
-  function updateUndoButton() {
-    var btn = document.getElementById("undoRecordBtn");
-    if (!btn) return;
-    var candidate = restoreCandidate();
-    btn.hidden = !candidate;
-    if (!undoArmed) btn.textContent = "まえの きろくに もどす";
-    if (candidate) btn.title = snapshotSummary(candidate);
-  }
-  function applySnapshot(snap) {
-    save = cloneJson(snap.save);
-    cleared = PROBLEMS.map(function (_, i) { return snap.cleared.indexOf(i) >= 0; });
-    programs = PROBLEMS.map(function () { return []; });
-    detailId = null;
-    persist(); saveCleared();
-    updateTopbar(); refreshBgm(); refreshVoice(); selectProblem(0, false); renderZukan();
-  }
   function recordMsg(text, kind) {
     var el = document.getElementById("recordMsg");
     if (!el) return;
@@ -4624,14 +4836,12 @@ cleared: clearedArr, best: best, got: got, battleWon: battleWon};
   function disarmRecord() {
     pendingRecord = null;
     resetArmed = false;
-    undoArmed = false;
     var ib = document.getElementById("importCodeBtn");
     if (ib) ib.textContent = "📥 よみこむ";
     var rb = document.getElementById("resetBtn");
     if (rb) { rb.textContent = "🔄 さいしょから"; rb.classList.remove("armed"); }
     var cb = document.getElementById("resetCancelBtn");
     if (cb) cb.hidden = true;
-    updateUndoButton();
   }
   function updateRecordPanel() {
     var out = document.getElementById("recordCodeOut");
@@ -4704,7 +4914,7 @@ cleared: clearedArr, best: best, got: got, battleWon: battleWon};
     applyRecord(pendingRecord);
     if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
     input.value = "";
-    recordMsg("✅ よみこんだ！ まちがえたら「まえの きろくに もどす」で もどせるよ", "ok");
+    recordMsg("✅ よみこんだ！", "ok");
     soundBuy(); confetti();
   });
   document.getElementById("resetBtn").addEventListener("click", function () {
@@ -4714,39 +4924,20 @@ cleared: clearedArr, best: best, got: got, battleWon: battleWon};
       this.textContent = "⚠️ ほんとに けす？";
       this.classList.add("armed");
       document.getElementById("resetCancelBtn").hidden = false;
-      recordMsg("⭐も🦁も🎮も さいしょに もどるよ。あとで「まえの きろく」にも もどせるよ", "bad");
+      recordMsg("⭐も🦁も🎮も さいしょに もどるよ", "bad");
       return;
     }
     applyRecord({ stars: 0, wins: 0, owned: ["lion", "gorilla"], selected: "lion",
                   best: {}, got: {}, battleWon: {}, bgm: save.bgm,
                   cleared: PROBLEMS.map(function () { return false; }) });
     document.getElementById("recordCodeIn").value = "";
-    recordMsg("✅ さいしょから スタート！ まちがえたら「まえの きろくに もどす」を おしてね", "ok");
+    recordMsg("✅ さいしょから スタート！", "ok");
   });
   document.getElementById("resetCancelBtn").addEventListener("click", function () {
     soundTab();
     disarmRecord();
     recordMsg("", "");
   });
-  document.getElementById("undoRecordBtn").addEventListener("click", function () {
-    soundTab();
-    var candidate = restoreCandidate();
-    if (!candidate) { updateUndoButton(); return; }
-    if (!undoArmed) {
-      undoArmed = true;
-      this.textContent = "ほんとに もどす？";
-      recordMsg(snapshotSummary(candidate) + " → もういちど おしてね", "");
-      return;
-    }
-    var store = loadBackupStore();
-    store.undo = makeSnapshot("undo-swap");
-    saveBackupStore();
-    undoArmed = false;
-    applySnapshot(candidate);
-    recordMsg("✅ まえの きろくに もどした！", "ok");
-    soundBuy(); confetti();
-  });
-
   /* 自動保存：通常の保存に加え、画面を閉じる・隠すときと30秒ごとにバックアップも更新する */
   function autosaveNow() { persist(); saveCleared(); }
   window.addEventListener("pagehide", autosaveNow);
