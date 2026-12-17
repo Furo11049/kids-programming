@@ -1755,7 +1755,7 @@
      フッター属性表記なし。ボタンはカードの外。 */
   .mon-card.rare-1,.fighter.rare-1{--frame1:#8a5a2e;--frame2:#3a2410;--ground1:#e2b27a;--ground2:#a06a34;--plate1:#eecfa0;--plate2:#c99a5b;--desc1:#f6e7c8;--desc2:#e8c995;--pin:#e8c37a;--glitter:rgba(255,240,200,0)}
   .mon-card.rare-2,.fighter.rare-2{--frame1:#e6eef6;--frame2:#7d93a8;--ground1:#eef4fa;--ground2:#aebfd2;--plate1:#ffffff;--plate2:#d7e3ee;--desc1:#ffffff;--desc2:#e2ebf4;--pin:#ffffff;--glitter:rgba(255,255,255,.35)}
-  .mon-card.rare-3,.fighter.rare-3{--frame1:#c4a1ff;--frame2:#5b21b6;--ground1:#e7d7ff;--ground2:#9d6ee8;--plate1:#ffffff;--plate2:#e2d0ff;--desc1:#f1e4ff;--desc2:#d3b3ff;--pin:#f3e8ff;--glitter:rgba(190,140,255,.9)}
+  .mon-card.rare-3,.fighter.rare-3{--frame1:#c4a1ff;--frame2:#5b21b6;--ground1:#e7d7ff;--ground2:#9d6ee8;--plate1:#ffffff;--plate2:#e2d0ff;--desc1:#e9d0ff;--desc2:#c79bff;--pin:#f3e8ff;--glitter:rgba(190,140,255,.9)}
   .mon-card.rare-4,.fighter.rare-4{--frame1:#fff3b0;--frame2:#b97a06;--ground1:#fff2b6;--ground2:#f0a628;--plate1:#fff8d6;--plate2:#ffd95e;--desc1:#fff6cf;--desc2:#ffe08a;--pin:#fff8d6;--glitter:rgba(255,215,80,.95)}
   .mon-card.rare-5,.fighter.rare-5{--frame1:#ffffff;--frame2:#b388ff;--ground1:#fff7e0;--ground2:#ffd6f2;--plate1:#ffffff;--plate2:#ffeef8;--desc1:#ffffff;--desc2:#fff3e0;--pin:#ffffff;--glitter:rgba(255,255,255,.95)}
 
@@ -2333,14 +2333,15 @@
   }
   /* URだけ：カードの縁（フレーム帯）を太く明るい金の光がぐるっと1周する。
      地（::before）を少し内側へ寄せて縁の帯を太くし、白熱した芯＋長い金の尾で大げさに光らせる。
-     5.8秒で回す（7.6秒から少し速く。一覧表示でもうるさくない範囲） */
+     5.8秒で回す（7.6秒から少し速く。一覧表示でもうるさくない範囲）。
+     輝度はエフェクト側で上げる：白熱した芯を広く・明るくし、フチ外側の金発光も強める（カード自体の色は変えない） */
   .mon-card.rare-4 .card-face::before{
     inset:3.6cqw;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -16px 26px rgba(60,35,5,.25),inset 0 0 0 1px var(--pin),0 0 0 .45cqw rgba(255,215,80,.95),0 0 2.2cqw rgba(255,190,40,.85);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -16px 26px rgba(60,35,5,.25),inset 0 0 0 1px var(--pin),0 0 0 .55cqw rgba(255,232,130,1),0 0 3cqw rgba(255,205,55,1),0 0 5.5cqw rgba(255,175,25,.8);
   }
   .mon-card.rare-4 .card-face{
     background:
-      conic-gradient(from var(--fxa) at 50% 50%,rgba(255,255,245,1) 0deg,rgba(255,236,150,1) 14deg,rgba(255,190,40,.92) 34deg,rgba(255,145,0,.48) 72deg,rgba(255,145,0,0) 118deg,rgba(255,145,0,0) 242deg,rgba(255,145,0,.48) 288deg,rgba(255,190,40,.92) 326deg,rgba(255,236,150,1) 346deg,rgba(255,255,245,1) 360deg),
+      conic-gradient(from var(--fxa) at 50% 50%,rgba(255,255,255,1) 0deg,rgba(255,250,215,1) 10deg,rgba(255,240,165,1) 26deg,rgba(255,208,65,1) 48deg,rgba(255,170,20,.78) 88deg,rgba(255,155,0,0) 132deg,rgba(255,155,0,0) 228deg,rgba(255,170,20,.78) 272deg,rgba(255,208,65,1) 312deg,rgba(255,240,165,1) 334deg,rgba(255,250,215,1) 350deg,rgba(255,255,255,1) 360deg),
       linear-gradient(165deg,var(--frame1) 0%,var(--frame2) 78%)!important;
     animation:fxEdgeSpin 5.8s linear infinite;
   }
@@ -2377,7 +2378,7 @@
 
   .mon-card.rare-2 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -14px 24px rgba(0,0,0,.4),0 0 12px rgba(210,225,245,.75),0 12px 24px rgba(0,0,0,.6)!important}
   .mon-card.rare-3 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.4),0 0 22px rgba(147,51,234,.95),0 0 46px rgba(124,58,237,.62),0 12px 24px rgba(0,0,0,.6)!important}
-  .mon-card.rare-4 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.4),0 0 34px rgba(255,205,60,1),0 0 74px rgba(255,155,10,.82),0 12px 24px rgba(0,0,0,.6)!important}
+  .mon-card.rare-4 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -14px 24px rgba(0,0,0,.4),0 0 42px rgba(255,228,115,1),0 0 88px rgba(255,178,28,.95),0 12px 24px rgba(0,0,0,.6)!important}
   .mon-card.rare-5 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.35),0 0 28px rgba(255,150,220,1),0 0 58px rgba(120,200,255,.85),0 0 88px rgba(255,220,90,.6),0 12px 24px rgba(0,0,0,.6)!important}
   .mon-card.silhouette .card-face::after{animation:none;opacity:0}
   @media(prefers-reduced-motion:reduce){
