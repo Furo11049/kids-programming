@@ -1332,14 +1332,14 @@
     border:1px solid rgba(255,255,255,.75);color:#fff;font-size:10px;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.55)}
   .mon-card .mon-img-wrap,.detail .mon-card-frame .mon-img-wrap,.fighter .mon-img-wrap{aspect-ratio:4/3}
   .mon-img-wrap img{object-position:var(--pos,50% 35%)!important}
-  .mon-img-wrap[data-mon="lion"]{--pos:50% 20%}.mon-img-wrap[data-mon="gorilla"]{--pos:50% 27%}
-  .mon-img-wrap[data-mon="croc"]{--pos:50% 24%}.mon-img-wrap[data-mon="hippo"]{--pos:50% 27%}
-  .mon-img-wrap[data-mon="eagle"]{--pos:50% 36%}.mon-img-wrap[data-mon="elephant"]{--pos:50% 35%}
-  .mon-img-wrap[data-mon="polarbear"]{--pos:50% 37%}.mon-img-wrap[data-mon="shark"]{--pos:50% 40%}
-  .mon-img-wrap[data-mon="triceratops"]{--pos:50% 41%}.mon-img-wrap[data-mon="unicorn"]{--pos:50% 48%}
-  .mon-img-wrap[data-mon="trex"]{--pos:50% 42%}.mon-img-wrap[data-mon="phoenix"]{--pos:50% 56%}
-  .mon-img-wrap[data-mon="cerberus"]{--pos:50% 38%}.mon-img-wrap[data-mon="seiryu"]{--pos:50% 36%}
-  .mon-img-wrap[data-mon="firedrake"]{--pos:50% 32%}.mon-img-wrap[data-mon="ouryu"]{--pos:50% 33%}
+  .mon-img-wrap[data-mon="lion"]{--pos:50% 18%}.mon-img-wrap[data-mon="gorilla"]{--pos:50% 24%}
+  .mon-img-wrap[data-mon="croc"]{--pos:50% 31%}.mon-img-wrap[data-mon="hippo"]{--pos:50% 34%}
+  .mon-img-wrap[data-mon="eagle"]{--pos:50% 33%}.mon-img-wrap[data-mon="elephant"]{--pos:50% 32%}
+  .mon-img-wrap[data-mon="polarbear"]{--pos:50% 34%}.mon-img-wrap[data-mon="shark"]{--pos:50% 36%}
+  .mon-img-wrap[data-mon="triceratops"]{--pos:50% 36%}.mon-img-wrap[data-mon="unicorn"]{--pos:50% 42%}
+  .mon-img-wrap[data-mon="trex"]{--pos:50% 31%}.mon-img-wrap[data-mon="phoenix"]{--pos:50% 50%}
+  .mon-img-wrap[data-mon="cerberus"]{--pos:50% 34%}.mon-img-wrap[data-mon="seiryu"]{--pos:50% 32%}
+  .mon-img-wrap[data-mon="firedrake"]{--pos:50% 29%}.mon-img-wrap[data-mon="ouryu"]{--pos:50% 29%}
   .card-bottom{flex:0 0 80px;height:80px;grid-template-columns:minmax(0,1fr) 46px;gap:6px;margin-top:6px;padding:6px 7px}
   .card-skill{font-size:10.5px;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
   .card-skill span{display:block;font-size:9px;letter-spacing:.12em;color:#9a3412}
@@ -1524,6 +1524,51 @@
   @media(prefers-reduced-motion:reduce){
     .mon-card .mon-img-wrap::before,.fighter .mon-img-wrap::before,.detail-full::after,
     .mon-card.rare-5 .mon-img-wrap img,.fighter.rare-5 .mon-img-wrap img,.detail-full img{animation:none}}
+
+  /* ===== 詳細比率統一／顔の見切れ／細い枠線と影 ===== */
+  /* 詳細：全モンスター同じ 3:4 の枠・同じ表示サイズ。全体像は切り抜かず contain、
+     余白は同じ絵をぼかして拡大した背景で埋める */
+  .detail-full{width:min(100%,420px);aspect-ratio:3/4;margin:0 auto;overflow:hidden;
+    border-radius:14px;background:#05070f;isolation:isolate;
+    box-shadow:0 18px 36px rgba(0,0,0,.72),0 4px 10px rgba(0,0,0,.55)}
+  .detail-full::before{inset:0;z-index:0;opacity:.5;filter:blur(26px)}
+  .detail-full img.detail-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;max-width:none;max-height:none;
+    object-fit:cover;object-position:center 35%;filter:blur(22px) brightness(.72) saturate(1.25);
+    transform:scale(1.18);border:none;border-radius:0;box-shadow:none;animation:none;margin:0}
+  .detail-full img.detail-main{position:absolute;inset:0;z-index:1;width:100%;height:100%;max-width:none;max-height:none;
+    object-fit:contain;object-position:center;border:none;border-radius:0;box-shadow:none;margin:0}
+  .detail.silhouette .detail-full img.detail-bg{filter:blur(22px) brightness(0)}
+  .detail.silhouette .detail-full img.detail-main{filter:brightness(0) contrast(1.25)}
+  @media(max-width:640px){.detail-full{width:min(100%,420px)}}
+  /* 枠線は細く、立体感は影で：カード本体・名前欄・絵・説明欄・攻HP欄 */
+  .card-face,.fighter{border-width:1px!important;border-radius:12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 26px rgba(0,0,0,.72),
+      0 1px 2px rgba(0,0,0,.8),0 8px 18px rgba(0,0,0,.55),0 18px 30px rgba(0,0,0,.38)}
+  .card-face::before,.fighter::before{inset:3px;border-width:1px;border-color:rgba(255,255,255,.13);
+    border-radius:9px;box-shadow:inset 0 0 14px rgba(0,0,0,.5)}
+  .mon-card.rare-4 .card-face,.fighter.rare-4,.mon-card.rare-5 .card-face,.fighter.rare-5{
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 26px rgba(0,0,0,.72),
+      0 1px 2px rgba(0,0,0,.8),0 8px 18px rgba(0,0,0,.55),0 18px 30px rgba(0,0,0,.38)}
+  .mon-card.selected .card-face{outline-width:1px;outline-offset:2px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 26px rgba(0,0,0,.72),
+      0 0 14px rgba(255,243,176,.55),0 8px 18px rgba(0,0,0,.55)}
+  .card-top{border-width:1px;border-color:rgba(255,255,255,.28);border-radius:6px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -6px 10px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.55)}
+  .elem-badge{border-width:1px}
+  .mon-img-wrap{border-width:1px;border-color:rgba(0,0,0,.9);border-radius:6px;
+    box-shadow:0 0 0 1px rgba(255,255,255,.14),inset 0 0 0 1px rgba(0,0,0,.6),
+      0 2px 5px rgba(0,0,0,.6),0 6px 12px rgba(0,0,0,.42)}
+  .mon-card.rare-4 .mon-img-wrap,.fighter.rare-4 .mon-img-wrap{
+    box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 14px var(--elem),0 4px 10px rgba(0,0,0,.6)}
+  .mon-card.rare-5 .mon-img-wrap,.fighter.rare-5 .mon-img-wrap{
+    box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 20px var(--elem),0 4px 10px rgba(0,0,0,.6)}
+  .mon-img-wrap::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 10px 16px rgba(0,0,0,.5),
+    inset 0 -14px 18px rgba(0,0,0,.6),inset 8px 0 12px rgba(0,0,0,.42),inset -8px 0 12px rgba(0,0,0,.42)}
+  .card-desc{border-width:1px;border-radius:6px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -7px 12px rgba(122,82,0,.2),0 2px 4px rgba(0,0,0,.45)}
+  .card-power{border-width:1px;border-radius:6px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -7px 12px rgba(122,82,0,.24),0 2px 4px rgba(0,0,0,.45)}
+  .detail{border-width:1px}
 </style>
 </head>
 <body>
@@ -3094,7 +3139,7 @@
     if (!detailId) { box.innerHTML = ""; window.scrollTo(0, y); return; }
     var mon = monsterById(detailId), owned = isOwned(mon.id);
     box.innerHTML = '<div class="detail'+(owned?"":" silhouette")+'">' +
-      '<figure class="detail-full '+elemClass(mon)+' rare-'+(RARITY[mon.id]||1)+'"><img src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" /></figure>' +
+      '<figure class="detail-full '+elemClass(mon)+' rare-'+(RARITY[mon.id]||1)+'"><img class="detail-bg" src="'+imgSrc(mon.id,"card")+'" alt="" aria-hidden="true" /><img class="detail-main" src="'+imgSrc(mon.id,"card")+'" alt="'+(owned?mon.name:"？？？")+'" /></figure>' +
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
       '<p>'+(owned?mon.desc.split("。")[0]+"。":"🔒 まだ ゲットしてないよ")+'</p>' +
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
