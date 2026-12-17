@@ -426,7 +426,10 @@
   .mon-card.selected{border-color:#ffd23e;box-shadow:0 0 18px #ffd23e}
   .mon-card.just-bought{animation:buyGlow 1.2s ease-in-out 3}
   @keyframes buyGlow{0%,100%{box-shadow:0 0 4px #ffd23e}50%{box-shadow:0 0 34px #ffd23e,0 0 60px #fff}}
-  .buy-btn{margin-top:8px;width:100%;min-height:48px;border:none;border-radius:12px;background:linear-gradient(180deg,#ffd23e,#f59a23);color:#5a3800;font-size:17px;font-weight:900;box-shadow:0 5px 0 #a86a00}
+  .buy-btn{margin-top:8px;width:100%;min-height:48px;border:none;border-radius:12px;background:linear-gradient(180deg,#ffd23e,#f59a23);color:#5a3800;font-size:17px;font-weight:900;box-shadow:0 5px 0 #a86a00;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+  .buy-btn .buy-price{font-size:.92em}
+  .buy-btn .buy-act{font-size:.86em}
+  .buy-btn.confirm{background:linear-gradient(180deg,#fda4af,#f43f5e);color:#fff}
   .buy-btn:disabled{opacity:.45;box-shadow:none}
   .detail{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;margin-top:18px;background:#0d1226;border:3px solid #ffd23e;border-radius:20px;padding:16px}
   @media(max-width:640px){.detail{grid-template-columns:1fr}}
@@ -437,7 +440,7 @@
   .use-btn{min-height:56px;width:100%;border:none;border-radius:14px;background:linear-gradient(180deg,#35b558,#1b7a38);color:#fff;font-size:19px;font-weight:900;box-shadow:0 6px 0 #125c29}
   .character .hop img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:4px solid #ffd23e;box-shadow:0 6px 14px rgba(0,0,0,.45),0 0 16px rgba(255,210,62,.8);display:block}
   .collect-star{font-size:clamp(22px,5vw,36px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:starPulse 1.2s ease-in-out infinite}
-  .collect-star.got{opacity:.25;animation:none;transform:scale(.7)}
+  .collect-star.got{opacity:.85;filter:grayscale(1) brightness(.72);animation:none}
   .board-frame.shake{animation:boardShake .45s ease-in-out}
   @keyframes boardShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px) rotate(-1deg)}45%{transform:translateX(8px) rotate(1deg)}70%{transform:translateX(-5px)}}
   .go-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:6}
@@ -573,10 +576,10 @@
   .char-shadow{position:absolute;left:12%;right:12%;bottom:-7%;height:15%;border-radius:50%;background:rgba(0,0,0,.65);filter:blur(4px);z-index:0}
   .collect-star{display:flex;align-items:center;justify-content:center;width:92%;height:92%}
   .collect-star svg{width:100%;height:100%;filter:drop-shadow(0 0 12px var(--gold)) drop-shadow(0 5px 5px rgba(0,0,0,.7))}
-  .collect-star.got{opacity:.22;filter:grayscale(.7)}
+  .collect-star.got{opacity:.85;filter:grayscale(1) brightness(.72)}
   .collect-star{position:relative}
-  .collect-star.taken{opacity:.38;filter:grayscale(.85);animation:none}
-  .collect-star .got-check{position:absolute;right:-4px;bottom:-4px;z-index:2;display:flex;align-items:center;justify-content:center;width:46%;height:46%;min-width:18px;min-height:18px;border-radius:50%;background:#22c55e;color:#fff;font-size:clamp(13px,3.4vw,20px);font-weight:900;line-height:1;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.55)}
+  .collect-star.taken{opacity:.85;filter:grayscale(1) brightness(.72);animation:none}
+  .collect-star.got svg,.collect-star.taken svg{filter:none}
   .message{background:linear-gradient(180deg,#1b2340,#05070f);border:3px dashed var(--gold);color:#fff;text-shadow:0 2px 0 #000;box-shadow:inset 0 0 26px rgba(0,0,0,.8)}
   .message.good{background:linear-gradient(180deg,#14532d,#052e16);border-color:#7dff9a;color:#d9ffe2}
   .message.bad{background:linear-gradient(180deg,#7f1d1d,#2a0505);border-color:#f43f5e;color:#ffe2e2}
@@ -1989,8 +1992,8 @@
   @media(max-width:640px){
     #storeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}
     #storeGrid .mon-card{gap:6px;min-width:0}
-    #storeGrid .buy-btn{margin:0 2px;width:calc(100% - 4px);height:40px;min-height:40px;
-      padding:0 2px;font-size:12.5px;white-space:nowrap}
+    #storeGrid .buy-btn{margin:0 2px;width:calc(100% - 4px);height:44px;min-height:44px;
+      padding:2px;font-size:12.5px;white-space:nowrap}
     #storeGrid .card-face{border-radius:10px}
   }
 
@@ -2696,11 +2699,11 @@
       <ol>
         <li>やじるしを ならべてね。</li>
         <li>スタートを おすと うごくよ。</li>
-        <li>ほしを あつめて ゴールしよう。</li>
-        <li>1つの ステージで ほしは 5こまで。ほし3こ＋ゴール1こ＋バトル1こだよ。</li>
+        <li>ほしを あつめて ゴールしよう。はい色の ほしは とった あとだよ。</li>
+        <li>ステージの ほし3こと ゴール1こは 1かいだけ。バトルに かつと、なんかいでも ほし1こ もらえるよ。</li>
         <li>きと あなは よけてね。</li>
         <li>むらさきの うずは ワープだよ。</li>
-        <li>ほしが たまると モンスターが ふえるよ。</li>
+        <li>ほしを つかって ストアで モンスターを ゲットしよう。</li>
         <li>バトルは じゃんけん。✊は ✌️に、✌️は ✋に、✋は ✊に つよいよ。ゆうりだと こうげき 1.5ばい！</li>
       </ol>
     </div>
@@ -2713,7 +2716,7 @@
       <span class="sort-label">⇅</span>
       <button type="button" class="sort-btn" data-sort="rare">★ レア順</button>
       <button type="button" class="sort-btn" data-sort="power">つよさ順</button>
-      <button type="button" class="sort-btn" data-sort="price">⭐ たまる順</button>
+      <button type="button" class="sort-btn" data-sort="price">⭐ やすい順</button>
       <button type="button" class="sort-btn" data-sort="name">名前順</button>
     </div>
     <p class="zukan-count" id="zukanCount"></p>
@@ -2721,7 +2724,7 @@
     <div id="zukanDetail"></div>
     <div class="record-panel" id="recordPanel">
       <h3>きろく</h3>
-      <p class="record-note">コードは Mクリア数-ほし数-チェック数字。おぼえやすいよ。</p>
+      <p class="record-note">コードを コピーして おぼえてね。まえの コードも よめるよ。</p>
       <div class="record-row">
         <input type="text" id="recordCodeOut" readonly aria-label="きろくコード" />
         <button type="button" id="copyCodeBtn">コピー</button>
@@ -2744,7 +2747,7 @@
 
   <section class="dark-card view" id="storeView" aria-label="モンスターストア">
     <h2>モンスターストア</h2>
-    <p class="dark-sub">★が たまると ゲットできる（★は へらない）</p>
+    <p class="dark-sub">ほしを つかって ゲットしよう（ほしは へるよ）<br>バトルに かつと ほし1こ もらえるよ</p>
     <button type="button" class="back-game-btn">ゲームに もどる</button>
     <div class="mon-grid" id="storeGrid"></div>
     <button type="button" class="back-game-btn">ゲームに もどる</button>
@@ -2817,21 +2820,21 @@
   var MONSTERS = [
     {id:"lion",name:"ライオン",price:0,cry:"ガオーッ！",desc:"百獣の王。するどい牙と大きな声で、草原を支配する。",stats:[8,6,5,6,2,7]},
     {id:"gorilla",name:"ゴリラ",price:0,cry:"ウホーッ！",desc:"ジャングルの王者。胸を叩く音は、遠くまで響く。",stats:[9,4,7,7,1,8]},
-    {id:"croc",name:"ワニ",price:8,cry:"ガブリ！",desc:"沼の暗殺者。かむ力は動物界でもトップクラス。",stats:[8,5,3,9,1,6]},
-    {id:"hippo",name:"カバ",price:14,cry:"ガバー！",desc:"川の暴れん坊。大きな口と牙で、ワニも追い払う。",stats:[9,4,3,8,1,7]},
-    {id:"eagle",name:"ワシ",price:20,cry:"キエーッ！",desc:"空のハンター。するどい爪で獲物を一瞬でつかむ。",stats:[6,10,6,4,3,6]},
-    {id:"elephant",name:"ゾウ",price:25,cry:"パオーン！",desc:"陸上最大の巨獣。鼻と牙のパワーは圧倒的。",stats:[10,3,8,9,1,9]},
-    {id:"polarbear",name:"ホッキョクグマ",price:30,cry:"グルルル！",desc:"氷の世界の最強捕食者。雪の中でも平気で泳ぐ。",stats:[9,5,5,7,2,9]},
-    {id:"shark",name:"ホホジロザメ",price:38,cry:"ガブガブ！",desc:"海の最強ハンター。何列もの牙が獲物を逃がさない。",stats:[9,8,4,6,2,7]},
-    {id:"triceratops",name:"トリケラトプス",price:46,cry:"ドドドド！",desc:"3本の角の戦車恐竜。突進すれば岩も砕ける。",stats:[8,5,3,10,1,8]},
-    {id:"unicorn",name:"ユニコーン",price:55,cry:"ヒヒーン！",desc:"星空を駆ける聖獣。角には不思議な魔力が宿る。",stats:[6,9,8,5,9,6]},
-    {id:"trex",name:"ティラノサウルス",price:63,cry:"ギャオーッ！",desc:"恐竜の王。巨大な顎と牙で、すべてをかみ砕く。",stats:[10,6,4,7,1,8]},
-    {id:"phoenix",name:"フェニックス",price:74,cry:"キエエエ！",desc:"炎の不死鳥。燃え尽きても灰の中からよみがえる。",stats:[7,9,7,5,10,10]},
-    {id:"cerberus",name:"ケルベロス",price:85,cry:"グルルルル！",desc:"地獄の門番。3つの頭が同時に牙をむく。",stats:[9,7,6,7,6,8]},
-    {id:"seiryu",name:"青龍",price:98,cry:"シャアアア！",desc:"東の空を守る青い龍。水と雷を自在に操る。",stats:[9,10,9,8,10,9]},
-    {id:"firedrake",name:"ファイヤードレイク",price:110,cry:"ゴォォォ！",desc:"炎を吐く赤い竜。通ったあとは溶岩の海になる。",stats:[10,8,7,8,10,9]},
-    {id:"ouryu",name:"応龍",price:120,cry:"グオオオオ！",desc:"天地を統べる龍の王。青い体と大きな翼、白い鬣を持つ最強の龍。",stats:[10,10,10,10,10,10]},
-    {id:"rhino",name:"サイ",price:5,cry:"ブォーッ！",desc:"草原の戦車。するどい角で、まっすぐ突進する。",stats:[8,5,4,9,1,8]}
+    {id:"croc",name:"ワニ",price:4,cry:"ガブリ！",desc:"沼の暗殺者。かむ力は動物界でもトップクラス。",stats:[8,5,3,9,1,6]},
+    {id:"hippo",name:"カバ",price:5,cry:"ガバー！",desc:"川の暴れん坊。大きな口と牙で、ワニも追い払う。",stats:[9,4,3,8,1,7]},
+    {id:"eagle",name:"ワシ",price:6,cry:"キエーッ！",desc:"空のハンター。するどい爪で獲物を一瞬でつかむ。",stats:[6,10,6,4,3,6]},
+    {id:"elephant",name:"ゾウ",price:7,cry:"パオーン！",desc:"陸上最大の巨獣。鼻と牙のパワーは圧倒的。",stats:[10,3,8,9,1,9]},
+    {id:"polarbear",name:"ホッキョクグマ",price:8,cry:"グルルル！",desc:"氷の世界の最強捕食者。雪の中でも平気で泳ぐ。",stats:[9,5,5,7,2,9]},
+    {id:"shark",name:"ホホジロザメ",price:9,cry:"ガブガブ！",desc:"海の最強ハンター。何列もの牙が獲物を逃がさない。",stats:[9,8,4,6,2,7]},
+    {id:"triceratops",name:"トリケラトプス",price:10,cry:"ドドドド！",desc:"3本の角の戦車恐竜。突進すれば岩も砕ける。",stats:[8,5,3,10,1,8]},
+    {id:"unicorn",name:"ユニコーン",price:12,cry:"ヒヒーン！",desc:"星空を駆ける聖獣。角には不思議な魔力が宿る。",stats:[6,9,8,5,9,6]},
+    {id:"trex",name:"ティラノサウルス",price:14,cry:"ギャオーッ！",desc:"恐竜の王。巨大な顎と牙で、すべてをかみ砕く。",stats:[10,6,4,7,1,8]},
+    {id:"phoenix",name:"フェニックス",price:16,cry:"キエエエ！",desc:"炎の不死鳥。燃え尽きても灰の中からよみがえる。",stats:[7,9,7,5,10,10]},
+    {id:"cerberus",name:"ケルベロス",price:18,cry:"グルルルル！",desc:"地獄の門番。3つの頭が同時に牙をむく。",stats:[9,7,6,7,6,8]},
+    {id:"seiryu",name:"青龍",price:20,cry:"シャアアア！",desc:"東の空を守る青い龍。水と雷を自在に操る。",stats:[9,10,9,8,10,9]},
+    {id:"firedrake",name:"ファイヤードレイク",price:24,cry:"ゴォォォ！",desc:"炎を吐く赤い竜。通ったあとは溶岩の海になる。",stats:[10,8,7,8,10,9]},
+    {id:"ouryu",name:"応龍",price:28,cry:"グオオオオ！",desc:"天地を統べる龍の王。青い体と大きな翼、白い鬣を持つ最強の龍。",stats:[10,10,10,10,10,10]},
+    {id:"rhino",name:"サイ",price:3,cry:"ブォーッ！",desc:"草原の戦車。するどい角で、まっすぐ突進する。",stats:[8,5,4,9,1,8]}
   ];
 
   /* ---------- ステージテーマ（モンスターごと） ---------- */
@@ -2897,7 +2900,9 @@
   var RARE_LABEL = ["","ノーマル","レア","スーパーレア","ウルトラレア","🌈 レジェンド"];
   var RARE_WORD = ["","ノーマル","レア","スーパーレア","ウルトラレア","レジェンド"];
   function rareBadge(mon){ var r=RARITY[mon.id]||1; return '<div class="rare-badge">'+"★".repeat(r)+" "+RARE_LABEL[r]+'</div>'; }
-  function powerBar(mon){ return '<div class="power-bar" aria-hidden="true"><div class="power-fill" style="width:'+Math.max(4,Math.round(mon.price/120*100))+'%"></div></div>'; }
+  var POWER = {lion:0,gorilla:0,croc:8,hippo:14,eagle:20,elephant:25,polarbear:30,shark:38,triceratops:46,unicorn:55,trex:63,phoenix:74,cerberus:85,seiryu:98,firedrake:110,ouryu:120,rhino:5};
+  function powerOf(mon){ return POWER[mon.id] || 0; }
+  function powerBar(mon){ return '<div class="power-bar" aria-hidden="true"><div class="power-fill" style="width:'+Math.max(4,Math.round(powerOf(mon)/120*100))+'%"></div></div>'; }
   var ELEM = {lion:"choki",gorilla:"gu",croc:"choki",hippo:"pa",eagle:"choki",elephant:"gu",polarbear:"pa",shark:"choki",triceratops:"gu",unicorn:"pa",trex:"choki",phoenix:"pa",cerberus:"gu",seiryu:"pa",firedrake:"choki",ouryu:"gu",rhino:"pa"};
   var ELEM_LABEL = {gu:"✊ グー",choki:"✌️ チョキ",pa:"✋ パー"};
   var ELEM_ICON = {gu:"✊",choki:"✌️",pa:"✋"};
@@ -2908,8 +2913,8 @@
        同じ属性ならレア度が高いほうが勝つ」になるよう全組み合わせを検証した数値。 */
   var RARE_ATK = [0,20,27,36,49,66];
   var RARE_HP  = [0,120,158,209,276,364];
-  function atkOf(mon){ return RARE_ATK[RARITY[mon.id]||1] + Math.round(mon.price * 0.01); }
-  function hpOf(mon){ return RARE_HP[RARITY[mon.id]||1] + Math.round(mon.price * 0.1); }
+  function atkOf(mon){ return RARE_ATK[RARITY[mon.id]||1] + Math.round(powerOf(mon) * 0.01); }
+  function hpOf(mon){ return RARE_HP[RARITY[mon.id]||1] + Math.round(powerOf(mon) * 0.1); }
   function elemMult(atkMon, defMon){
     var a = elemOf(atkMon), d = elemOf(defMon);
     if ((a==="gu"&&d==="choki")||(a==="choki"&&d==="pa")||(a==="pa"&&d==="gu")) return 1.5;
@@ -3061,9 +3066,27 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   function validSnapshot(snap) {
     return !!(snap && snap.v === 1 && snap.save && typeof snap.save === "object" && !Array.isArray(snap.save) && Array.isArray(snap.cleared));
   }
+  function ownedPriceSum(owned) {
+    var sum = 0;
+    MONSTERS.forEach(function (m) {
+      if (Array.isArray(owned) && owned.indexOf(m.id) >= 0) sum += m.price;
+    });
+    return sum;
+  }
+  /* 旧データ移行：ほしは「ためた合計」だったので、持っているモンスターの
+     新価格ぶんを引いて「のこりの ほし」にする。モンスターはそのまま持てる。 */
+  function migrateWallet(saveObj) {
+    if (!saveObj || saveObj.walletV === 2) return saveObj;
+    var stars = Math.max(0, Math.floor(Number(saveObj.stars) || 0));
+    saveObj.stars = Math.max(0, stars - ownedPriceSum(saveObj.owned));
+    saveObj.walletV = 2;
+    return saveObj;
+  }
   function snapshotProgress(snap) {
     if (!validSnapshot(snap)) return -1;
-    return snap.cleared.length * 1000 + Math.max(0, Number(snap.save.stars) || 0) * 10 + (Array.isArray(snap.save.owned) ? snap.save.owned.length : 0);
+    var earned = Math.max(0, Number(snap.save.stars) || 0) +
+      (snap.save.walletV === 2 ? ownedPriceSum(snap.save.owned) : 0);
+    return snap.cleared.length * 1000 + earned * 10 + (Array.isArray(snap.save.owned) ? snap.save.owned.length : 0);
   }
   function loadBackupStore() {
     if (backupStoreCache) return backupStoreCache;
@@ -3119,13 +3142,14 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
   var save = loadSave();
   function loadSave() {
-    var def = { stars: 0, owned: ["lion","gorilla"], selected: "lion", best: {}, got: {}, battleWon: {}, goalGot: {}, uses: {}, wins: 0, bgm: false, voice: false, title: "" };
+    var def = { stars: 0, walletV: 2, owned: ["lion","gorilla"], selected: "lion", best: {}, got: {}, battleWon: {}, goalGot: {}, uses: {}, wins: 0, bgm: false, voice: false, title: "" };
     try {
       var stored = readStoredJson(SAVE_KEY);
       primarySaveState = stored.state;
       var raw = stored.value;
       if (raw && typeof raw === "object" && !Array.isArray(raw)) {
         if (typeof raw.stars === "number") def.stars = raw.stars;
+        def.walletV = raw.walletV === 2 ? 2 : 1;
         if (Array.isArray(raw.owned) && raw.owned.length) def.owned = raw.owned;
         if (raw.selected) def.selected = raw.selected;
         if (raw.best) def.best = raw.best;
@@ -3147,6 +3171,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (!def.owned.length) def.owned = ["lion","gorilla"];
     if (def.uses) Object.keys(def.uses).forEach(function(id){ if (knownIds.indexOf(id) < 0) delete def.uses[id]; });
     if (def.owned.indexOf(def.selected) < 0) def.selected = def.owned[0];
+    migrateWallet(def);
     /* 星の取得状態：旧データはベスト星の数だけ取得済みに移行（星の合計は減らさない） */
     if (!def.best || typeof def.best !== "object") def.best = {};
     if (!def.got || typeof def.got !== "object") def.got = {};
@@ -3348,7 +3373,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     var clearedIndexes = [];
     cleared.forEach(function (done, i) { if (done) clearedIndexes.push(i); });
     if (primarySaveState !== "valid" && snap) {
-      save = cloneJson(snap.save);
+      save = migrateWallet(cloneJson(snap.save));
       var union = {};
       snap.cleared.concat(clearedIndexes).forEach(function (index) {
         if (index >= 0 && index < PROBLEMS.length) union[index] = true;
@@ -3637,7 +3662,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
           var sIdx = starIndexAt(r, c), taken = isStarTaken(current, sIdx), justGot = !!collected[r+","+c];
           cell.innerHTML = '<span class="collect-star' + (justGot ? " got" : "") + (taken ? " taken" : "") +
             '" data-star="' + r + "," + c + '" aria-label="' + (taken || justGot ? "とった ほし" : "ほし") + '">' +
-            collectStarSvg() + ((taken || justGot) ? '<span class="got-check" aria-hidden="true">✓</span>' : '') + '</span>';
+            collectStarSvg() + '</span>';
         }
         else if (r === p.start[0] && c === p.start[1]) cell.innerHTML = '<span class="start-mark">すたあと</span>';
         boardEl.insertBefore(cell, characterEl);
@@ -3838,18 +3863,13 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         if (sIdxNow >= 0 && isStarTaken(current, sIdxNow)) {
           if (!passedTaken[pos.row+","+pos.col]) {
             passedTaken[pos.row+","+pos.col] = true;
-            setMessage("✓ その ほしは とったよ（" + gotCount(current) + " / 3）");
+            setMessage("はい色の ほしは とった あとだよ（" + gotCount(current) + " / 3）");
           }
         } else if (sIdxNow >= 0 && !collected[pos.row+","+pos.col]) {
           collected[pos.row+","+pos.col] = true;
           var starEl = boardEl.querySelector('[data-star="' + pos.row + "," + pos.col + '"]');
           if (starEl) {
             starEl.classList.add("got");
-            if (!starEl.querySelector(".got-check")) {
-              var chk = document.createElement("span");
-              chk.className = "got-check"; chk.setAttribute("aria-hidden", "true"); chk.textContent = "✓";
-              starEl.appendChild(chk);
-            }
           }
           soundStar(Object.keys(collected).length);
           setMessage("★ ゲット！ " + (gotCount(current) + Object.keys(collected).length) + " / 3");
@@ -4420,14 +4440,14 @@ document.addEventListener("pointerout", outTilt, {passive:true});
           await sleep(850);
           if (finished) return;
           var firstWin = !(save.battleWon && save.battleWon[current]);
-          var bonus = firstWin ? 1 : 0;
+          var bonus = 1; /* バトル勝利のほしは、なんかいでも1こ */
           if (firstWin) { if (!save.battleWon) save.battleWon = {}; save.battleWon[current] = true; }
           save.stars += bonus; save.wins = (save.wins||0)+1; persist(); updateTopbar();
           ov.querySelector("#myFighter").classList.add("winner");
           burst("mine", elemOf(mon), true);
           soundBattleWin(); confetti();
           var bd = gained ? "ほし" + gained.board + "＋ゴール" + gained.goal + "＋バトル" + bonus + "＝" + (gained.board + gained.goal + bonus) + "こ" : "バトル ★+" + bonus;
-          log.textContent = (boss ? "ボスに かち！" : "かち！") + " " + bd + (bonus ? "" : "（バトルの ほしは もらったよ）");
+          log.textContent = (boss ? "ボスに かち！" : "かち！") + " " + bd;
           setBtns(false, false);
           var cb = ov.querySelector("#battleClose");
           cb.textContent = "つぎへ すすむ";
@@ -4622,10 +4642,10 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         .sort(function (a,b) { return b.price - a.price; });
       var restMons = MONSTERS.filter(function (mon) { return !isOwned(mon.id); })
         .sort(function (a,b) { return a.price - b.price; });
-      addSection('💪⭐ おおい じゅん', ownedMons, "");
+      addSection('⭐ たかい じゅん', ownedMons, "");
       addSection('🔒', restMons, "");
     } else if (zukanSort === "price") {
-      addSection('⭐ すくない じゅん', MONSTERS.slice().sort(function (a,b) { return a.price - b.price; }), "");
+      addSection('⭐ やすい じゅん', MONSTERS.slice().sort(function (a,b) { return a.price - b.price; }), "");
     } else {
       addSection('あいうえお じゅん', MONSTERS.slice().sort(function (a,b) { return a.name.localeCompare(b.name, "ja"); }), "");
     }
@@ -4636,7 +4656,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       '<div class="detail-card mon-card '+elemClass(mon)+' rare-'+(RARITY[mon.id]||1)+(owned?"":" silhouette")+'"><div class="card-face">' +
       cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？",owned?"full":"hidden") + '</div></div>' +
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
-      '<p>'+(owned?mon.desc.split("。")[0]+"。":"🔒 まだ ゲットしてないよ")+'</p>' +
+      '<p>'+(owned?mon.desc.split("。")[0]+"。":"🔒 まだ ゲットしてないよ。ストアで ⭐"+mon.price+"こ")+'</p>' +
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
       (owned ? '<p class="detail-tap-hint">👆 カードを タップすると ひっさつわざ！</p>' : '') +
       radarSvg(mon) +
@@ -4675,6 +4695,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (rhino) list.splice(gi + 1, 0, rhino);
     return list;
   }
+  var pendingBuyId = null;
   function renderStore(justBoughtId) {
     var grid = document.getElementById("storeGrid");
     grid.innerHTML = "";
@@ -4687,17 +4708,28 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       btn.type = "button"; btn.className = "buy-btn";
       if (owned) {
         btn.textContent = save.selected===mon.id ? "⭐ つかってる！" : "🔄 つかう";
-        btn.addEventListener("click", function(){ switchMonster(mon.id, card); renderStore(); });
-      } else {
-        btn.textContent = save.stars >= mon.price ? "🎉 ゲットする！" : "⭐ あと "+(mon.price-save.stars)+"こ";
-        btn.disabled = save.stars < mon.price;
+        btn.addEventListener("click", function(){ pendingBuyId = null; switchMonster(mon.id, card); renderStore(); });
+      } else if (save.stars >= mon.price) {
+        var confirming = pendingBuyId === mon.id;
+        if (confirming) btn.className += " confirm";
+        btn.innerHTML = '<span class="buy-price">⭐' + mon.price + 'こ</span>' +
+          '<span class="buy-act">' + (confirming ? "もういちど！" : "ゲットする！") + '</span>';
+        btn.setAttribute("aria-label", mon.name + "を ほし" + mon.price + "こで ゲットする");
         btn.addEventListener("click", function(){
           if (save.stars < mon.price || isOwned(mon.id)) return;
+          if (pendingBuyId !== mon.id) { pendingBuyId = mon.id; soundTab(); renderStore(); return; }
+          pendingBuyId = null;
+          save.stars -= mon.price;
           save.owned.push(mon.id);
           save.selected = mon.id;
           persist(); updateTopbar(); renderBoard(); soundBuy(); confetti(); speakName(mon);
           renderStore(mon.id);
         });
+      } else {
+        btn.innerHTML = '<span class="buy-price">⭐' + mon.price + 'こ</span>' +
+          '<span class="buy-act">あと ' + (mon.price - save.stars) + 'こ</span>';
+        btn.disabled = true;
+        btn.setAttribute("aria-label", mon.name + "は ほし" + mon.price + "こ、あと" + (mon.price - save.stars) + "こ");
       }
       card.appendChild(btn);
       grid.appendChild(card);
@@ -4793,8 +4825,9 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   function recordScores() {
     return PROBLEMS.map(function (_, i) { return recordStageScore(i); });
   }
+  /* 旧コード用：ほしが減らなかった頃の価格（=POWER）で「ゲットできた」判定 */
   function eligibleMonsterIds(stars) {
-    return MONSTERS.filter(function (m) { return m.price <= stars; })
+    return MONSTERS.filter(function (m) { return powerOf(m) <= stars; })
       .map(function (m) { return m.id; });
   }
   function sameIdSet(a, b) {
@@ -4818,10 +4851,11 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     }
     return out;
   }
-  /* ふつうの進み具合は「Mクリア数-ほし数-チェック数字」だけ。
-     ステージを飛ばした等、数字だけでは表せない場合だけKコードで正確に表す。
-     Kコードは各ステージの星の数・ほし合計・所持・選択中を詰めた短い形式。 */
-  function makeExactRecordCode(scores, stars, owned, selectedId) {
+  /* 新コードはSで始まる正確な形式：各ステージの星の数・のこりのほし・
+     所持（自分で選んで買った分）・選択中を詰める。
+     旧M／Kコードも読める（読むときに新価格ぶんを引いて移行する）。 */
+  function makeExactRecordCode(scores, stars, owned, selectedId, options) {
+    options = options || {};
     var L = 0, derived = 0;
     scores.forEach(function (score, i) {
       derived += score;
@@ -4831,7 +4865,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     var sel = 0;
     MONSTERS.forEach(function (m, i) { if (m.id === selectedId) sel = i; });
     var eligible = eligibleMonsterIds(derived + delta);
-    var ownedMode = sameIdSet(owned, eligible) ? 0 : 1;
+    var ownedMode = options.forceMask ? 1 : (sameIdSet(owned, eligible) ? 0 : 1);
     var mask = 0;
     MONSTERS.forEach(function (m, i) {
       if (Array.isArray(owned) && owned.indexOf(m.id) >= 0) mask |= 1 << i;
@@ -4855,7 +4889,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         bits += 17;
       }
       var payload = recordBase32BigInt(meta | (scoreValue << BigInt(bits)));
-      return "K" + payload + recordCheckChar(payload);
+      return (options.prefix || "K") + payload + recordCheckChar(payload);
     }
     var candidates = [];
     if (scores.slice(0, L).every(function (score) { return score > 0; })) {
@@ -4889,18 +4923,12 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     return code;
   }
   function makeRecordCode() {
-    var clears = cleared.filter(Boolean).length;
     var stars = Math.max(0, Math.min(1249, Math.floor(save.stars || 0)));
-    var prefix = cleared.every(function (done, i) { return done === (i < clears); });
     var owned = Array.isArray(save.owned) ? save.owned : [];
-    var eligible = eligibleMonsterIds(stars);
-    var ownedSubset = owned.every(function (id) { return eligible.indexOf(id) >= 0; });
-    if (prefix && stars >= clears && ownedSubset) {
-      return "M" + clears + "-" + stars + "-" + semanticRecordCheck(clears, stars);
-    }
-    return makeExactRecordCode(recordScores(), stars, owned, save.selected);
+    return makeExactRecordCode(recordScores(), stars, owned, save.selected,
+      { prefix: "S", forceMask: true });
   }
-  function recordFromScores(scores, stars, owned, selectedId) {
+  function recordFromScores(scores, stars, owned, selectedId, walletV) {
     var best = {}, got = {}, battleWon = {}, battleWins = 0;
     scores.forEach(function (score, index) {
       if (!score) return;
@@ -4908,7 +4936,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       if (board) { best[index] = board; got[index] = (1 << board) - 1; }
       if (score === 5) { battleWon[index] = true; battleWins++; }
     });
-    return { stars: stars, wins: Math.min(5, battleWins), owned: owned.slice(),
+    return { stars: stars, walletV: walletV || 1, wins: Math.min(5, battleWins), owned: owned.slice(),
              selected: selectedId, bgm: !!save.bgm,
              cleared: scores.map(function (score) { return score > 0; }),
              best: best, got: got, battleWon: battleWon, corrected: false };
@@ -4930,8 +4958,8 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (owned.indexOf(save.selected) < 0) {
       var bestPrice = -1;
       MONSTERS.forEach(function (m) {
-        if (owned.indexOf(m.id) >= 0 && m.price > bestPrice) {
-          bestPrice = m.price;
+        if (owned.indexOf(m.id) >= 0 && powerOf(m) > bestPrice) {
+          bestPrice = powerOf(m);
           selectedId = m.id;
         }
       });
@@ -4940,7 +4968,8 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
   function parseExactRecordCode(text) {
     var compact = normalizeRecordText(text).replace(/-/g, "");
-    if (!/^K[0-9A-Z]+$/.test(compact) || compact.length < 3) return null;
+    if (!/^[KS][0-9A-Z]+$/.test(compact) || compact.length < 3) return null;
+    var isSpend = compact[0] === "S";
     var payload = compact.slice(1, -1), check = compact.slice(-1);
     if ((payload.length > 1 && payload[0] === "0") || recordCheckChar(payload) !== check) return null;
     var n = 0n;
@@ -5004,14 +5033,18 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     var derived = scores.reduce(function (sum, score) { return sum + score; }, 0);
     var stars = derived + delta;
     if (stars < 0 || stars > 1249) return null;
+    if (isSpend && !ownedMode) return null;
     var owned = ownedMode
       ? MONSTERS.filter(function (_, index) { return !!(mask & (1 << index)); })
           .map(function (m) { return m.id; })
       : eligibleMonsterIds(stars);
     var selectedId = MONSTERS[sel].id;
     if (!owned.length || owned.indexOf(selectedId) < 0) return null;
-    if (makeExactRecordCode(scores, stars, owned, selectedId).replace(/-/g, "") !== compact) return null;
-    return recordFromScores(scores, stars, owned, selectedId);
+    var reEncoded = isSpend
+      ? makeExactRecordCode(scores, stars, owned, selectedId, { prefix: "S", forceMask: true })
+      : makeExactRecordCode(scores, stars, owned, selectedId);
+    if (reEncoded.replace(/-/g, "") !== compact) return null;
+    return recordFromScores(scores, stars, owned, selectedId, isSpend ? 2 : 1);
   }
   function parseExactRecordCodeWithCorrection(text) {
     var compact = normalizeRecordText(text).replace(/-/g, "");
@@ -5165,6 +5198,10 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (oldM) return oldM;
     var normalized = normalizeRecordText(text);
     var compact = normalized.replace(/-/g, "");
+    if (compact[0] === "S" || compact[0] === "K") {
+      var spendOrExact = parseExactRecordCodeWithCorrection(text);
+      if (spendOrExact) return spendOrExact;
+    }
     if ([17, 32, 48, 49, 50].indexOf(compact.length) >= 0 && normalized.indexOf("-") < 0) {
       var legacy = parseLegacyRecordCode(text);
       if (legacy) return legacy;
@@ -5334,7 +5371,10 @@ cleared: clearedArr, best: best, got: got, battleWon: battleWon};
   }
   function applyRecord(rec, options) {
     if (!options || options.undo !== false) setUndoSnapshot();
-    save.stars = rec.stars; save.wins = rec.wins;
+    save.stars = rec.walletV === 2 ? rec.stars
+      : Math.max(0, rec.stars - ownedPriceSum(rec.owned));
+    save.walletV = 2;
+    save.wins = rec.wins;
     save.owned = rec.owned.slice(); save.selected = rec.selected;
     save.best = rec.best || {}; save.got = rec.got || gotFromBest(rec.best);
     save.battleWon = rec.battleWon || {};
