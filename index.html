@@ -2261,16 +2261,28 @@
   /* クイックチェンジはゲーム画面の敵表示の直下 */
   .quick-change{margin:8px 0 2px;min-width:0}
   .quick-change .quick-label{margin:0 2px 2px}
-  .quick-change .quick-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px 0 10px;overflow:visible}
-  .quick-change .quick-chip{width:100%;min-width:0;padding:8px 2px 12px}
-  .quick-change .quick-chip .icon-wrap{width:56px;height:56px;margin:0 0 7px}
-  .quick-change .quick-chip .icon-wrap img{width:56px;height:56px}
+  .quick-change .quick-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px 0 10px;overflow:visible}
+  .quick-change .quick-chip{width:100%;min-width:0;padding:8px 1px 12px}
+  .quick-change .quick-chip .icon-wrap{width:48px;height:48px;margin:0 0 7px}
+  .quick-change .quick-chip .icon-wrap img{width:48px;height:48px}
+  .quick-change .quick-chip .icon-stats{font-size:9px;padding:1px 5px}
   @media(max-width:640px){
     .quick-change{margin-top:7px}
-    .quick-change .quick-bar{gap:6px;padding:5px 0 9px}
-    .quick-change .quick-chip{min-width:0;padding:7px 2px 11px}
-    .quick-change .quick-chip .icon-wrap{width:52px;height:52px}
-    .quick-change .quick-chip .icon-wrap img{width:52px;height:52px}
+    .quick-change .quick-bar{gap:5px;padding:5px 0 9px}
+    .quick-change .quick-chip{min-width:0;padding:7px 1px 11px}
+    .quick-change .quick-chip .icon-wrap{width:44px;height:44px}
+    .quick-change .quick-chip .icon-wrap img{width:44px;height:44px}
+    .quick-change .quick-chip .icon-elem{width:20px;height:20px;font-size:11px;line-height:17px;top:-3px;right:-5px}
+    .quick-change .quick-chip .icon-stats{font-size:8.5px;padding:1px 4px}
+  }
+  /* ずかんのクイック設定ボタン（カードの外） */
+  #zukanGrid .card-quick-btn{grid-column:1/-1;order:3}
+  .card-quick-btn{height:42px;min-height:42px;padding:0 4px;border-radius:999px;border:2px solid #46538a;background:#141b38;color:#cfe0ff;font-family:inherit;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;cursor:pointer}
+  .card-quick-btn.in-quick{background:linear-gradient(180deg,#2f6fd6,#1d4e9e);border-color:#8ec5ff;color:#fff;box-shadow:0 0 10px rgba(96,165,250,.65)}
+  .card-quick-btn:disabled{opacity:.45;cursor:default}
+  .card-quick-btn:active:not(:disabled){transform:scale(.94)}
+  @media(max-width:640px){
+    #zukanGrid .card-quick-btn{height:36px;min-height:36px;padding:0 2px;font-size:11.5px}
   }
 
   /* レア度ごとにエフェクトを段階化する（2026-12-17本人決定）。
@@ -2710,7 +2722,7 @@
   </main>
   <section class="dark-card view" id="zukanView" aria-label="モンスターずかん">
     <h2>モンスターずかん</h2>
-    <p class="dark-sub">タップで チェンジ</p>
+    <p class="dark-sub">タップで チェンジ。クイックは 5たいまで えらべるよ</p>
     <button type="button" class="back-game-btn">ゲームに もどる</button>
     <div class="sort-bar" role="group" aria-label="ならびかえ">
       <span class="sort-label">⇅</span>
@@ -3182,7 +3194,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
   var save = loadSave();
   function loadSave() {
-    var def = { stars: 0, walletV: 2, owned: ["lion","gorilla"], selected: "lion", best: {}, got: {}, battleWon: {}, goalGot: {}, uses: {}, wins: 0, bgm: false, voice: false, title: "" };
+    var def = { stars: 0, walletV: 2, owned: ["lion","gorilla"], selected: "lion", quick: [], best: {}, got: {}, battleWon: {}, goalGot: {}, uses: {}, wins: 0, bgm: false, voice: false, title: "" };
     try {
       var stored = readStoredJson(SAVE_KEY);
       primarySaveState = stored.state;
@@ -3192,6 +3204,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         def.walletV = raw.walletV === 2 ? 2 : 1;
         if (Array.isArray(raw.owned) && raw.owned.length) def.owned = raw.owned;
         if (raw.selected) def.selected = raw.selected;
+        if (Array.isArray(raw.quick)) def.quick = raw.quick.slice();
         if (raw.best) def.best = raw.best;
         if (raw.got && typeof raw.got === "object") def.got = raw.got;
         if (raw.battleWon && typeof raw.battleWon === "object") def.battleWon = raw.battleWon;
@@ -3211,6 +3224,10 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (!def.owned.length) def.owned = ["lion","gorilla"];
     if (def.uses) Object.keys(def.uses).forEach(function(id){ if (knownIds.indexOf(id) < 0) delete def.uses[id]; });
     if (def.owned.indexOf(def.selected) < 0) def.selected = def.owned[0];
+    /* クイック設定：所持しているキャラだけ・重複なし・最大5体・選んだ順 */
+    def.quick = (Array.isArray(def.quick) ? def.quick : []).filter(function(id, i, arr){
+      return def.owned.indexOf(id) >= 0 && arr.indexOf(id) === i;
+    }).slice(0, 5);
     migrateWallet(def);
     /* 星の取得状態：旧データはベスト星の数だけ取得済みに移行（星の合計は減らさない） */
     if (!def.best || typeof def.best !== "object") def.best = {};
@@ -4603,15 +4620,37 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
   var detailId = null;
   var zukanSort = "rare";
+  /* クイックチェンジ設定：選んだ順に最大5体。足りない枠は強い順で自動補完 */
+  function quickIds() {
+    if (!Array.isArray(save.quick)) save.quick = [];
+    save.quick = save.quick.filter(function(id, i, arr){
+      return isOwned(id) && arr.indexOf(id) === i;
+    }).slice(0, 5);
+    return save.quick;
+  }
+  function quickMonsters() {
+    var chosen = quickIds().map(function(id){ return monsterById(id); });
+    var rest = MONSTERS.filter(function(mon){
+        return isOwned(mon.id) && save.quick.indexOf(mon.id) < 0;
+      })
+      .sort(function(a,b){
+        return atkOf(b) - atkOf(a) || hpOf(b) - hpOf(a) || b.price - a.price;
+      });
+    return chosen.concat(rest).slice(0, 5);
+  }
+  function toggleQuick(id) {
+    if (!isOwned(id)) return;
+    var ids = quickIds(), at = ids.indexOf(id);
+    if (at >= 0) ids.splice(at, 1);
+    else if (ids.length < 5) ids.push(id);
+    else return;
+    persist(); soundTab(); renderZukan();
+  }
   function renderQuickBar() {
     var quick = document.getElementById("quickBar");
     if (!quick) return;
     quick.innerHTML = "";
-    MONSTERS.filter(function(mon){ return isOwned(mon.id); })
-      .sort(function(a,b){
-        return atkOf(b) - atkOf(a) || hpOf(b) - hpOf(a) || b.price - a.price;
-      })
-      .slice(0, 4)
+    quickMonsters()
       .forEach(function(mon){
       var chip = document.createElement("button");
       chip.type = "button";
@@ -4629,13 +4668,16 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       b.classList.toggle("active", b.getAttribute("data-sort") === zukanSort);
     });
     var countEl2 = document.getElementById("zukanCount");
-    if (countEl2) countEl2.textContent = "✅ " + save.owned.length + " / " + MONSTERS.length;
+    if (countEl2) countEl2.textContent = "✅ " + save.owned.length + " / " + MONSTERS.length +
+      "　⚡クイック " + quickIds().length + " / 5";
     updateRecordPanel();
     var grid = document.getElementById("zukanGrid");
     grid.innerHTML = "";
     grid.className = "";
     function makeCard(mon) {
       var owned = isOwned(mon.id), selected = save.selected===mon.id;
+      var inQuick = quickIds().indexOf(mon.id) >= 0;
+      var quickFull = !inQuick && quickIds().length >= 5;
       var card = document.createElement("div");
       card.className = "mon-card " + elemClass(mon) + " rare-" + (RARITY[mon.id]||1) + (owned ? "" : " silhouette not-owned") + (selected ? " selected" : "");
       card.setAttribute("role","button");
@@ -4646,6 +4688,9 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         (owned
           ? '<button type="button" class="card-use-btn"'+(selected?" disabled":"")+'>'+(selected?"⭐ つかってる":"🔄 つかう")+'</button>'
           : '<button type="button" class="card-use-btn" disabled>🔒 まだだよ</button>') +
+        '<button type="button" class="card-quick-btn'+(inQuick?" in-quick":"")+'"'+((!owned||quickFull)?" disabled":"")+
+          ' aria-label="'+mon.name+(inQuick?"を クイックから 外す":"を クイックに 入れる")+'">'+
+          (inQuick ? "⚡ クイックから 外す" : (quickFull ? "クイック いっぱい" : "クイックに 入れる"))+'</button>' +
         '<button type="button" class="card-detail-btn" aria-label="くわしく みる">🔍</button></div>';
       card.addEventListener("click", function(){
         if (owned) { switchMonster(mon.id, card); renderZukan(); }
@@ -4654,6 +4699,10 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       var detailBtn = card.querySelector(".card-detail-btn");
       detailBtn.addEventListener("click", function(ev){
         ev.stopPropagation(); openDetail(mon);
+      });
+      var quickBtn = card.querySelector(".card-quick-btn");
+      quickBtn.addEventListener("click", function(ev){
+        ev.stopPropagation(); toggleQuick(mon.id);
       });
       return card;
     }
@@ -5429,7 +5478,7 @@ cleared: clearedArr, best: best, got: got, battleWon: battleWon};
     /* ゴール星は初クリアで1こ：クリア済み＝もらい済みとして復元（旧コードも同じ） */
     save.goalGot = {};
     rec.cleared.forEach(function (done, i) { if (done) save.goalGot[i] = true; });
-    save.bgm = rec.bgm; save.uses = {}; save.title = "";
+    save.bgm = rec.bgm; save.uses = {}; save.title = ""; save.quick = [];
     cleared = rec.cleared.slice();
     programs = PROBLEMS.map(function () { return []; });
     detailId = null;
