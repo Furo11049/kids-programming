@@ -2684,20 +2684,18 @@
   body[data-area="4"] .numbers::before{content:"🐉"}
   .num-btn{position:relative;z-index:1;width:64px;height:64px;min-height:64px;margin:0 auto;border-radius:50%;font-size:20px;box-shadow:0 6px 0 rgba(0,0,0,.88),inset 0 3px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.32)}
   .num-btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.88)}
-  .num-btn::after{content:"";position:absolute;top:50%;left:calc(100% + 1px);width:30px;border-top:5px dotted rgba(255,255,255,.50);z-index:0}
+  /* 道の線はSVGで丸の中心同士をつなぐ（疑似要素だと古いCSSに上書きされて浮くため使わない） */
+  .num-btn::after,.num-btn.cleared::after{content:none}
+  .map-road{position:absolute;inset:0;z-index:0;pointer-events:none}
   .num-btn>*{position:relative;z-index:1}
   .chip .num{position:relative;z-index:2}
-  .num-btn.cleared::after{border-top:5px solid #ffd23e;filter:drop-shadow(0 0 5px #ffd23e)}
-  .num-btn.map-p5::after,.num-btn.map-p6::after,.num-btn.map-p7::after,.num-btn.map-p8::after{left:auto;right:calc(100% + 1px)}
-  .num-btn.map-p4::after{left:50%;top:calc(100% + 1px);width:0;height:24px;border-top:none;border-left:5px dotted rgba(255,255,255,.50)}
-  .num-btn.map-p4.cleared::after{border-left:5px solid #ffd23e}
   .num-btn.map-p9{width:74px;height:74px;min-height:74px;border-color:#f43f5e;box-shadow:0 0 22px rgba(244,63,94,.85),0 6px 0 rgba(0,0,0,.88),inset 0 3px 0 rgba(255,255,255,.45)}
-  .num-btn.map-p9::after{display:none}
   .num-btn.next-stage{outline:4px solid #fff;outline-offset:2px;animation:nextPulse 1.1s ease-in-out infinite}
   .num-btn.next-stage::before{content:"📍";position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:19px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.8));animation:pinBounce .8s ease-in-out infinite alternate}
   @keyframes nextPulse{0%,100%{box-shadow:0 6px 0 rgba(0,0,0,.88),0 0 0 0 rgba(255,255,255,.55)}50%{box-shadow:0 6px 0 rgba(0,0,0,.88),0 0 0 9px rgba(255,255,255,0)}}
   @keyframes pinBounce{from{margin-top:0}to{margin-top:-5px}}
   @media(max-width:640px){.num-btn{width:58px;height:58px;min-height:58px;font-size:18px}.num-btn.map-p9{width:66px;height:66px;min-height:66px}.numbers{padding:18px 8px 12px}}
+  @media(max-width:400px){.num-btn{width:54px;height:54px;min-height:54px}.num-btn.map-p9{width:62px;height:62px;min-height:62px}}
   /* エリア別盤面フレームの飾り */
   .board-frame{position:relative}
   .board-frame::after{position:absolute;top:-15px;right:12px;font-size:25px;background:rgba(2,6,23,.88);border:3px solid var(--area-accent);border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 4px 0 rgba(0,0,0,.8)}
@@ -3644,6 +3642,52 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     numbersEl.appendChild(btn);
     return btn;
   });
+  var mapRoadSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  mapRoadSvg.setAttribute("class", "map-road");
+  mapRoadSvg.setAttribute("aria-hidden", "true");
+  numbersEl.insertBefore(mapRoadSvg, numbersEl.firstChild);
+  function drawMapRoad() {
+    var base = areaOf(current) * 10;
+    var box = numbersEl.getBoundingClientRect();
+    var w = numbersEl.clientWidth, h = numbersEl.clientHeight;
+    if (!w || !h) return;
+    mapRoadSvg.setAttribute("width", w);
+    mapRoadSvg.setAttribute("height", h);
+    mapRoadSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    while (mapRoadSvg.firstChild) mapRoadSvg.removeChild(mapRoadSvg.firstChild);
+    function center(i) {
+      var r = numBtns[i].getBoundingClientRect();
+      return {
+        x: r.left + r.width / 2 - box.left - numbersEl.clientLeft,
+        y: r.top + r.height / 2 - box.top - numbersEl.clientTop
+      };
+    }
+    for (var i = base; i < Math.min(base + 9, PROBLEMS.length - 1); i++) {
+      var a = center(i), b = center(i + 1);
+      var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", a.x); line.setAttribute("y1", a.y);
+      line.setAttribute("x2", b.x); line.setAttribute("y2", b.y);
+      line.setAttribute("stroke-linecap", "round");
+      if (cleared[i]) {
+        line.setAttribute("stroke", "#ffd23e");
+        line.setAttribute("stroke-width", "5");
+        line.setAttribute("style", "filter:drop-shadow(0 0 5px #ffd23e)");
+      } else {
+        line.setAttribute("stroke", "rgba(255,255,255,.50)");
+        line.setAttribute("stroke-width", "5");
+        line.setAttribute("stroke-dasharray", "0.1 10");
+      }
+      mapRoadSvg.appendChild(line);
+    }
+  }
+  var mapRoadQueued = false;
+  function queueMapRoad() {
+    if (mapRoadQueued) return;
+    mapRoadQueued = true;
+    requestAnimationFrame(function () { mapRoadQueued = false; drawMapRoad(); });
+  }
+  window.addEventListener("resize", queueMapRoad);
+  if (window.ResizeObserver) new ResizeObserver(queueMapRoad).observe(numbersEl);
   function refreshNumBtn(i) {
     var best = gotCount(i);
     var en = enemyForStage(i);
@@ -4142,6 +4186,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     var nextStage = -1;
     for (var ni = 0; ni < PROBLEMS.length; ni++) { if (!cleared[ni]) { nextStage = ni; break; } }
     numBtns.forEach(function (btn, i) { btn.classList.toggle("next-stage", i === nextStage); });
+    queueMapRoad();
     applyArea();
     renderAreaTabs();
     renderEnemyInfo();
@@ -4381,6 +4426,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
           numBtns[current].classList.add("cleared");
           numBtns[current].setAttribute("aria-label", "もんだい " + (current + 1) + "（クリアずみ）（ほし " + gotStars + " / 3）");
           refreshNumBtn(current);
+          queueMapRoad();
           updateClearCount();
           renderAreaTabs();
           characterEl.classList.add("celebrating");
