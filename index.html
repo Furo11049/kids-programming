@@ -2273,10 +2273,11 @@
   /* レア度ごとにエフェクトを段階化する（2026-12-17本人決定）。
      N：ほぼなし（傾けたときの柔らかい白光だけ）
      R：斜めの銀光沢帯が1本横切るだけ
-     SR：斜め光沢帯に戻す。紫の帯が1本横切る＋小さなきらめき（薄め）
-     UR：斜め光沢帯に戻す。金の帯が2本横切る＋きらめき多め（SRより少し濃いが読みやすさ維持）
+     SR：紫の帯が1本（中くらいの太さ・薄め）＋小さなきらめき。縁の光はなし。ゆっくり（7.6秒）
+     UR：金の帯が1本（SRより太く少し濃い）＋きらめき多め＋カードの縁を金の光がぐるっと1周（URだけ）。
+         帯も縁もゆっくり（7.6秒）で、タイミングをずらして重ねない。薄めで読みやすさ維持
      レジェンド：虹色の渦が逆回転＋上部の後光＋粒子が下から舞い上がる
-     SRとURの差は色・速さだけでなく帯の本数・太さ・きらめきの量でも付ける。
+     SRとURの差は帯の本数ではなく太さ・濃さと、URだけの縁の光で付ける。一覧でうるさくない速さにする。
      点の格子・繰り返し斜線は全レア度で禁止。 */
   @property --fxa{syntax:"<angle>";initial-value:0deg;inherits:false}
   @property --fxb{syntax:"<angle>";initial-value:0deg;inherits:false}
@@ -2300,7 +2301,7 @@
     background-position:calc(100% - var(--mx,50%)) 0;
   }
 
-  /* SR：紫の光沢帯が1本横切る＋小さなきらめき（薄め。文字・絵の読みやすさ優先） */
+  /* SR：紫の光沢帯が1本（中くらいの太さ・薄め）＋小さなきらめき。縁の光はなし。ゆっくり7.6秒 */
   .mon-card.rare-3 .card-face::after{
     background:
       linear-gradient(115deg,rgba(150,110,255,0) 38%,rgba(150,110,255,.22) 45%,rgba(255,255,255,.58) 50%,rgba(120,150,255,.22) 55%,rgba(120,150,255,0) 62%),
@@ -2310,7 +2311,7 @@
     background-size:260% 100%,auto,auto,auto;
     background-position:100% 0,0 0,0 0,0 0;
     background-repeat:no-repeat;
-    opacity:.75;animation:fxBandSweep4 3.8s ease-in-out infinite;
+    opacity:.75;animation:fxBandSweep4 7.6s ease-in-out infinite;
   }
   @keyframes fxBandSweep4{
     0%,45%{background-position:100% 0,0 0,0 0,0 0}
@@ -2321,10 +2322,10 @@
     background-position:calc(100% - var(--mx,50%)) 0,0 0,0 0,0 0;
   }
 
-  /* UR：金の光沢帯が2本横切る＋きらめき多め（SRより少し濃いが読みやすさ維持） */
+  /* UR：金の光沢帯が1本（SRより太く少し濃い）＋きらめき多め。ゆっくり7.6秒、薄めで読みやすさ維持 */
   .mon-card.rare-4 .card-face::after{
     background:
-      linear-gradient(115deg,rgba(255,190,50,0) 34%,rgba(255,190,50,.34) 42%,rgba(255,252,225,.85) 47%,rgba(255,190,50,.34) 52%,rgba(255,190,50,0) 57%,rgba(255,215,90,0) 62%,rgba(255,215,90,.32) 67%,rgba(255,255,255,.68) 70%,rgba(255,215,90,.28) 73%,rgba(255,215,90,0) 78%),
+      linear-gradient(115deg,rgba(255,190,50,0) 28%,rgba(255,190,50,.36) 38%,rgba(255,252,225,.88) 50%,rgba(255,190,50,.36) 62%,rgba(255,190,50,0) 72%),
       radial-gradient(3.2cqw 3.2cqw at 16% 20%,rgba(255,240,190,.60),rgba(255,240,190,0) 70%),
       radial-gradient(2.4cqw 2.4cqw at 86% 32%,rgba(255,225,140,.55),rgba(255,225,140,0) 70%),
       radial-gradient(2.8cqw 2.8cqw at 74% 82%,rgba(255,235,170,.52),rgba(255,235,170,0) 70%),
@@ -2333,15 +2334,30 @@
     background-size:260% 100%,auto,auto,auto,auto,auto;
     background-position:100% 0,0 0,0 0,0 0,0 0,0 0;
     background-repeat:no-repeat;
-    opacity:.85;animation:fxBandSweep6 2.8s ease-in-out infinite;
+    opacity:.8;animation:fxBandSweep6 7.6s ease-in-out infinite;
   }
   @keyframes fxBandSweep6{
-    0%,38%{background-position:100% 0,0 0,0 0,0 0,0 0,0 0}
-    82%,100%{background-position:0% 0,0 0,0 0,0 0,0 0,0 0}
+    0%,45%{background-position:100% 0,0 0,0 0,0 0,0 0,0 0}
+    85%,100%{background-position:0% 0,0 0,0 0,0 0,0 0,0 0}
   }
   .mon-card.rare-4 .card-face.tilting::after{
-    animation:none;opacity:1;
+    animation:none;opacity:.95;
     background-position:calc(100% - var(--mx,50%)) 0,0 0,0 0,0 0,0 0,0 0;
+  }
+  /* URだけ：カードの縁（フレーム帯）を金の光がぐるっと1周する。
+     地（::before）が内側を覆うので、回る光は縁の帯にだけ見える。
+     帯と同じ7.6秒周期で半周期ずらし、帯の走りと重ならないようにする */
+  .mon-card.rare-4 .card-face{
+    background:
+      conic-gradient(from var(--fxa) at 50% 50%,rgba(255,252,220,.98) 0deg,rgba(255,205,70,.75) 16deg,rgba(255,190,40,0) 58deg,rgba(255,190,40,0) 302deg,rgba(255,205,70,.75) 344deg,rgba(255,252,220,.98) 360deg),
+      linear-gradient(165deg,var(--frame1) 0%,var(--frame2) 78%)!important;
+    animation:fxEdgeSpin 7.6s linear infinite;
+    animation-delay:-3.8s;
+  }
+  @keyframes fxEdgeSpin{to{--fxa:360deg}}
+  .mon-card.silhouette.rare-4 .card-face{
+    animation:none;
+    background:linear-gradient(165deg,var(--frame1) 0%,var(--frame2) 78%)!important;
   }
 
   /* レジェンド：虹の渦（逆回転）＋後光＋舞い上がる粒子 */
@@ -2376,7 +2392,8 @@
   .mon-card.silhouette .card-face::after{animation:none;opacity:0}
   @media(prefers-reduced-motion:reduce){
     .mon-card.rare-2 .card-face::after,.mon-card.rare-3 .card-face::after,
-    .mon-card.rare-4 .card-face::after,.mon-card.rare-5 .card-face::after{animation:none}
+    .mon-card.rare-4 .card-face::after,.mon-card.rare-5 .card-face::after,
+    .mon-card.rare-4 .card-face{animation:none}
   }
 </style>
 </head>
