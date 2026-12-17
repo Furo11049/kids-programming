@@ -1856,7 +1856,7 @@
 
   /* 絵（目一杯広く／属性色の額縁） */
   .mon-card .card-face .mon-img-wrap{
-    position:absolute;z-index:1;top:27.2cqw;left:7cqw;right:7cqw;height:76cqw;aspect-ratio:auto;
+    position:absolute;z-index:1;top:27.2cqw;left:7cqw;right:7cqw;width:auto;height:76cqw;aspect-ratio:auto;
     border:1.15cqw solid transparent;border-radius:1.2cqw;overflow:hidden;background:#120c04;
     background:
       linear-gradient(#120c04,#120c04) padding-box,
@@ -1934,6 +1934,15 @@
   .detail-full[data-mon="rhino"]{--pos:50% 45%}
   .mon-img-wrap[data-mon="rhino"]{--pos:42% 42%}
   @media(prefers-reduced-motion:reduce){.mon-card .card-face{transition:none;transform:none}}
+
+  /* ストアはスマホで3枚ずつ（3列）表示 */
+  @media(max-width:640px){
+    #storeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}
+    #storeGrid .mon-card{gap:6px;min-width:0}
+    #storeGrid .buy-btn{margin:0 2px;width:calc(100% - 4px);height:40px;min-height:40px;
+      padding:0 2px;font-size:12.5px;white-space:nowrap}
+    #storeGrid .card-face{border-radius:10px}
+  }
 
 </style>
 </head>
@@ -3487,8 +3496,9 @@ document.addEventListener("pointerout", untilt, {passive:true});
     }
     if (zukanSort === "rare") {
       [5,4,3,2,1].forEach(function (r) {
-        var mons = MONSTERS.filter(function (mon) { return (RARITY[mon.id]||1) === r; })
-          .sort(function (a,b) { return b.price - a.price; });
+        var mons = (r === 1 ? displayMonsters() : MONSTERS)
+          .filter(function (mon) { return (RARITY[mon.id]||1) === r; });
+        if (r !== 1) mons.sort(function (a,b) { return b.price - a.price; });
         addSection('<span class="rs-stars">' + "★".repeat(r) + '</span> ' + RARE_LABEL[r], mons, "r" + r);
       });
     } else if (zukanSort === "power") {
@@ -3522,10 +3532,18 @@ document.addEventListener("pointerout", untilt, {passive:true});
     var box = document.getElementById("zukanDetail");
     if (box) box.scrollIntoView({behavior:"smooth", block:"start"});
   }
+  /* 表示順：サイはゴリラの横（保存データ・No.・記録コードの順番は変えない） */
+  function displayMonsters() {
+    var list = MONSTERS.filter(function (m) { return m.id !== "rhino"; });
+    var gi = list.findIndex(function (m) { return m.id === "gorilla"; });
+    var rhino = MONSTERS.filter(function (m) { return m.id === "rhino"; })[0];
+    if (rhino) list.splice(gi + 1, 0, rhino);
+    return list;
+  }
   function renderStore(justBoughtId) {
     var grid = document.getElementById("storeGrid");
     grid.innerHTML = "";
-    MONSTERS.forEach(function(mon){
+    displayMonsters().forEach(function(mon){
       var owned = isOwned(mon.id);
       var card = document.createElement("div");
       card.className = "mon-card " + elemClass(mon) + " rare-" + (RARITY[mon.id]||1) + (save.selected===mon.id ? " selected" : "") + (justBoughtId===mon.id ? " just-bought" : "");
