@@ -1761,7 +1761,7 @@
 
   .mon-card .card-face{
     container-type:inline-size;
-    aspect-ratio:100/148;
+    aspect-ratio:100/143.5;
     padding:0!important;
     border:1px solid rgba(20,12,4,.9)!important;
     border-radius:14px;
@@ -1862,7 +1862,7 @@
 
   /* 絵（目一杯広く／属性色の額縁） */
   .mon-card .card-face .mon-img-wrap{
-    position:absolute;z-index:1;top:27.2cqw;left:7cqw;right:7cqw;width:auto;height:73.8cqw;aspect-ratio:auto;margin:0;
+    position:absolute;z-index:1;top:27.2cqw;left:7cqw;right:7cqw;width:auto;height:72.6cqw;aspect-ratio:auto;margin:0;
     border:1.15cqw solid transparent;border-radius:1.2cqw;overflow:hidden;background:#120c04;
     background:
       linear-gradient(transparent,transparent) padding-box,
@@ -1881,8 +1881,8 @@
 
   /* 説明欄 */
   .card-face .card-descbox{
-    position:absolute;top:102.4cqw;left:6.1cqw;right:6.1cqw;height:33.4cqw;z-index:2;
-    padding:1.6cqw 3.4cqw 1.2cqw;
+    position:absolute;top:101cqw;left:6.1cqw;right:6.1cqw;height:32.6cqw;z-index:2;
+    padding:1.4cqw 3.4cqw 1cqw;
     background:
       radial-gradient(90% 70% at 50% -10%,rgba(255,255,255,.65),rgba(255,255,255,0) 60%),
       linear-gradient(180deg,var(--desc1),var(--desc2));
@@ -1894,7 +1894,7 @@
   .card-face .card-tribe{font-size:4.35cqw;font-weight:900;line-height:1.15;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;white-space:nowrap}
   .card-face .card-flavor{font-size:4.05cqw;font-weight:700;line-height:1.28;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;white-space:nowrap}
   .card-face .card-skillrow{
-    margin-top:.8cqw;padding-top:.8cqw;border-top:.35cqw solid var(--elem);
+    margin-top:.7cqw;padding-top:.7cqw;border-top:.35cqw solid var(--elem);
     display:flex;align-items:baseline;gap:2cqw;white-space:nowrap;overflow:hidden;
   }
   .card-face .skill-label{font-size:4.2cqw;font-weight:900;color:var(--elem);flex:0 0 auto}
@@ -1903,7 +1903,7 @@
   .card-face .card-atkrow b{font-size:5.6cqw}
   .card-face .atk-gap{display:inline-block;width:4cqw}
   .card-face .card-foot{
-    position:absolute;top:137.2cqw;left:8.5cqw;right:8.5cqw;height:5cqw;z-index:2;
+    position:absolute;top:134.7cqw;left:8.5cqw;right:8.5cqw;height:4.4cqw;z-index:2;
     display:flex;justify-content:space-between;align-items:center;line-height:1;
     padding:0;white-space:nowrap;
     font-size:3cqw;font-weight:900;color:#241806;
@@ -2216,7 +2216,7 @@
   .battle-card .card-face .rare-stars{gap:.55cqw}
   .battle-card .card-face .rare-star{width:7.05cqw;height:7.05cqw}
   /* 絵は枠と原画の比率を合わせ、containで右端まで見切れさせない */
-  .battle-card .card-face .mon-img-wrap{top:25.9cqw;left:7cqw;right:7cqw;width:auto;height:75.9cqw;aspect-ratio:auto;margin:0}
+  .battle-card .card-face .mon-img-wrap{top:25.9cqw;left:7cqw;right:7cqw;width:auto;height:74cqw;aspect-ratio:auto;margin:0}
   .battle-card .card-face .mon-img-wrap img{width:100%;height:100%;object-fit:contain!important;object-position:center!important;background:linear-gradient(180deg,#8fd8ff,#e8f7ff)}
   .battle-hp{margin-top:10px;padding:8px 10px 9px;border-radius:14px;background:rgba(2,6,23,.78);
     border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 20px rgba(0,0,0,.42)}
@@ -2270,20 +2270,64 @@
     .quick-change .quick-chip .icon-wrap img{width:52px;height:52px}
   }
 
-  /* レア以上は大げさに光る：点の格子なし、なめらかな虹光沢＋大きな柔らかいきらめきが走る */
-  .mon-card.rare-2{--gloss:.6;--gloss-speed:4.4s}
-  .mon-card.rare-3{--gloss:.85;--gloss-speed:3.6s}
-  .mon-card.rare-4{--gloss:1;--gloss-speed:2.9s}
-  .mon-card.rare-5{--gloss:1;--gloss-speed:2.3s}
-  .mon-card.rare-2 .card-face::after,.mon-card.rare-3 .card-face::after,
-  .mon-card.rare-4 .card-face::after,.mon-card.rare-5 .card-face::after{
+  /* レア度が上がるほど豪華に：N地味→R銀光沢→SR紫オーロラ＋きらめき→UR金閃光→レジェンド虹色神々しく。
+     点の格子なし。大きな柔らかい光と、なめらかな光沢帯だけを使う。 */
+  .mon-card.rare-1 .card-face::after{animation:none}
+  .mon-card.rare-2{--gloss:.5;--gloss-speed:5s}
+  .mon-card.rare-3{--gloss:.8;--gloss-speed:3.8s}
+  .mon-card.rare-4{--gloss:1;--gloss-speed:2.8s}
+  .mon-card.rare-5{--gloss:1;--gloss-speed:2.1s}
+  /* R：銀の光沢だけ。色は白〜銀青、帯は細く控えめ */
+  .mon-card.rare-2 .card-face::after{
     background:
-      radial-gradient(60% 42% at var(--mx,50%) var(--my,32%),rgba(255,255,255,.85),rgba(255,255,255,0) 72%),
-      radial-gradient(52px 52px at 16% 18%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),
-      radial-gradient(40px 40px at 84% 46%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%),
-      radial-gradient(58px 58px at 68% 86%,rgba(255,255,255,.6),rgba(255,255,255,0) 70%),
-      linear-gradient(115deg,rgba(255,90,180,0) 12%,rgba(255,90,180,.45) 34%,rgba(90,190,255,.5) 50%,rgba(120,255,180,.42) 64%,rgba(255,220,90,.4) 76%,rgba(255,255,255,0) 92%),
-      linear-gradient(105deg,rgba(255,255,255,0) 26%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 74%);
+      radial-gradient(55% 38% at var(--mx,50%) var(--my,32%),rgba(255,255,255,.55),rgba(255,255,255,0) 72%),
+      radial-gradient(34px 34px at 18% 20%,rgba(230,240,255,.4),rgba(255,255,255,0) 70%),
+      radial-gradient(28px 28px at 84% 52%,rgba(210,225,245,.35),rgba(255,255,255,0) 70%),
+      radial-gradient(30px 30px at 66% 86%,rgba(255,255,255,.3),rgba(255,255,255,0) 70%),
+      linear-gradient(115deg,rgba(190,210,235,0) 30%,rgba(220,235,255,.38) 47%,rgba(255,255,255,.55) 52%,rgba(190,210,235,0) 68%),
+      linear-gradient(105deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 66%);
+    background-size:auto,auto,auto,auto,240% 100%,240% 100%;
+    background-position:0 0,0 0,0 0,0 0,120% 0,120% 0;
+    opacity:calc(var(--gloss) * .55);
+    animation:cardGlossSweep var(--gloss-speed) ease-in-out infinite;
+  }
+  /* SR：紫のオーロラ＋青・桃のきらめきが増える */
+  .mon-card.rare-3 .card-face::after{
+    background:
+      radial-gradient(60% 42% at var(--mx,50%) var(--my,32%),rgba(240,230,255,.8),rgba(255,255,255,0) 72%),
+      radial-gradient(48px 48px at 16% 18%,rgba(190,160,255,.75),rgba(255,255,255,0) 70%),
+      radial-gradient(40px 40px at 84% 46%,rgba(120,200,255,.65),rgba(255,255,255,0) 70%),
+      radial-gradient(52px 52px at 68% 86%,rgba(255,170,230,.55),rgba(255,255,255,0) 70%),
+      linear-gradient(115deg,rgba(150,110,255,0) 16%,rgba(170,130,255,.5) 36%,rgba(110,200,255,.5) 52%,rgba(255,170,230,.42) 66%,rgba(150,110,255,0) 86%),
+      linear-gradient(105deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 72%);
+    background-size:auto,auto,auto,auto,240% 100%,240% 100%;
+    background-position:0 0,0 0,0 0,0 0,120% 0,120% 0;
+    opacity:calc(var(--gloss) * .55);
+    animation:cardGlossSweep var(--gloss-speed) ease-in-out infinite;
+  }
+  /* UR：金の閃光。白熱した芯と橙金の帯、強く速い */
+  .mon-card.rare-4 .card-face::after{
+    background:
+      radial-gradient(62% 44% at var(--mx,50%) var(--my,32%),rgba(255,248,200,.95),rgba(255,255,255,0) 72%),
+      radial-gradient(54px 54px at 16% 18%,rgba(255,215,80,.9),rgba(255,255,255,0) 70%),
+      radial-gradient(44px 44px at 84% 46%,rgba(255,180,40,.85),rgba(255,255,255,0) 70%),
+      radial-gradient(60px 60px at 68% 86%,rgba(255,230,140,.8),rgba(255,255,255,0) 70%),
+      linear-gradient(115deg,rgba(255,170,20,0) 14%,rgba(255,190,40,.6) 34%,rgba(255,250,210,.95) 50%,rgba(255,170,20,.55) 64%,rgba(255,170,20,0) 86%),
+      linear-gradient(105deg,rgba(255,255,255,0) 24%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 76%);
+    background-size:auto,auto,auto,auto,240% 100%,240% 100%;
+    background-position:0 0,0 0,0 0,0 0,120% 0,120% 0;
+    opacity:calc(var(--gloss) * .55);
+    animation:cardGlossSweep var(--gloss-speed) ease-in-out infinite;
+  }
+  /* レジェンド：虹色の神々しい光。全部入りで最も強く速い */
+  .mon-card.rare-5 .card-face::after{
+    background:
+      radial-gradient(66% 46% at var(--mx,50%) var(--my,32%),rgba(255,255,255,.98),rgba(255,255,255,0) 72%),
+      radial-gradient(58px 58px at 16% 18%,rgba(255,150,220,.9),rgba(255,255,255,0) 70%),
+      radial-gradient(48px 48px at 84% 46%,rgba(120,210,255,.9),rgba(255,255,255,0) 70%),
+      radial-gradient(64px 64px at 68% 86%,rgba(255,225,110,.9),rgba(255,255,255,0) 70%),
+      linear-gradient(115deg,rgba(255,90,180,0) 10%,rgba(255,90,180,.6) 28%,rgba(255,190,60,.6) 42%,rgba(140,255,170,.55) 54%,rgba(90,190,255,.65) 66%,rgba(190,130,255,.6) 78%,rgba(255,255,255,0) 94%),
+      linear-gradient(105deg,rgba(255,255,255,0) 22%,rgba(255,255,255,1) 50%,rgba(255,255,255,0) 78%);
     background-size:auto,auto,auto,auto,240% 100%,240% 100%;
     background-position:0 0,0 0,0 0,0 0,120% 0,120% 0;
     opacity:calc(var(--gloss) * .55);
@@ -2299,10 +2343,10 @@
     62%{opacity:var(--gloss)}
     88%,100%{background-position:0 0,0 0,0 0,0 0,-120% 0,-120% 0;opacity:calc(var(--gloss) * .35)}
   }
-  .mon-card.rare-2 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -14px 24px rgba(0,0,0,.4),0 0 14px rgba(210,225,245,.85),0 12px 24px rgba(0,0,0,.6)!important}
+  .mon-card.rare-2 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -14px 24px rgba(0,0,0,.4),0 0 12px rgba(210,225,245,.75),0 12px 24px rgba(0,0,0,.6)!important}
   .mon-card.rare-3 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.4),0 0 20px rgba(167,139,250,.95),0 0 42px rgba(167,139,250,.55),0 12px 24px rgba(0,0,0,.6)!important}
-  .mon-card.rare-4 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.4),0 0 24px rgba(255,190,40,1),0 0 52px rgba(255,160,20,.65),0 12px 24px rgba(0,0,0,.6)!important}
-  .mon-card.rare-5 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.35),0 0 26px rgba(255,150,220,1),0 0 54px rgba(120,200,255,.8),0 0 80px rgba(255,220,90,.55),0 12px 24px rgba(0,0,0,.6)!important}
+  .mon-card.rare-4 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.4),0 0 26px rgba(255,190,40,1),0 0 56px rgba(255,160,20,.7),0 12px 24px rgba(0,0,0,.6)!important}
+  .mon-card.rare-5 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.35),0 0 28px rgba(255,150,220,1),0 0 58px rgba(120,200,255,.85),0 0 88px rgba(255,220,90,.6),0 12px 24px rgba(0,0,0,.6)!important}
   .mon-card.silhouette .card-face::after{animation:none;opacity:0}
   @media(prefers-reduced-motion:reduce){
     .mon-card.rare-2 .card-face::after,.mon-card.rare-3 .card-face::after,
