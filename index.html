@@ -1719,6 +1719,35 @@
   .detail-full{width:min(100%,400px);aspect-ratio:3/5}
   .mon-img-wrap[data-mon],.detail-full[data-mon]{--pos:50% 50%}
   .mon-card .mon-img-wrap img,.detail-full img.detail-main{object-position:center}
+
+  /* ===== 詳細は属性枠なしで大きく／カードは3:4で顔を中央に ===== */
+  .detail{padding:0;overflow:hidden}
+  .detail>div:last-child{padding:16px 16px 18px}
+  .detail-full{width:100%;max-width:none;aspect-ratio:3/5;margin:0;border:none!important;border-radius:0;background:none;box-shadow:none!important}
+  .detail-full::before{display:none!important}
+  .detail-full img.detail-main{border:none!important;border-radius:0;box-shadow:none!important;object-position:center}
+  .detail-full.rare-5 img{box-shadow:none!important}
+  .mon-card .mon-img-wrap{aspect-ratio:3/4}
+  .mon-card .mon-img-wrap img{position:absolute;inset:auto;max-width:none;object-fit:cover;
+    width:calc(var(--zoom,1.25)*100%);height:calc(var(--zoom,1.25)*125%);
+    left:clamp(calc(100% - var(--zoom,1.25)*100%),calc(50% - var(--fx,.5)*var(--zoom,1.25)*100%),0px);
+    top:clamp(calc(100% - var(--zoom,1.25)*125%),calc(50% - var(--fy,.4)*var(--zoom,1.25)*125%),0px)}
+  .mon-card .mon-img-wrap[data-mon="lion"]{--fx:.62;--fy:.36;--zoom:1.37}
+  .mon-card .mon-img-wrap[data-mon="gorilla"]{--fx:.50;--fy:.36;--zoom:1.31}
+  .mon-card .mon-img-wrap[data-mon="croc"]{--fx:.29;--fy:.46;--zoom:1.55}
+  .mon-card .mon-img-wrap[data-mon="hippo"]{--fx:.34;--fy:.41;--zoom:1.53}
+  .mon-card .mon-img-wrap[data-mon="eagle"]{--fx:.52;--fy:.37;--zoom:1.18}
+  .mon-card .mon-img-wrap[data-mon="elephant"]{--fx:.53;--fy:.41;--zoom:1.18}
+  .mon-card .mon-img-wrap[data-mon="polarbear"]{--fx:.56;--fy:.28;--zoom:1.50}
+  .mon-card .mon-img-wrap[data-mon="shark"]{--fx:.28;--fy:.44;--zoom:1.55}
+  .mon-card .mon-img-wrap[data-mon="triceratops"]{--fx:.25;--fy:.58;--zoom:1.55}
+  .mon-card .mon-img-wrap[data-mon="unicorn"]{--fx:.35;--fy:.54;--zoom:1.48}
+  .mon-card .mon-img-wrap[data-mon="trex"]{--fx:.38;--fy:.42;--zoom:1.37}
+  .mon-card .mon-img-wrap[data-mon="phoenix"]{--fx:.65;--fy:.29;--zoom:1.49}
+  .mon-card .mon-img-wrap[data-mon="cerberus"]{--fx:.57;--fy:.44;--zoom:1.21}
+  .mon-card .mon-img-wrap[data-mon="seiryu"]{--fx:.41;--fy:.31;--zoom:1.35}
+  .mon-card .mon-img-wrap[data-mon="firedrake"]{--fx:.57;--fy:.44;--zoom:1.21}
+  .mon-card .mon-img-wrap[data-mon="ouryu"]{--fx:.68;--fy:.42;--zoom:1.55}
 </style>
 </head>
 <body>
