@@ -2871,45 +2871,67 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
   function isWarp(idx,r,c){ return !!warpTo(idx,r,c); }
 
-  /* コースの星：遠回りが必要な場所に3つ置く */
-  function computeStars(p, idx) {
-    function bfs(from) {
-      var dist = {}, q = [from]; dist[from[0]+","+from[1]] = 0;
-      while (q.length) {
-        var cur = q.shift(), d = dist[cur[0]+","+cur[1]];
-        [[-1,0],[1,0],[0,-1],[0,1]].forEach(function (v) {
-          var r = cur[0]+v[0], c = cur[1]+v[1], k = r+","+c;
-          if (r<0||r>=p.rows||c<0||c>=p.cols||k in dist) return;
-          if (p.walls.some(function(w){return w[0]===r&&w[1]===c;})) return;
-          if (isPit(idx,r,c)) return;
-          var land = warpTo(idx,r,c) || [r,c], lk = land[0]+","+land[1];
-          if (lk in dist) return;
-          dist[lk] = d+1; q.push(land);
-        });
-      }
-      return dist;
-    }
-    var ds = bfs(p.start), dg = bfs(p.goal), cands = [];
-    for (var r=0;r<p.rows;r++) for (var c=0;c<p.cols;c++) {
-      var k=r+","+c;
-      if (!(k in ds) || !(k in dg)) continue;
-      if ((r===p.start[0]&&c===p.start[1])||(r===p.goal[0]&&c===p.goal[1])) continue;
-      if (isPit(idx,r,c) || isWarp(idx,r,c)) continue;
-      cands.push({r:r,c:c,detour:ds[k]+dg[k]-p.shortest,far:ds[k]});
-    }
-    cands.sort(function(a,b){return b.detour-a.detour || b.far-a.far;});
-    var picked=[];
-    [2,1,0].forEach(function(minSep){
-      cands.forEach(function(cd){
-        if (picked.length>=3) return;
-        if (picked.some(function(x){return x.r===cd.r&&x.c===cd.c;})) return;
-        if (picked.some(function(x){return Math.abs(x.r-cd.r)+Math.abs(x.c-cd.c)<=minSep;})) return;
-        picked.push(cd);
-      });
-    });
-    return picked.map(function(x){return [x.r,x.c];});
-  }
-  var STARS = PROBLEMS.map(computeStars);
+  /* コースの星：よい解き方へ誘導する道しるべとして配置する。
+     序盤は最短に近い経路、後半は遠回り・くり返し・ワープ・落とし穴回避が要る経路。
+     全50ステージで、星3つを集めてゴールできることを実際の移動ルールで検証済み。
+     並び順は、取得済みチェックの位置をなるべく保てるよう調整している。 */
+  var STARS = [
+    /* エリア1（もんだい1〜10） */
+    [[3,2],[1,2],[1,4]],
+    [[3,1],[3,3],[2,4]],
+    [[3,1],[2,2],[2,4]],
+    [[3,4],[1,2],[3,2]],
+    [[3,0],[1,0],[3,2]],
+    [[3,1],[1,0],[0,4]],
+    [[0,4],[0,1],[1,0]],
+    [[3,4],[1,3],[0,1]],
+    [[3,4],[0,2],[3,2]],
+    [[1,1],[3,1],[0,3]],
+    /* エリア2（もんだい11〜20） */
+    [[3,2],[2,4],[0,3]],
+    [[1,2],[0,4],[0,1]],
+    [[2,0],[0,1],[0,4]],
+    [[1,1],[3,2],[1,4]],
+    [[0,4],[2,3],[3,0]],
+    [[3,3],[0,1],[2,0]],
+    [[2,4],[0,2],[2,0]],
+    [[1,0],[2,1],[0,3]],
+    [[2,4],[1,0],[0,3]],
+    [[2,2],[0,1],[0,4]],
+    /* エリア3（もんだい21〜30） */
+    [[3,4],[0,1],[2,2]],
+    [[1,4],[0,2],[3,0]],
+    [[2,2],[1,3],[3,4]],
+    [[2,3],[1,4],[1,0]],
+    [[1,3],[3,2],[1,0]],
+    [[1,3],[1,1],[3,3]],
+    [[0,3],[2,2],[3,0]],
+    [[1,0],[3,0],[2,2]],
+    [[2,4],[1,3],[3,1]],
+    [[2,3],[0,2],[2,0]],
+    /* エリア4（もんだい31〜40） */
+    [[0,3],[2,1],[4,4]],
+    [[4,5],[3,2],[0,1]],
+    [[4,1],[0,5],[0,2]],
+    [[2,0],[4,5],[1,3]],
+    [[0,2],[2,3],[1,5]],
+    [[4,5],[4,2],[2,3]],
+    [[0,5],[2,5],[1,0]],
+    [[4,1],[1,2],[0,5]],
+    [[3,3],[0,3],[1,0]],
+    [[0,1],[1,2],[4,1]],
+    /* エリア5（もんだい41〜50） */
+    [[4,3],[2,2],[1,0]],
+    [[4,3],[2,5],[0,1]],
+    [[3,4],[4,3],[2,1]],
+    [[1,3],[4,5],[3,2]],
+    [[1,2],[4,0],[4,5]],
+    [[2,3],[0,0],[0,2]],
+    [[0,1],[2,3],[1,2]],
+    [[4,3],[1,5],[0,0]],
+    [[2,4],[0,5],[2,2]],
+    [[0,3],[1,2],[4,5]]
+  ];
   var collected = {}; /* "r,c" -> true（今回の実行で新しく取った分） */
   var passedTaken = {}; /* 取得済みの星を通った表示用 */
   function starIndexAt(r,c){
@@ -3615,34 +3637,42 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     });
   });
 
-  function bfsNext(from) {
-    var p = prob(), goalKey = p.goal[0] + "," + p.goal[1];
-    var prev = {}, q = [from];
-    prev[from.row + "," + from.col] = null;
+  /* ヒントは、残りの星を集めてゴールする経路の次の一手を示す。
+     ゴールに入ると実行が終わるため、星が残る場合はゴールを通り抜けない。 */
+  function bfsNext(from, mask) {
+    var p = prob();
+    var startKey = from.row + "," + from.col + "," + mask;
+    var prev = {}, q = [{ row: from.row, col: from.col, mask: mask, len: 0 }];
+    prev[startKey] = null;
     while (q.length) {
-      var cur = q.shift(), ck = cur.row + "," + cur.col;
-      if (ck === goalKey) break;
+      var cur = q.shift(), ck = cur.row + "," + cur.col + "," + cur.mask;
       for (var name in DIRS) {
         var nr = cur.row + DIRS[name].dr, nc = cur.col + DIRS[name].dc;
         if (nr < 0 || nr >= p.rows || nc < 0 || nc >= p.cols) continue;
         if (isTree(nr, nc) || isPit(current, nr, nc)) continue;
+        var nextMask = cur.mask, sIdx = starIndexAt(nr, nc);
+        if (sIdx >= 0) nextMask |= (1 << sIdx);
         var land = warpTo(current, nr, nc) || [nr, nc];
-        var lk = land[0] + "," + land[1];
+        if (land[0] === p.goal[0] && land[1] === p.goal[1]) {
+          if (nextMask !== 7) continue;
+          var first = name, k = ck;
+          while (prev[k]) { first = prev[k].dir; k = prev[k].from; }
+          return { dir: first, len: cur.len + 1 };
+        }
+        var lk = land[0] + "," + land[1] + "," + nextMask;
         if (lk in prev) continue;
         prev[lk] = { from: ck, dir: name };
-        q.push({ row: land[0], col: land[1] });
+        q.push({ row: land[0], col: land[1], mask: nextMask, len: cur.len + 1 });
       }
     }
-    if (!(goalKey in prev)) return null;
-    var k = goalKey, first = null, len = 0;
-    while (prev[k]) { first = prev[k].dir; k = prev[k].from; len++; }
-    return { dir: first, len: len };
+    return null;
   }
   document.getElementById("hintBtn").addEventListener("click", function () {
     if (running) return;
     soundTab();
     var p = prob();
     var sim = { row: p.start[0], col: p.start[1] };
+    var mask = gotMask(current);
     var steps = [];
     programs[current].forEach(function (item) {
       var parts = String(item).split(":"), times = Number(parts[1] || 1);
@@ -3652,21 +3682,25 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       var d = DIRS[steps[i]];
       var nr = sim.row + d.dr, nc = sim.col + d.dc;
       if (nr < 0 || nr >= p.rows || nc < 0 || nc >= p.cols || isTree(nr, nc) || isPit(current, nr, nc)) {
-        var alt = bfsNext(sim);
+        var alt = bfsNext(sim, mask);
         setMessage((i + 1) + "こめで ぶつかるよ。" + (alt ? " かわりに " + DIRS[alt.dir].arrow + " " + DIRS[alt.dir].label + "は どう？" : ""), "bad");
         if (alt) flashCmd(alt.dir);
         return;
       }
+      var sIdx = starIndexAt(nr, nc);
+      if (sIdx >= 0) mask |= (1 << sIdx);
       var land = warpTo(current, nr, nc) || [nr, nc];
       sim = { row: land[0], col: land[1] };
       if (sim.row === p.goal[0] && sim.col === p.goal[1]) {
-        setMessage("ゴールに とどくよ。スタートを おしてね", "good");
+        if (mask === 7) setMessage("ほし3こで ゴールに とどくよ。スタートを おしてね", "good");
+        else setMessage("ゴールに とどくけど、ほしが のこるよ", "bad");
         return;
       }
     }
-    var next = bfsNext(sim);
-    if (!next) { setMessage("ゴールへ いけないみたい", "bad"); return; }
-    setMessage("ヒント：つぎは " + DIRS[next.dir].arrow + " " + DIRS[next.dir].label + "（ゴールまで あと " + next.len + "こ）");
+    var next = bfsNext(sim, mask);
+    if (!next) { setMessage("ほしを あつめて ゴールへ いけないみたい", "bad"); return; }
+    var got = (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1);
+    setMessage("ヒント：" + (got < 3 ? "ほしを あつめて " : "") + "つぎは " + DIRS[next.dir].arrow + " " + DIRS[next.dir].label + "（パーフェクトまで あと " + next.len + "こ）");
     flashCmd(next.dir);
   });
   function flashCmd(dir) {
