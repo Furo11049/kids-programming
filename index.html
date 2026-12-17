@@ -2775,6 +2775,216 @@
   .dock .actions{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:6px;margin-top:6px}
   .dock .actions .start-btn,.dock .actions .sub-btn{min-height:54px;font-size:15px;padding:4px 2px}
   @media(max-width:400px){.dock .actions .start-btn,.dock .actions .sub-btn{font-size:13px}}
+
+  /* ===== 実機指摘修正：ステージ1行バー・固定十字ドック・ずかん収集感 ===== */
+  .selector-head{flex-wrap:nowrap}
+  .stage-toggle{min-width:0;min-height:42px;white-space:nowrap;padding:5px 12px}
+  .stage-toggle>*{white-space:nowrap;flex:0 0 auto}
+  .stage-toggle .problem-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .stage-toggle .clear-count{font-size:12px;font-weight:900;color:#ffe9a8}
+  .stage-toggle .toggle-arrow{font-size:15px}
+  /* プログラム列は高さ上限＋枠内スクロール。盤面と操作盤を押し出さない */
+  .chips{max-height:118px;overflow-y:auto}
+  .program-box{margin-top:8px}
+  /* 操作盤：画面下に固定。プログラムが増えても下へ行かない */
+  .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:6px;z-index:30;
+    width:min(980px,calc(100% - 14px));display:grid;grid-template-columns:138px 1fr;gap:10px;
+    align-items:stretch;padding:9px}
+  #gameView{padding-bottom:196px}
+  .dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px}
+  .dpad .cmd{min-height:0;height:100%;flex-direction:column;gap:0;padding:3px 1px;border-radius:14px}
+  .dpad .cmd .arrow{font-size:24px;line-height:1.05;width:auto;height:auto;background:none;border:none;box-shadow:none}
+  .dpad .cmd small{font-size:10px;font-weight:900;line-height:1.1}
+  .dpad-center{display:flex;align-items:center;justify-content:center;color:rgba(255,233,168,.75);font-size:16px}
+  .dock-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .dock .repeat-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+  .dock .repeat-btn{min-height:40px;font-size:13.5px;padding:4px 2px}
+  .dock .actions{display:grid;grid-template-columns:1.5fr 1fr;gap:6px;margin:0}
+  .dock .actions .start-btn,.dock .actions .sub-btn{min-height:54px;font-size:16px;padding:4px 2px}
+  .dock-sub{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .dock-sub .history-btn,.dock-sub .sub-btn{min-height:40px;font-size:12.5px;padding:4px 1px;border-radius:12px;white-space:nowrap}
+  @media(max-width:400px){
+    .dock{grid-template-columns:124px 1fr;gap:8px;padding:8px}
+    #gameView{padding-bottom:188px}
+    .dock .actions .start-btn{font-size:15px}
+    .dock .actions .sub-btn{font-size:13px}
+    .dock-sub .history-btn,.dock-sub .sub-btn{font-size:11.5px}
+    .chips{max-height:104px}
+  }
+  /* ずかん：カードが主役。ボタンは詳細へ、バッジは小さく */
+  #zukanView h2{font-size:22px;margin:2px 0 2px}
+  #zukanView .dark-sub{font-size:12.5px;margin:0 0 8px}
+  #zukanView .back-game-btn{min-height:42px;font-size:15px;padding:7px 22px;margin:6px auto}
+  #zukanView .sort-bar{gap:5px;margin:4px 0 2px}
+  #zukanView .sort-btn{min-height:36px;font-size:12.5px;padding:4px 6px;border-width:2px}
+  #zukanView .zukan-count{font-size:13px;margin:4px 0 6px}
+  .mon-card{position:relative}
+  .card-badges{position:absolute;top:-7px;left:-4px;z-index:8;display:flex;gap:3px;pointer-events:none}
+  .card-badge{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:14px;background:rgba(2,6,23,.92);border:2px solid #ffd23e;box-shadow:0 3px 7px rgba(0,0,0,.7)}
+  .badge-quick{border-color:#38bdf8}
+  .detail-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .detail-btns .use-btn{margin:0;width:100%}
+  .quick-detail-btn{min-height:52px;border:3px solid rgba(255,255,255,.62);border-radius:14px;
+    background:linear-gradient(180deg,#38bdf8,#0369a1);color:#fff;font-family:inherit;font-size:15px;font-weight:900;
+    text-shadow:0 2px 0 rgba(0,0,0,.6);box-shadow:0 5px 0 rgba(0,0,0,.85);cursor:pointer;padding:6px 4px}
+  .quick-detail-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.85)}
+  .quick-detail-btn:disabled{opacity:.45}
+
+  /* 実機確認での追加修正 */
+  .layout{align-items:stretch}
+  .layout>section{width:100%;min-width:0}
+  .board-frame{width:min(100%,332px);margin:0 auto}
+  .message{min-height:28px;font-size:14px;margin-top:4px}
+  .chips{max-height:92px}
+  .enemy-info .ei-sub{display:none}
+  .enemy-info .ei-title{flex:0 1 auto}
+  .quick-change .quick-chip{padding:4px 1px 8px}
+  .quick-change .quick-chip .icon-wrap{width:38px;height:38px;margin:0 0 5px}
+  .quick-change .quick-chip .icon-wrap img{width:38px;height:38px}
+  .dock{padding:8px}
+  .dock .repeat-btn{min-height:38px}
+  .dock .actions .start-btn,.dock .actions .sub-btn{min-height:50px}
+  .dock-sub{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .dock-sub .history-btn,.dock-sub .sub-btn{min-height:38px;min-width:0;overflow:hidden}
+  #gameView{padding-bottom:170px}
+  .card-badges{top:34px;left:-6px;flex-direction:column}
+  .card-badge{width:24px;height:24px;font-size:13px}
+
+  /* 圧縮：盤面・プログラム・操作盤を1画面に */
+  .board-frame{width:min(100%,296px)}
+  .chips{max-height:66px}
+  .program-box{padding:6px 10px;min-height:0}
+  .program-head{margin-bottom:0}
+  .dock .cmd .arrow{font-size:21px}
+  .dock .cmd small{font-size:9px}
+  .dock .repeat-btn{min-height:36px;font-size:13px}
+  .dock .actions .start-btn,.dock .actions .sub-btn{min-height:47px}
+  .dock-sub .history-btn,.dock-sub .sub-btn{min-height:36px;font-size:11px;letter-spacing:0;padding:4px 0}
+  .enemy-info .ei-title{font-size:12.5px}
+  .enemy-info .ei-stats{font-size:11px}
+  .enemy-info .ei-match{font-size:11px;padding:3px 7px}
+  #gameView{padding-bottom:162px}
+
+  /* 1画面に収める最終圧縮 */
+  header h1{font-size:16px}
+  .topbar .menu-btn,.topbar .star-bank{min-height:44px}
+  .stage-toggle{min-height:38px}
+  .enemy-info{min-height:42px;padding:3px 9px}
+  .quick-change .quick-chip{padding:3px 1px 7px}
+  .quick-change .quick-chip .icon-wrap{width:33px;height:33px;margin:0 0 4px}
+  .quick-change .quick-chip .icon-wrap img{width:33px;height:33px}
+  .board-frame{width:min(100%,288px)}
+  .empty-note{display:none!important}
+  .chips{max-height:58px;padding:3px 2px}
+  .dock .cmd{padding:1px}
+  .dock .cmd .arrow{font-size:19px}
+  .dock .repeat-btn{min-height:34px}
+  .dock .actions .start-btn,.dock .actions .sub-btn{min-height:45px}
+  .dock-sub .history-btn,.dock-sub .sub-btn{min-height:34px}
+  #gameView{padding-bottom:156px}
+
+  .enemy-info .ei-stats{display:none}
+  .dock-sub .history-btn,.dock-sub .sub-btn{font-size:10.5px;border-width:2px}
+  .detail-btns .use-btn,.quick-detail-btn{font-size:14px;white-space:nowrap}
+
+  .dock-sub{grid-template-columns:.88fr .88fr 1fr 1.24fr}
+
+  /* ゲームアドバイザー指摘の修正 */
+  .board-frame{width:min(100%,266px)}
+  .char-stats{display:none}
+  .board-frame::after{width:34px;height:34px;font-size:19px;top:-11px;right:-5px}
+  .chip{min-height:41px;padding:4px 13px 4px 5px;font-size:13.5px}
+  .chip::before{width:12px;height:12px;right:-6px;margin-top:-6px}
+  .chip::after{width:11px;height:11px;left:-6px;margin-top:-6px}
+  .insert-slot{height:41px}
+  .chips{max-height:50px}
+  .chip-tools.show{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:6px}
+  .chip-tools .tool-run{grid-column:auto}
+  .chip-tool{min-height:39px;font-size:11.5px;padding:3px 1px;border-width:2px;white-space:nowrap}
+  .howto summary{cursor:pointer;list-style:none}
+  .howto{margin-top:10px}
+  #zukanView .back-game-btn{min-height:37px;font-size:14px;padding:5px 20px}
+  #zukanView .sort-btn{min-height:34px}
+  #zukanView .dark-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mon-card.silhouette .mon-img-wrap::after{content:"？";display:grid;place-items:center;
+    font-size:46px;font-weight:900;color:rgba(255,255,255,.4);text-shadow:0 2px 8px #000}
+  #zukanGrid .card-text{display:none}
+  .detail svg{width:84%;height:auto;display:block;margin:0 auto}
+  .detail-btns .use-btn,.quick-detail-btn{min-height:45px}
+  .record-panel{margin-top:12px}
+
+  .board-frame{width:min(100%,252px)}
+  .message{min-height:24px;font-size:13px}
+  .chips{max-height:46px}
+  .program-head .panel-title{font-size:14px}
+  .dock .repeat-btn{white-space:nowrap;font-size:13px}
+
+  .chip-tool{min-height:36px}
+  .chip-tools.show{margin-top:5px}
+  .quick-change .quick-chip .icon-wrap{width:31px;height:31px}
+  .quick-change .quick-chip .icon-wrap img{width:31px;height:31px}
+
+  #zukanGrid .card-flavor,#zukanGrid .card-tribe{display:none}
+  .mon-card.silhouette .mon-img-wrap::after{z-index:4;position:absolute;inset:0}
+  .mon-card.silhouette .mon-img-wrap img{opacity:.3}
+
+  /* アドバイザー第2回: 上部圧縮＋チップ小型化でプログラム全表示 */
+  h1{font-size:15px;margin:2px 0 4px}
+  .topbar .tab-btn,.topbar .star-count{min-height:38px;font-size:15px}
+  .stage-bar{min-height:34px}
+  .enemy-bar{padding:3px 8px}
+  .quick-change .quick-chip .quick-stats{display:none}
+  .quick-change .quick-chip{padding:3px 2px}
+  .board-frame{width:min(100%,238px)}
+  .board{grid-auto-rows:1fr}
+  .cell{min-height:0;overflow:hidden}
+  .chip{min-height:35px;padding:2px 9px 2px 3px;gap:2px}
+  .chip .chip-label{display:none}
+  .chip .num{width:19px;height:19px;font-size:11px}
+  .chip .arrow{font-size:17px}
+  .insert-slot{width:17px;height:35px;font-size:13px}
+  .chips{max-height:118px;gap:5px 3px}
+  .chip-tool{min-height:40px;font-size:11.5px;letter-spacing:0}
+  .mon-card.silhouette .card-face .mon-img-wrap::after{display:grid!important;content:"？";
+    place-items:center;position:absolute;inset:0;z-index:4;font-size:52px;font-weight:900;
+    color:rgba(255,255,255,.85);text-shadow:0 3px 10px #000}
+  .mon-card.silhouette .card-atkrow,.mon-card.silhouette .card-skillrow{visibility:hidden}
+  #zukanView .back-game-btn{width:auto;display:block;margin:6px auto;padding:5px 26px}
+  #zukanView .sort-btn{min-height:32px;font-size:13px;padding:4px 10px}
+  .detail svg{width:62%}
+
+  .chip{flex:0 0 auto;margin-right:4px}
+  .quick-chip .card-stats{display:none}
+  .chips{max-height:124px}
+
+  .quick-chip .icon-stats{display:none}
+  .chips{justify-content:flex-start}
+  .chip{margin-right:2px}
+
+  .chip{width:55px;justify-content:center}
+  .insert-slot{flex:0 0 16px;width:16px}
+  .chips{max-height:126px}
+
+  .chip{width:45px;padding:2px 6px 2px 2px}
+  .chip .num{width:17px;height:17px;min-width:17px;font-size:10.5px}
+  .chip .arrow{font-size:15px}
+  .insert-slot{flex:0 0 12px;width:12px;font-size:11px}
+  .chips{gap:5px 2px;max-height:118px}
+  .board-frame{width:min(100%,218px)}
+  .message{min-height:20px}
+  .quick-change .quick-chip .icon-wrap{width:29px;height:29px;margin-bottom:2px}
+  .quick-change .quick-chip .icon-wrap img{width:29px;height:29px}
+  .quick-change .quick-chip{padding:3px 1px 5px}
+
+  .chip-tool{min-height:36px}
+  .program-box{padding-bottom:6px}
+  .chips{gap:4px 2px;max-height:114px}
+  .board-frame{width:min(100%,212px)}
+
+  .chip-tools.show{grid-template-columns:.92fr .92fr .92fr .92fr 1.32fr}
+  .chip-tools .tool-run{font-size:11px;padding:3px 2px}
+  body:has(#stagePicker:not([hidden])) .dock{visibility:hidden}
 </style>
 </head>
 <body>
@@ -2815,17 +3025,17 @@
         <span aria-hidden="true">🗣️</span><span id="voiceLabel">よみあげ なし</span>
       </button>
     </div>
-    <p class="settings-note">きろくコードと さいしょからは、ずかんの いちばん下にあるよ。</p>
+    <p class="settings-note">きろくコードは下にあるよ。</p>
   </div>
 
   <main class="card view active" id="gameView">
     <div class="selector-head">
       <button type="button" class="stage-toggle" id="stageToggle" aria-expanded="false" aria-controls="stagePicker">
-        <span aria-hidden="true">🗺️</span><span>ステージ</span>
+        <span aria-hidden="true">🗺️</span>
         <span class="problem-title" id="problemTitle"></span>
-        <span class="toggle-arrow" id="stageToggleArrow" aria-hidden="true">▼ ひらく</span>
+        <span class="clear-count" id="clearCount"></span>
+        <span class="toggle-arrow" id="stageToggleArrow" aria-hidden="true">▼</span>
       </button>
-      <span class="clear-count" id="clearCount"></span>
     </div>
     <div class="stage-picker" id="stagePicker" hidden>
       <div class="area-tabs" id="areaTabs" role="group" aria-label="エリアを えらぶ"></div>
@@ -2853,55 +3063,59 @@
       <section aria-label="めいれいと プログラム">
         <div class="program-slot" id="programSlot"></div>
         <div class="dock" aria-label="そうさパネル">
-        <div class="palette">
-        <div class="commands">
-          <button type="button" class="cmd cmd-up" data-dir="up"><span class="arrow" aria-hidden="true">↑</span>うえに すすむ</button>
-          <button type="button" class="cmd cmd-right" data-dir="right"><span class="arrow" aria-hidden="true">→</span>みぎに すすむ</button>
-          <button type="button" class="cmd cmd-left" data-dir="left"><span class="arrow" aria-hidden="true">←</span>ひだりに すすむ</button>
-          <button type="button" class="cmd cmd-down" data-dir="down"><span class="arrow" aria-hidden="true">↓</span>したに すすむ</button>
+        <div class="dpad" role="group" aria-label="やじるし">
+          <span class="dpad-empty" aria-hidden="true"></span>
+          <button type="button" class="cmd cmd-up" data-dir="up" aria-label="うえに すすむ"><span class="arrow" aria-hidden="true">↑</span><small>うえ</small></button>
+          <span class="dpad-empty" aria-hidden="true"></span>
+          <button type="button" class="cmd cmd-left" data-dir="left" aria-label="ひだりに すすむ"><span class="arrow" aria-hidden="true">←</span><small>ひだり</small></button>
+          <span class="dpad-center" aria-hidden="true">✦</span>
+          <button type="button" class="cmd cmd-right" data-dir="right" aria-label="みぎに すすむ"><span class="arrow" aria-hidden="true">→</span><small>みぎ</small></button>
+          <span class="dpad-empty" aria-hidden="true"></span>
+          <button type="button" class="cmd cmd-down" data-dir="down" aria-label="したに すすむ"><span class="arrow" aria-hidden="true">↓</span><small>した</small></button>
+          <span class="dpad-empty" aria-hidden="true"></span>
         </div>
-        <div class="repeat-row">
-          <button type="button" class="repeat-btn" data-repeat="2">↻ まえのを 2かい</button>
-          <button type="button" class="repeat-btn" data-repeat="3">↻ まえのを 3かい</button>
+        <div class="dock-side">
+          <div class="repeat-row">
+            <button type="button" class="repeat-btn" data-repeat="2" aria-label="くりかえし 2かい">↻ ×2かい</button>
+            <button type="button" class="repeat-btn" data-repeat="3" aria-label="くりかえし 3かい">↻ ×3かい</button>
+          </div>
+          <div class="actions">
+            <button type="button" class="start-btn" id="startBtn">▶ スタート</button>
+            <button type="button" class="sub-btn" id="stepBtn">👣 1こずつ</button>
+          </div>
+          <div class="dock-sub">
+            <button type="button" class="history-btn" id="undoBtn">↩ もどす</button>
+            <button type="button" class="history-btn" id="redoBtn">すすむ ↪</button>
+            <button type="button" class="sub-btn" id="deleteOneBtn">1つ けす</button>
+            <button type="button" class="sub-btn" id="deleteAllBtn">ぜんぶ けす</button>
+          </div>
         </div>
-        </div>
-
         <div class="program-box">
           <div class="program-head">
             <p class="panel-title">プログラム</p>
             <span class="program-count" id="programCount"></span>
           </div>
-          <div class="history-row">
-            <button type="button" class="history-btn" id="undoBtn">↩ もどす</button>
-            <button type="button" class="history-btn" id="redoBtn">すすむ ↪</button>
-          </div>
-          <p class="program-guide">＋を おすと、そこに いれられるよ。命令を タップすると うごかせるよ</p>
+          <p class="program-guide">＋を おすと、そこに いれられるよ。めいれいを タップすると うごかせるよ</p>
           <div class="chips" id="chips"></div>
-          <div class="empty-note" id="emptyNote">命令を えらんでね</div>
+          <div class="empty-note" id="emptyNote">めいれいを えらんでね</div>
           <div class="chip-tools" id="chipTools">
             <button type="button" class="chip-tool tool-move" id="toolLeftBtn">◀ まえへ</button>
             <button type="button" class="chip-tool tool-move" id="toolRightBtn">つぎへ ▶</button>
             <button type="button" class="chip-tool tool-copy" id="toolCopyBtn">⧉ ふやす</button>
             <button type="button" class="chip-tool tool-del" id="toolDeleteBtn">🗑 けす</button>
-            <button type="button" class="chip-tool tool-run" id="toolRunBtn">▶ ここから スタート</button>
+            <button type="button" class="chip-tool tool-run" id="toolRunBtn">▶ ここから</button>
           </div>
         </div>
 
-        <div class="actions">
-          <button type="button" class="start-btn" id="startBtn">▶ スタート</button>
-          <button type="button" class="sub-btn" id="stepBtn">👣 1こずつ</button>
-          <button type="button" class="sub-btn" id="deleteOneBtn">1つ けす</button>
-          <button type="button" class="sub-btn" id="deleteAllBtn">ぜんぶ けす</button>
-        </div>
         </div>
       </section>
     </div>
 
-    <div class="howto" aria-label="あそびかた">
-      <p class="howto-title">あそびかた</p>
+    <details class="howto" aria-label="あそびかた">
+      <summary class="howto-title">あそびかた ▼</summary>
       <ol>
         <li>やじるしを ならべてね。</li>
-        <li>＋を おすと、そこに 命令を いれられるよ。命令を タップすると、うごかしたり ふやしたり できるよ。</li>
+        <li>＋を おすと、そこに めいれいを いれられるよ。めいれいを タップすると、うごかしたり ふやしたり できるよ。</li>
         <li>スタートを おすと うごくよ。</li>
         <li>ほしを あつめて ゴールしよう。はい色の ほしは とった あとだよ。</li>
         <li>ステージの ほし3こと ゴール1こは 1かいだけ。バトルに かつと、なんかいでも ほし2こ もらえるよ。</li>
@@ -2910,11 +3124,11 @@
         <li>ほしを つかって ストアで モンスターを ゲットしよう。</li>
         <li>バトルは じゃんけん。✊は ✌️に、✌️は ✋に、✋は ✊に つよいよ。ゆうりだと こうげき 1.5ばい！</li>
       </ol>
-    </div>
+    </details>
   </main>
   <section class="dark-card view" id="zukanView" aria-label="モンスターずかん">
     <h2>モンスターずかん</h2>
-    <p class="dark-sub">タップで チェンジ。クイックは 5たいまで えらべるよ</p>
+    <p class="dark-sub">カードを タップしてね ⭐つかってる ⚡クイック</p>
     <button type="button" class="back-game-btn">ゲームに もどる</button>
     <div class="sort-bar" role="group" aria-label="ならびかえ">
       <span class="sort-label">⇅</span>
@@ -3112,7 +3326,6 @@
     applyArea();
     var deco = document.getElementById("boardDeco");
     if (deco) { var h = ""; for (var i = 0; i < 24; i++) h += "<span>" + (i % 2 ? t[10] : area().deco) + "</span>"; deco.innerHTML = h; }
-    if (label) label.textContent = t[11];
   }
 
   var RARITY = {lion:1,gorilla:1,croc:2,hippo:2,eagle:2,elephant:2,polarbear:3,shark:3,triceratops:3,unicorn:3,trex:4,phoenix:4,cerberus:4,seiryu:5,firedrake:5,ouryu:5,rhino:1,peruda:1,illuyankashu:1,shin:2,fernigesh:3,vritra:4,kuzuryu:5,leviathan:5,mofumaru:5};
@@ -3770,7 +3983,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       btn.style.setProperty("--a1", a.c1); btn.style.setProperty("--a2", a.c2);
       btn.disabled = running;
       btn.setAttribute("aria-label", a.name + "（もんだい " + (from + 1) + "から" + to + "）クリア " + done + "/" + (to - from));
-      btn.innerHTML = '<span class="a-emoji">' + a.emoji + '</span><span class="a-name">' + a.name + '</span>';
+      btn.innerHTML = '<span class="a-emoji">' + a.emoji + '</span><span class="a-name">' + (["もり","サバンナ","しんかい","ようがん","てんくう"][ai] || a.name) + '</span>';
       btn.addEventListener("click", function () {
         if (running) return;
         soundTab();
@@ -4134,7 +4347,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         selectedChip = -1;
         tone(1175, 0.12, "triangle");
         renderChips(-1);
-        setMessage("ここに いれるよ。命令を えらんでね");
+        setMessage("ここに いれるよ。めいれいを えらんでね");
       });
       return slot;
     }
@@ -4149,13 +4362,13 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         (popIndex === i ? " pop-in" : "");
       chip.setAttribute("aria-label", (i + 1) + "こめ " + DIRS[dir].label + (times > 1 ? " " + times + "かい" : ""));
       chip.innerHTML = '<span class="num">' + (i + 1) + '</span>' +
-        '<span aria-hidden="true">' + DIRS[dir].arrow + '</span>' + DIRS[dir].label +
+        '<span class="arrow" aria-hidden="true">' + DIRS[dir].arrow + '</span><span class="chip-label">' + DIRS[dir].label + '</span>' +
         (times > 1 ? '<span class="chip-times">×' + times + '</span>' : '');
       chip.addEventListener("click", function () {
         if (running) return;
         if (selectedChip === i) {
           selectedChip = -1;
-          setMessage("命令 " + program.length + "こ");
+          setMessage("めいれい '" + program.length + "こ");
         } else {
           selectedChip = i;
           insertPos = i + 1;
@@ -4228,7 +4441,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   function setStagePicker(open) {
     stagePickerEl.hidden = !open;
     stageToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
-    document.getElementById("stageToggleArrow").textContent = open ? "▲ とじる" : "▼ ひらく";
+    document.getElementById("stageToggleArrow").textContent = open ? "▲" : "▼";
     if (open) queueMapRoad();
   }
   stageToggleEl.addEventListener("click", function () {
@@ -4244,6 +4457,8 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   });
   /* プログラム列を盤面のすぐ下（操作ドックの上）へ */
   document.getElementById("programSlot").appendChild(document.querySelector(".program-box"));
+  document.getElementById("settingsPanel").appendChild(document.getElementById("recordPanel"));
+  document.getElementById("settingsPanel").appendChild(document.querySelector(".howto"));
   function selectProblem(index, announce, keepPickerOpen) {
     if (!keepPickerOpen) setStagePicker(false);
     current = index;
@@ -4279,7 +4494,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       if (ex.warp) notes.push("むらさきの うずは ワープ");
       if (ex.pits) notes.push("くろい あなは おとしあな");
       if (index % 10 === 9) notes.push("クリアの あとは エリアボス");
-      setMessage((cleared[index] ? "クリアずみ。" : "命令を えらんでね。") + (notes.length ? " " + notes.join("。") + "。" : ""));
+      setMessage((cleared[index] ? "クリアずみ。" : "めいれいを えらんでね。") + (notes.length ? " " + notes.join("。") + "。" : ""));
     }
   }
 
@@ -4599,7 +4814,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     soundDelete();
     resetPosition();
     renderChips(-1);
-    setMessage(program.length ? (index + 1) + "こめを けした" : "命令を えらんでね");
+    setMessage(program.length ? (index + 1) + "こめを けした" : "めいれいを えらんでね");
   }
   deleteOneBtn.addEventListener("click", function () {
     if (running || !programs[current].length) return;
@@ -4626,7 +4841,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     soundDelete();
     resetPosition();
     renderChips(-1);
-    setMessage("ぜんぶ けした。命令を えらんでね");
+    setMessage("ぜんぶ けした。めいれいを えらんでね");
   });
 
   document.getElementById("toolLeftBtn").addEventListener("click", function () {
@@ -4685,7 +4900,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     h.redo.push(snapshotProgram());
     applySnapshot(h.undo.pop());
     tone(659, 0.12, "triangle");
-    setMessage("もどしたよ（命令 " + programs[current].length + "こ）");
+    setMessage("もどしたよ（めいれい '" + programs[current].length + "こ）");
   });
   document.getElementById("redoBtn").addEventListener("click", function () {
     if (running) return;
@@ -4694,7 +4909,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     h.undo.push(snapshotProgram());
     applySnapshot(h.redo.pop());
     tone(880, 0.12, "triangle");
-    setMessage("すすめたよ（命令 " + programs[current].length + "こ）");
+    setMessage("すすめたよ（めいれい '" + programs[current].length + "こ）");
   });
   document.getElementById("toolRunBtn").addEventListener("click", function () {
     if (running || selectedChip < 0) return;
@@ -4757,11 +4972,11 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     document.getElementById("charElem").textContent = ELEM_ICON[elemOf(mon)];
     document.getElementById("charStats").textContent = "⚔"+atkOf(mon)+" ❤"+hpOf(mon);
     applyTheme();
-    if (label) label.textContent = area().emoji + " " + area().name + "｜" + mon.name;
     renderEnemyInfo();
+    if (typeof renderQuickBar === "function") renderQuickBar();
   }
   function radarSvg(mon) {
-    var cx=110, cy=105, R=78, pts=[], grid="";
+    var cx=110, cy=105, R=60, pts=[], grid="";
     [0.25,0.5,0.75,1].forEach(function(f){
       var gp=[];
       for (var i=0;i<6;i++){ var a=-Math.PI/2+i*Math.PI/3; gp.push((cx+Math.cos(a)*R*f).toFixed(1)+","+(cy+Math.sin(a)*R*f).toFixed(1)); }
@@ -4771,10 +4986,10 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     mon.stats.forEach(function(v,i){
       var a=-Math.PI/2+i*Math.PI/3;
       pts.push((cx+Math.cos(a)*R*v/10).toFixed(1)+","+(cy+Math.sin(a)*R*v/10).toFixed(1));
-      var lx=cx+Math.cos(a)*(R+18), ly=cy+Math.sin(a)*(R+14);
+      var lx=cx+Math.cos(a)*(R+30), ly=cy+Math.sin(a)*(R+26);
       labels += '<text x="'+lx.toFixed(0)+'" y="'+ly.toFixed(0)+'" fill="#ffd23e" font-size="13" font-weight="bold" text-anchor="middle">'+STAT_LABELS[i]+" "+v+"</text>";
     });
-    return '<svg viewBox="-22 -8 264 232" style="width:100%;max-width:300px;display:block;margin:0 auto">'+grid+
+    return '<svg viewBox="-34 -16 288 248" style="width:100%;max-width:300px;display:block;margin:0 auto">'+grid+
       '<polygon points="'+pts.join(" ")+'" fill="rgba(255,210,62,.45)" stroke="#ffd23e" stroke-width="2.5"/>'+labels+'</svg>';
   }
 
@@ -5298,29 +5513,16 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       var card = document.createElement("div");
       card.className = "mon-card " + elemClass(mon) + " rare-" + (RARITY[mon.id]||1) + (owned ? "" : " silhouette not-owned") + (selected ? " selected" : "");
       card.setAttribute("role","button");
-      card.setAttribute("aria-label", owned ? mon.name + "に チェンジ" : "？？？");
+      card.setAttribute("aria-label", owned ? mon.name + "を くわしく みる" : "？？？");
       card.innerHTML = '<div class="card-face">' +
         cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？",owned?"full":"hidden") + '</div>' +
-        '<div class="card-btns">' +
-        (owned
-          ? '<button type="button" class="card-use-btn"'+(selected?" disabled":"")+'>'+(selected?"⭐ つかってる":"🔄 つかう")+'</button>'
-          : '<button type="button" class="card-use-btn" disabled>🔒 まだだよ</button>') +
-        '<button type="button" class="card-quick-btn'+(inQuick?" in-quick":"")+'"'+((!owned||quickFull)?" disabled":"")+
-          ' aria-label="'+mon.name+(inQuick?"を クイックから 外す":"を クイックに 入れる")+'">'+
-          (inQuick ? "⚡ クイックから 外す" : (quickFull ? "クイック いっぱい" : "クイックに 入れる"))+'</button>' +
-        '<button type="button" class="card-detail-btn" aria-label="くわしく みる">🔍</button></div>';
-      card.addEventListener("click", function(){
-        if (owned) { switchMonster(mon.id, card); renderZukan(); }
-        else { openDetail(mon); }
-      });
-      var detailBtn = card.querySelector(".card-detail-btn");
-      detailBtn.addEventListener("click", function(ev){
-        ev.stopPropagation(); openDetail(mon);
-      });
-      var quickBtn = card.querySelector(".card-quick-btn");
-      quickBtn.addEventListener("click", function(ev){
-        ev.stopPropagation(); toggleQuick(mon.id);
-      });
+        ((selected || inQuick)
+          ? '<div class="card-badges" aria-hidden="true">' +
+            (selected ? '<span class="card-badge badge-use">⭐</span>' : '') +
+            (inQuick ? '<span class="card-badge badge-quick">⚡</span>' : '') +
+            '</div>'
+          : '');
+      card.addEventListener("click", function(){ openDetail(mon); });
       return card;
     }
     function addSection(titleHtml, mons, cls) {
@@ -5366,10 +5568,15 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       '<p>'+"★".repeat(RARITY[mon.id]||1)+" "+RARE_LABEL[RARITY[mon.id]||1]+(owned ? "｜ひっさつ："+(SKILLS[mon.id]?SKILLS[mon.id].name:"") : "")+'</p>' +
       (owned ? '<p class="detail-tap-hint">👆 カードを タップすると ひっさつわざ！</p>' : '') +
       radarSvg(mon) +
-      (owned ? '<button type="button" class="use-btn" id="useBtn">'+(save.selected===mon.id?"⭐ いま つかってる！":mon.name+"を つかう")+'</button>' : '') +
+      (owned ? '<div class="detail-btns"><button type="button" class="use-btn" id="useBtn">'+(save.selected===mon.id?"⭐ つかってる":"🔄 つかう")+'</button>' +
+        '<button type="button" class="quick-detail-btn" id="quickDetailBtn"'+((quickIds().indexOf(mon.id)<0 && quickIds().length>=5)?" disabled":"")+'>' +
+        (quickIds().indexOf(mon.id)>=0 ? "⚡ クイックから 外す" : (quickIds().length>=5 ? "クイック いっぱい" : "⚡ クイックに 入れる")) +
+        '</button></div>' : '') +
       '</div></div>';
     var useBtn = document.getElementById("useBtn");
     if (useBtn) useBtn.addEventListener("click", function(){ switchMonster(mon.id); renderZukan(); });
+    var quickDetailBtn = document.getElementById("quickDetailBtn");
+    if (quickDetailBtn) quickDetailBtn.addEventListener("click", function(){ toggleQuick(mon.id); });
     /* 詳細カードのタップ演出：全レア度で大きい必殺技演出（傾けるドラッグとは分ける） */
     if (owned) {
       var dcard = box.querySelector(".detail-card");
