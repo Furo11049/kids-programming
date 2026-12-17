@@ -2712,7 +2712,7 @@
         <li>やじるしを ならべてね。</li>
         <li>スタートを おすと うごくよ。</li>
         <li>ほしを あつめて ゴールしよう。はい色の ほしは とった あとだよ。</li>
-        <li>ステージの ほし3こと ゴール1こは 1かいだけ。バトルに かつと、なんかいでも ほし1こ もらえるよ。</li>
+        <li>ステージの ほし3こと ゴール1こは 1かいだけ。バトルに かつと、なんかいでも ほし2こ もらえるよ。</li>
         <li>きと あなは よけてね。</li>
         <li>むらさきの うずは ワープだよ。</li>
         <li>ほしを つかって ストアで モンスターを ゲットしよう。</li>
@@ -2759,7 +2759,7 @@
 
   <section class="dark-card view" id="storeView" aria-label="モンスターストア">
     <h2>モンスターストア</h2>
-    <p class="dark-sub">ほしを つかって ゲットしよう（ほしは へるよ）<br>バトルに かつと ほし1こ もらえるよ</p>
+    <p class="dark-sub">ほしを つかって ゲットしよう（ほしは へるよ）<br>バトルに かつと ほし2こ もらえるよ</p>
     <button type="button" class="back-game-btn">ゲームに もどる</button>
     <div class="mon-grid" id="storeGrid"></div>
     <button type="button" class="back-game-btn">ゲームに もどる</button>
@@ -3134,6 +3134,17 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     saveObj.walletV = 2;
     return saveObj;
   }
+  /* バトル勝利のほし 1こ→2こへの移行：勝利済みステージ数ぶん1こずつ追加（1回だけ） */
+  function migrateBattleStars(saveObj) {
+    if (!saveObj || saveObj.battleStarV === 2) return saveObj;
+    var won = 0;
+    if (saveObj.battleWon && typeof saveObj.battleWon === "object") {
+      for (var i = 0; i < 50; i++) if (saveObj.battleWon[i]) won++;
+    }
+    saveObj.stars = Math.max(0, Math.floor(Number(saveObj.stars) || 0)) + won;
+    saveObj.battleStarV = 2;
+    return saveObj;
+  }
   function snapshotProgress(snap) {
     if (!validSnapshot(snap)) return -1;
     var earned = Math.max(0, Number(snap.save.stars) || 0) +
@@ -3194,7 +3205,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
   var save = loadSave();
   function loadSave() {
-    var def = { stars: 0, walletV: 2, owned: ["lion","gorilla"], selected: "lion", quick: [], best: {}, got: {}, battleWon: {}, goalGot: {}, uses: {}, wins: 0, bgm: false, voice: false, title: "" };
+    var def = { stars: 0, walletV: 2, owned: ["lion","gorilla"], selected: "lion", quick: [], battleStarV: 2, best: {}, got: {}, battleWon: {}, goalGot: {}, uses: {}, wins: 0, bgm: false, voice: false, title: "" };
     try {
       var stored = readStoredJson(SAVE_KEY);
       primarySaveState = stored.state;
@@ -3205,6 +3216,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         if (Array.isArray(raw.owned) && raw.owned.length) def.owned = raw.owned;
         if (raw.selected) def.selected = raw.selected;
         if (Array.isArray(raw.quick)) def.quick = raw.quick.slice();
+        def.battleStarV = raw.battleStarV === 2 ? 2 : 1;
         if (raw.best) def.best = raw.best;
         if (raw.got && typeof raw.got === "object") def.got = raw.got;
         if (raw.battleWon && typeof raw.battleWon === "object") def.battleWon = raw.battleWon;
@@ -3229,6 +3241,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       return def.owned.indexOf(id) >= 0 && arr.indexOf(id) === i;
     }).slice(0, 5);
     migrateWallet(def);
+    migrateBattleStars(def);
     /* 星の取得状態：旧データはベスト星の数だけ取得済みに移行（星の合計は減らさない） */
     if (!def.best || typeof def.best !== "object") def.best = {};
     if (!def.got || typeof def.got !== "object") def.got = {};
@@ -3351,9 +3364,9 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   function gotMask(idx){ return Math.floor(Number(save.got && save.got[idx]) || 0) & 7; }
   function gotCount(idx){ var m = gotMask(idx); return (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1); }
   function isStarTaken(idx, starIdx){ return starIdx >= 0 && (gotMask(idx) & (1 << starIdx)) !== 0; }
-  /* 1ステージ最大5こ：盤面の星3＋ゴール1＋バトル勝ち1 */
+  /* 1ステージ最大6こ：盤面の星3＋ゴール1＋バトル勝ち2 */
   function stageStarTotal(idx){
-    return gotCount(idx) + ((save.goalGot && save.goalGot[idx]) ? 1 : 0) + ((save.battleWon && save.battleWon[idx]) ? 1 : 0);
+    return gotCount(idx) + ((save.goalGot && save.goalGot[idx]) ? 1 : 0) + ((save.battleWon && save.battleWon[idx]) ? 2 : 0);
   }
 
   function prob() { return PROBLEMS[current]; }
@@ -3430,7 +3443,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     var clearedIndexes = [];
     cleared.forEach(function (done, i) { if (done) clearedIndexes.push(i); });
     if (primarySaveState !== "valid" && snap) {
-      save = migrateWallet(cloneJson(snap.save));
+      save = migrateBattleStars(migrateWallet(cloneJson(snap.save)));
       var union = {};
       snap.cleared.concat(clearedIndexes).forEach(function (index) {
         if (index >= 0 && index < PROBLEMS.length) union[index] = true;
@@ -3496,7 +3509,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       btn.disabled = running;
       btn.setAttribute("aria-label", a.name + "（もんだい " + (from + 1) + "から" + to + "）クリア " + done + "/" + (to - from));
       btn.innerHTML = '<span class="a-emoji">' + a.emoji + '</span><span class="a-name">' + a.name + '</span>' +
-        '<span class="a-prog">' + (done === to - from ? "👑 " : "") + "★" + done + "/" + (to - from) + " ⭐" + stars + "/" + ((to - from) * 5) + '</span>';
+        '<span class="a-prog">' + (done === to - from ? "👑 " : "") + "★" + done + "/" + (to - from) + " ⭐" + stars + "/" + ((to - from) * 6) + '</span>';
       btn.addEventListener("click", function () {
         if (running) return;
         soundTab();
@@ -4497,7 +4510,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
           await sleep(850);
           if (finished) return;
           var firstWin = !(save.battleWon && save.battleWon[current]);
-          var bonus = 1; /* バトル勝利のほしは、なんかいでも1こ */
+          var bonus = 2; /* バトル勝利のほしは、なんかいでも2こ */
           if (firstWin) { if (!save.battleWon) save.battleWon = {}; save.battleWon[current] = true; }
           save.stars += bonus; save.wins = (save.wins||0)+1; persist(); updateTopbar();
           ov.querySelector("#myFighter").classList.add("winner");
@@ -4979,12 +4992,13 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       meta |= BigInt(ownedMode) << BigInt(bits);
       bits += 1;
       if (ownedMode) {
-        var maskBits = options.prefix === "X" ? 25 : (options.prefix === "W" ? 24 : (options.prefix === "T" ? 19 : 17));
+        var maskBits = (options.prefix === "X" || options.prefix === "Y") ? 25 : (options.prefix === "W" ? 24 : (options.prefix === "T" ? 19 : 17));
         meta |= BigInt(mask) << BigInt(bits);
         bits += maskBits;
       }
       var payload = recordBase32BigInt(meta | (scoreValue << BigInt(bits)));
-      return (options.prefix || "K") + payload + recordCheckChar(payload);
+      return (options.prefix || "K") + payload +
+        recordCheckChar(options.prefix === "Y" ? "Y" + payload : payload);
     }
     var candidates = [];
     if (scores.slice(0, L).every(function (score) { return score > 0; })) {
@@ -5021,9 +5035,9 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     var stars = Math.max(0, Math.min(1249, Math.floor(save.stars || 0)));
     var owned = Array.isArray(save.owned) ? save.owned : [];
     return makeExactRecordCode(recordScores(), stars, owned, save.selected,
-      { prefix: "X", forceMask: true });
+      { prefix: "Y", forceMask: true });
   }
-  function recordFromScores(scores, stars, owned, selectedId, walletV) {
+  function recordFromScores(scores, stars, owned, selectedId, walletV, battleStarV) {
     var best = {}, got = {}, battleWon = {}, battleWins = 0;
     scores.forEach(function (score, index) {
       if (!score) return;
@@ -5031,7 +5045,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       if (board) { best[index] = board; got[index] = (1 << board) - 1; }
       if (score === 5) { battleWon[index] = true; battleWins++; }
     });
-    return { stars: stars, walletV: walletV || 1, wins: Math.min(5, battleWins), owned: owned.slice(),
+    return { stars: stars, walletV: walletV || 1, battleStarV: battleStarV || 1, wins: Math.min(5, battleWins), owned: owned.slice(),
              selected: selectedId, bgm: !!save.bgm,
              cleared: scores.map(function (score) { return score > 0; }),
              best: best, got: got, battleWon: battleWon, corrected: false };
@@ -5063,10 +5077,11 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
   function parseExactRecordCode(text) {
     var compact = normalizeRecordText(text).replace(/-/g, "");
-    if (!/^[KSTWX][0-9A-Z]+$/.test(compact) || compact.length < 3) return null;
-    var isSpend = compact[0] === "S" || compact[0] === "T" || compact[0] === "W" || compact[0] === "X";
+    if (!/^[KSTWXY][0-9A-Z]+$/.test(compact) || compact.length < 3) return null;
+    var isSpend = compact[0] === "S" || compact[0] === "T" || compact[0] === "W" || compact[0] === "X" || compact[0] === "Y";
     var payload = compact.slice(1, -1), check = compact.slice(-1);
-    if ((payload.length > 1 && payload[0] === "0") || recordCheckChar(payload) !== check) return null;
+    if ((payload.length > 1 && payload[0] === "0") ||
+        recordCheckChar(compact[0] === "Y" ? "Y" + payload : payload) !== check) return null;
     var n = 0n;
     for (var i = 0; i < payload.length; i++) {
       var digit = RECORD_ALPHABET.indexOf(payload[i]);
@@ -5089,7 +5104,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     bits += 1;
     var mask = 0;
     if (ownedMode) {
-      var maskBits = compact[0] === "X" ? 25 : (compact[0] === "W" ? 24 : (compact[0] === "T" ? 19 : 17));
+      var maskBits = (compact[0] === "X" || compact[0] === "Y") ? 25 : (compact[0] === "W" ? 24 : (compact[0] === "T" ? 19 : 17));
       mask = Number((n >> BigInt(bits)) & ((1n << BigInt(maskBits)) - 1n));
       bits += maskBits;
     }
@@ -5141,7 +5156,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
           { prefix: compact[0], forceMask: true })
       : makeExactRecordCode(scores, stars, owned, selectedId);
     if (reEncoded.replace(/-/g, "") !== compact) return null;
-    return recordFromScores(scores, stars, owned, selectedId, isSpend ? 2 : 1);
+    return recordFromScores(scores, stars, owned, selectedId, isSpend ? 2 : 1, compact[0] === "Y" ? 2 : 1);
   }
   function parseExactRecordCodeWithCorrection(text) {
     var compact = normalizeRecordText(text).replace(/-/g, "");
@@ -5295,7 +5310,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (oldM) return oldM;
     var normalized = normalizeRecordText(text);
     var compact = normalized.replace(/-/g, "");
-    if (compact[0] === "S" || compact[0] === "K" || compact[0] === "T" || compact[0] === "W" || compact[0] === "X") {
+    if (compact[0] === "S" || compact[0] === "K" || compact[0] === "T" || compact[0] === "W" || compact[0] === "X" || compact[0] === "Y") {
       var spendOrExact = parseExactRecordCodeWithCorrection(text);
       if (spendOrExact) return spendOrExact;
     }
@@ -5479,6 +5494,9 @@ cleared: clearedArr, best: best, got: got, battleWon: battleWon};
     save.goalGot = {};
     rec.cleared.forEach(function (done, i) { if (done) save.goalGot[i] = true; });
     save.bgm = rec.bgm; save.uses = {}; save.title = ""; save.quick = [];
+    /* 旧コード（バトル1この頃）は勝利済みぶん追加。Y形式は追加済みなので二重にしない */
+    save.battleStarV = rec.battleStarV === 2 ? 2 : 1;
+    migrateBattleStars(save);
     cleared = rec.cleared.slice();
     programs = PROBLEMS.map(function () { return []; });
     detailId = null;
