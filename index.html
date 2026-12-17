@@ -2286,22 +2286,23 @@
   .mon-card.rare-1 .card-face::after{animation:none;opacity:0}
   .mon-card.rare-1 .card-face.tilting::after{opacity:.55}
 
-  /* R：斜めの光沢帯が横切るだけ（光の塊は置かない） */
+  /* R：斜めの光沢帯が横切るだけ（光の塊は置かない）。改定7：濃さを2段階下げる（opacity .85→.65、傾けたとき 1→.8） */
   .mon-card.rare-2 .card-face::after{
     background:linear-gradient(115deg,rgba(190,212,240,0) 41%,rgba(205,226,248,.30) 47.5%,rgba(255,255,255,.9) 50%,rgba(190,212,240,.30) 52.5%,rgba(190,212,240,0) 59%);
     background-size:260% 100%;background-position:100% 0;background-repeat:no-repeat;
-    opacity:.85;animation:fxBandSweep 4.6s ease-in-out infinite;
+    opacity:.65;animation:fxBandSweep 4.6s ease-in-out infinite;
   }
   @keyframes fxBandSweep{
     0%,52%{background-position:100% 0}
     88%,100%{background-position:0% 0}
   }
   .mon-card.rare-2 .card-face.tilting::after{
-    animation:none;opacity:1;
+    animation:none;opacity:.8;
     background-position:calc(100% - var(--mx,50%)) 0;
   }
 
-  /* SR：紫の光沢帯が1本（中くらいの太さ・薄め）＋小さなきらめき。縁の光はなし。ゆっくり7.6秒 */
+  /* SR：紫の光沢帯が1本（中くらいの太さ・薄め）＋小さなきらめき。縁の光はなし。ゆっくり7.6秒。
+     改定7：エフェクトの濃さを2段階下げる（opacity .75→.55、傾けたとき .9→.7）。カード自体の紫はそのまま */
   .mon-card.rare-3 .card-face::after{
     background:
       linear-gradient(115deg,rgba(150,110,255,0) 38%,rgba(150,110,255,.22) 45%,rgba(255,255,255,.58) 50%,rgba(120,150,255,.22) 55%,rgba(120,150,255,0) 62%),
@@ -2311,14 +2312,14 @@
     background-size:260% 100%,auto,auto,auto;
     background-position:100% 0,0 0,0 0,0 0;
     background-repeat:no-repeat;
-    opacity:.75;animation:fxBandSweep4 7.6s ease-in-out infinite;
+    opacity:.55;animation:fxBandSweep4 7.6s ease-in-out infinite;
   }
   @keyframes fxBandSweep4{
     0%,45%{background-position:100% 0,0 0,0 0,0 0}
     85%,100%{background-position:0% 0,0 0,0 0,0 0}
   }
   .mon-card.rare-3 .card-face.tilting::after{
-    animation:none;opacity:.9;
+    animation:none;opacity:.7;
     background-position:calc(100% - var(--mx,50%)) 0,0 0,0 0,0 0;
   }
 
