@@ -1898,14 +1898,12 @@
   .card-face .card-atkrow b{font-size:5.6cqw}
   .card-face .atk-gap{display:inline-block;width:4cqw}
   .card-face .card-foot{
-    position:absolute;top:137.2cqw;left:6.1cqw;right:6.1cqw;height:5cqw;z-index:2;
+    position:absolute;top:137.2cqw;left:8.5cqw;right:8.5cqw;height:5cqw;z-index:2;
     display:flex;justify-content:space-between;align-items:center;line-height:1;
-    padding:0 2.4cqw;white-space:nowrap;
+    padding:0;white-space:nowrap;
     font-size:3cqw;font-weight:900;color:#241806;
-    background:linear-gradient(180deg,var(--desc1),var(--desc2));
-    border:1px solid color-mix(in srgb,var(--elem) 45%,#6b4a1c);
-    border-radius:1.2cqw;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 1px 3px rgba(0,0,0,.45);
+    background:none;border:none;border-radius:0;box-shadow:none;
+    text-shadow:0 1px 0 rgba(255,255,255,.9),0 0 4px rgba(255,255,255,.75),0 0 8px rgba(255,255,255,.45);
   }
   .mon-card.silhouette .card-face img{filter:brightness(0) contrast(1.2)}
 
@@ -2561,8 +2559,14 @@
   var ELEM_LABEL = {gu:"✊ グー",choki:"✌️ チョキ",pa:"✋ パー"};
   var ELEM_ICON = {gu:"✊",choki:"✌️",pa:"✋"};
   function elemOf(mon){ return ELEM[mon.id] || "gu"; }
-  function atkOf(mon){ return 20 + Math.round(mon.price * 0.35); }
-  function hpOf(mon){ return 120 + Math.round(mon.price * 0.9); }
+  /* レア度基準の強さ（価格は同レア度内の微差だけ）。
+     属性有利1.5倍・不利÷1.5・必殺技2倍（1回）前提で、
+     「不利属性は同レア度でも1つ上でも負けやすい／1つ上の相手は有利属性でだけ勝てる／
+       同じ属性ならレア度が高いほうが勝つ」になるよう全組み合わせを検証した数値。 */
+  var RARE_ATK = [0,20,27,36,49,66];
+  var RARE_HP  = [0,120,158,209,276,364];
+  function atkOf(mon){ return RARE_ATK[RARITY[mon.id]||1] + Math.round(mon.price * 0.01); }
+  function hpOf(mon){ return RARE_HP[RARITY[mon.id]||1] + Math.round(mon.price * 0.1); }
   function elemMult(atkMon, defMon){
     var a = elemOf(atkMon), d = elemOf(defMon);
     if ((a==="gu"&&d==="choki")||(a==="choki"&&d==="pa")||(a==="pa"&&d==="gu")) return 1.5;
