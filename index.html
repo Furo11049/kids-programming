@@ -2390,6 +2390,118 @@
     .mon-card.rare-4 .card-face::after,.mon-card.rare-5 .card-face::after,
     .mon-card.rare-4 .card-face{animation:none;background:linear-gradient(165deg,var(--frame1) 0%,var(--frame2) 78%)!important}
   }
+
+  /* ===== 詳細表示だけのレア度別演出（2026-12-17承認案。一覧・ストア・バトルは今のまま） =====
+     N：傾けるだけ。R：銀の光＋背景に小さな光。SR：アメジスト紫＋紫の粒子＋必殺技名が紫に光る。
+     UR：金の後光＋フチの白いポイント速回り＋タップで金の閃光。
+     レジェンド：虹の渦と粒子＋浮かんでゆっくり揺れる＋名前欄・説明欄も虹の煌めき＋
+     タップで必殺技演出＋背景全体が虹色に光る。点の格子は出さない。読みやすさ優先。 */
+  .detail{position:relative;isolation:isolate}
+  .detail>*{position:relative;z-index:1}
+  .detail::before,.detail::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+  .detail::before{z-index:-1;opacity:0}
+  .detail::after{z-index:0;opacity:0}
+  /* R：背景に小さな銀の光が少し */
+  .detail.rare-2::before{opacity:1;background:
+    radial-gradient(90px 90px at 12% 16%,rgba(220,235,255,.28),rgba(220,235,255,0) 70%),
+    radial-gradient(70px 70px at 88% 30%,rgba(200,220,248,.22),rgba(200,220,248,0) 70%),
+    radial-gradient(80px 80px at 70% 88%,rgba(220,235,255,.18),rgba(220,235,255,0) 70%),
+    radial-gradient(60px 60px at 24% 78%,rgba(200,220,248,.16),rgba(200,220,248,0) 70%);
+    animation:detailGlowPulse 5s ease-in-out infinite}
+  .detail-card.rare-2 .card-face::after{opacity:.85;animation-duration:3.2s}
+  /* SR：アメジストの紫の後光＋背景に紫の粒子が舞う */
+  .detail.rare-3::before{opacity:1;background:
+    radial-gradient(62% 52% at 50% 40%,rgba(168,85,247,.42),rgba(124,58,237,.16) 55%,rgba(124,58,237,0) 78%),
+    radial-gradient(120px 120px at 10% 12%,rgba(196,141,255,.30),rgba(196,141,255,0) 70%),
+    radial-gradient(110px 110px at 92% 86%,rgba(147,51,234,.26),rgba(147,51,234,0) 70%);
+    animation:detailGlowPulse 4.6s ease-in-out infinite}
+  .detail.rare-3::after{opacity:.9;background:
+    radial-gradient(7px 7px at 14% 30%,rgba(233,213,255,.95) 0 38%,rgba(196,141,255,.55) 58%,rgba(196,141,255,0) 74%),
+    radial-gradient(6px 6px at 84% 22%,rgba(216,180,254,.95) 0 38%,rgba(168,85,247,.5) 58%,rgba(168,85,247,0) 74%),
+    radial-gradient(8px 8px at 66% 58%,rgba(240,220,255,.95) 0 38%,rgba(192,132,252,.55) 58%,rgba(192,132,252,0) 74%),
+    radial-gradient(6px 6px at 30% 72%,rgba(221,190,255,.9) 0 38%,rgba(168,85,247,.5) 58%,rgba(168,85,247,0) 74%),
+    radial-gradient(7px 7px at 92% 66%,rgba(233,213,255,.9) 0 38%,rgba(147,51,234,.5) 58%,rgba(147,51,234,0) 74%),
+    radial-gradient(5px 5px at 48% 14%,rgba(245,230,255,.9) 0 38%,rgba(196,141,255,.45) 58%,rgba(196,141,255,0) 74%);
+    background-size:100% 220%;background-repeat:no-repeat;
+    animation:detailParticles 7s linear infinite}
+  .detail-card.rare-3 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(40,10,80,.4),0 0 30px rgba(168,85,247,.95),0 0 64px rgba(124,58,237,.7),0 12px 24px rgba(0,0,0,.6)!important}
+  .detail-card.rare-3 .skill-name{color:#4c1d95;animation:detailSkillGlow 2.6s ease-in-out infinite}
+  @keyframes detailSkillGlow{
+    0%,100%{text-shadow:0 0 5px rgba(196,141,255,.75),0 0 12px rgba(147,51,234,.45),0 1px 0 rgba(255,255,255,.8)}
+    50%{text-shadow:0 0 9px rgba(216,180,254,1),0 0 20px rgba(147,51,234,.8),0 1px 0 rgba(255,255,255,.9)}}
+  /* UR：金の後光（ゆっくり回る放射光）＋フチの白いポイントが速く回る */
+  .detail.rare-4::before{opacity:1;background:
+    radial-gradient(60% 50% at 50% 40%,rgba(255,224,130,.5),rgba(255,190,60,.2) 52%,rgba(255,190,60,0) 76%),
+    repeating-conic-gradient(from var(--fxb) at 50% 42%,rgba(255,220,120,.14) 0deg 7deg,rgba(255,220,120,0) 7deg 16deg);
+    -webkit-mask-image:radial-gradient(78% 66% at 50% 42%,#000 30%,rgba(0,0,0,.5) 62%,transparent 86%);
+    mask-image:radial-gradient(78% 66% at 50% 42%,#000 30%,rgba(0,0,0,.5) 62%,transparent 86%);
+    animation:fxSwirlSpin 26s linear infinite}
+  .detail-card.rare-4 .card-face{animation-duration:2.6s}
+  /* レジェンド：背景全体が虹色に光る＋粒子＋カードが浮かんでゆっくり揺れる */
+  .detail.rare-5::before{opacity:.85;background:
+    radial-gradient(66% 54% at 50% 38%,rgba(255,255,255,.42),rgba(255,255,255,0) 58%),
+    linear-gradient(120deg,rgba(255,90,140,.5),rgba(255,190,60,.5),rgba(140,255,170,.45),rgba(90,190,255,.5),rgba(190,130,255,.5),rgba(255,90,140,.5));
+    background-size:auto,260% 260%;
+    animation:detailRainbowBg 9s ease-in-out infinite alternate}
+  @keyframes detailRainbowBg{from{background-position:0 0,0% 40%}to{background-position:0 0,100% 60%}}
+  .detail.rare-5::after{opacity:.95;background:
+    radial-gradient(8px 8px at 12% 34%,rgba(255,255,255,1) 0 38%,rgba(255,190,225,.7) 58%,rgba(255,190,225,0) 74%),
+    radial-gradient(7px 7px at 86% 24%,rgba(255,240,170,1) 0 38%,rgba(255,210,90,.7) 58%,rgba(255,210,90,0) 74%),
+    radial-gradient(9px 9px at 68% 62%,rgba(190,240,255,1) 0 38%,rgba(120,200,255,.7) 58%,rgba(120,200,255,0) 74%),
+    radial-gradient(7px 7px at 28% 76%,rgba(210,255,210,1) 0 38%,rgba(140,255,170,.65) 58%,rgba(140,255,170,0) 74%),
+    radial-gradient(8px 8px at 94% 72%,rgba(240,220,255,1) 0 38%,rgba(200,150,255,.7) 58%,rgba(200,150,255,0) 74%),
+    radial-gradient(6px 6px at 46% 12%,rgba(255,255,255,1) 0 38%,rgba(255,220,240,.65) 58%,rgba(255,220,240,0) 74%);
+    background-size:100% 220%;background-repeat:no-repeat;
+    animation:detailParticles 6s linear infinite}
+  @keyframes detailParticles{from{background-position:0 70%}to{background-position:0 -70%}}
+  @keyframes detailGlowPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+  .detail-card.rare-5{animation:detailFloat 5.2s ease-in-out infinite}
+  @keyframes detailFloat{
+    0%,100%{transform:translateY(0) rotate(-.7deg)}
+    50%{transform:translateY(-8px) rotate(.7deg)}}
+  /* レジェンドの名前欄・説明欄も虹の煌めき（文字は濃いまま読みやすく） */
+  .detail-card.rare-5 .card-top,.detail-card.rare-5 .card-descbox{
+    background:
+      radial-gradient(46% 90% at 18% 0%,rgba(255,255,255,.85),rgba(255,255,255,0) 62%),
+      radial-gradient(38% 80% at 86% 110%,rgba(255,255,255,.7),rgba(255,255,255,0) 62%),
+      linear-gradient(115deg,#ffe0ec 0%,#fff3b0 22%,#d9f99d 42%,#bae6fd 62%,#e9d5ff 82%,#ffe0ec 100%)!important;
+    background-size:auto,auto,240% 100%;
+    animation:detailRainbowPlate 6s ease-in-out infinite alternate}
+  @keyframes detailRainbowPlate{from{background-position:0 0,0 0,0% 0}to{background-position:0 0,0 0,100% 0}}
+  /* タップ演出：URの金の閃光／レジェンドの必殺技バナー */
+  .detail-card{position:relative}
+  .detail-burst{position:absolute;inset:-12% -8%;z-index:8;pointer-events:none;border-radius:28px;opacity:0;
+    background:radial-gradient(circle at 50% 44%,rgba(255,255,255,1) 0%,rgba(255,244,190,.95) 26%,rgba(255,205,70,.75) 48%,rgba(255,170,30,.28) 66%,rgba(255,170,30,0) 78%);
+    animation:detailBurst .95s ease-out forwards}
+  .detail-burst.legend{background:
+    radial-gradient(circle at 50% 44%,rgba(255,255,255,1) 0%,rgba(255,240,210,.9) 22%,rgba(255,150,210,.55) 42%,rgba(120,200,255,.45) 60%,rgba(190,130,255,.28) 74%,rgba(190,130,255,0) 86%)}
+  @keyframes detailBurst{0%{opacity:0;transform:scale(.82)}16%{opacity:1}100%{opacity:0;transform:scale(1.14)}}
+  .detail-skill-banner{position:absolute;left:50%;top:44%;z-index:9;pointer-events:none;
+    transform:translate(-50%,-50%);max-width:97%;white-space:nowrap;
+    padding:12px 22px;border-radius:999px;
+    font-size:clamp(21px,6.4vw,33px);font-weight:900;letter-spacing:.03em;color:#fff;
+    background:linear-gradient(115deg,rgba(90,10,60,.9),rgba(20,16,70,.9) 55%,rgba(8,50,80,.9));
+    border:3px solid rgba(255,255,255,.92);
+    text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 14px rgba(255,190,240,.95),0 0 28px rgba(140,200,255,.8);
+    box-shadow:0 0 26px rgba(255,150,220,.9),0 0 52px rgba(120,200,255,.65),0 14px 30px rgba(0,0,0,.55);
+    animation:detailBanner 1.7s cubic-bezier(.2,1.3,.35,1) forwards}
+  @keyframes detailBanner{
+    0%{opacity:0;transform:translate(-50%,-38%) scale(.6) rotate(-3deg)}
+    16%{opacity:1;transform:translate(-50%,-50%) scale(1.06) rotate(1deg)}
+    26%{transform:translate(-50%,-50%) scale(1) rotate(0deg)}
+    78%{opacity:1}
+    100%{opacity:0;transform:translate(-50%,-58%) scale(1.02)}}
+  /* 未ゲットは光らせない */
+  .detail.silhouette::before,.detail.silhouette::after{display:none}
+  .detail.silhouette .detail-card{animation:none}
+  .detail.silhouette .detail-card .card-top,.detail.silhouette .detail-card .card-descbox{animation:none;
+    background:linear-gradient(180deg,var(--plate1),var(--plate2))!important}
+  @media(prefers-reduced-motion:reduce){
+    .detail::before,.detail::after,.detail-card.rare-5,
+    .detail-card.rare-5 .card-top,.detail-card.rare-5 .card-descbox,
+    .detail-card.rare-3 .skill-name,.detail-burst,.detail-skill-banner{animation:none}
+    .detail-burst,.detail-skill-banner{opacity:0}
+  }
 </style>
 </head>
 <body>
@@ -4286,12 +4398,11 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         '<button type="button" class="card-detail-btn" aria-label="くわしく みる">🔍</button></div>';
       card.addEventListener("click", function(){
         if (owned) { switchMonster(mon.id, card); renderZukan(); }
-        else { soundTab(); detailId = mon.id; renderZukan(); scrollDetail(); }
+        else { openDetail(mon); }
       });
       var detailBtn = card.querySelector(".card-detail-btn");
       detailBtn.addEventListener("click", function(ev){
-        ev.stopPropagation(); soundTab(); detailId = mon.id; renderZukan(); scrollDetail();
-        if (owned) speakName(mon);
+        ev.stopPropagation(); openDetail(mon);
       });
       return card;
     }
@@ -4330,7 +4441,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     var box = document.getElementById("zukanDetail");
     if (!detailId) { box.innerHTML = ""; window.scrollTo(0, y); return; }
     var mon = monsterById(detailId), owned = isOwned(mon.id);
-    box.innerHTML = '<div class="detail'+(owned?"":" silhouette")+'">' +
+    box.innerHTML = '<div class="detail rare-'+(RARITY[mon.id]||1)+(owned?"":" silhouette")+'">' +
       '<div class="detail-card mon-card '+elemClass(mon)+' rare-'+(RARITY[mon.id]||1)+(owned?"":" silhouette")+'"><div class="card-face">' +
       cardTop(mon, owned?mon.name:"？？？") + cardImg(mon,"card",owned?mon.name:"？？？",owned?"full":"hidden") + '</div></div>' +
       '<div><h3>'+(owned?mon.name:"？？？")+'</h3>' +
@@ -4341,11 +4452,45 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       '</div></div>';
     var useBtn = document.getElementById("useBtn");
     if (useBtn) useBtn.addEventListener("click", function(){ switchMonster(mon.id); renderZukan(); });
+    /* 詳細カードのタップ演出：URは金の閃光、レジェンドは必殺技バナー */
+    var rareLv = RARITY[mon.id]||1;
+    if (owned && rareLv >= 4) {
+      var dcard = box.querySelector(".detail-card");
+      if (dcard) {
+        var downX = 0, downY = 0;
+        dcard.addEventListener("pointerdown", function(ev){ downX = ev.clientX; downY = ev.clientY; });
+        dcard.addEventListener("click", function(ev){
+          if (Math.hypot(ev.clientX - downX, ev.clientY - downY) > 14) return;
+          Array.prototype.slice.call(dcard.querySelectorAll(".detail-burst,.detail-skill-banner"))
+            .forEach(function(el){ el.remove(); });
+          var burst = document.createElement("div");
+          burst.className = "detail-burst" + (rareLv === 5 ? " legend" : "");
+          dcard.appendChild(burst);
+          setTimeout(function(){ burst.remove(); }, 1000);
+          if (rareLv === 5) {
+            var sk = SKILLS[mon.id] || {name:"ひっさつわざ！", fx:"✨", kind:"magic"};
+            var banner = document.createElement("div");
+            banner.className = "detail-skill-banner";
+            banner.textContent = sk.fx + " " + sk.name;
+            dcard.appendChild(banner);
+            setTimeout(function(){ banner.remove(); }, 1750);
+            soundEffect(sk.kind); soundRoar();
+          } else {
+            soundSwitch();
+          }
+        });
+      }
+    }
     window.scrollTo(0, y);
   }
   function scrollDetail() {
     var box = document.getElementById("zukanDetail");
     if (box) box.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  /* 詳細を開く。読み上げオンのときはモンスター名を言う（未ゲットは名前を伏せる） */
+  function openDetail(mon) {
+    soundTab(); detailId = mon.id; renderZukan(); scrollDetail();
+    if (isOwned(mon.id)) speakName(mon);
   }
   /* 表示順：サイはゴリラの横（保存データ・No.・記録コードの順番は変えない） */
   function displayMonsters() {
