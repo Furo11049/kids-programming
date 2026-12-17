@@ -2334,14 +2334,15 @@
   /* URだけ：カードの縁（フレーム帯）を太く明るい金の光がぐるっと1周する。
      地（::before）を少し内側へ寄せて縁の帯を太くし、白熱した芯＋長い金の尾で大げさに光らせる。
      5.8秒で回す（7.6秒から少し速く。一覧表示でもうるさくない範囲）。
-     輝度はエフェクト側で上げる：白熱した芯を広く・明るくし、フチ外側の金発光も強める（カード自体の色は変えない） */
+     全体の輝度は上げない（前回上げた分は戻す）。代わりに一番明るいポイントだけ
+     純白で狭くし、周りの金の尾を落として、ぐるっと動く白い点が分かるようにする */
   .mon-card.rare-4 .card-face::before{
     inset:3.6cqw;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -16px 26px rgba(60,35,5,.25),inset 0 0 0 1px var(--pin),0 0 0 .55cqw rgba(255,232,130,1),0 0 3cqw rgba(255,205,55,1),0 0 5.5cqw rgba(255,175,25,.8);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -16px 26px rgba(60,35,5,.25),inset 0 0 0 1px var(--pin),0 0 0 .45cqw rgba(255,232,130,.8),0 0 2cqw rgba(255,205,55,.7),0 0 4cqw rgba(255,175,25,.5);
   }
   .mon-card.rare-4 .card-face{
     background:
-      conic-gradient(from var(--fxa) at 50% 50%,rgba(255,255,255,1) 0deg,rgba(255,250,215,1) 10deg,rgba(255,240,165,1) 26deg,rgba(255,208,65,1) 48deg,rgba(255,170,20,.78) 88deg,rgba(255,155,0,0) 132deg,rgba(255,155,0,0) 228deg,rgba(255,170,20,.78) 272deg,rgba(255,208,65,1) 312deg,rgba(255,240,165,1) 334deg,rgba(255,250,215,1) 350deg,rgba(255,255,255,1) 360deg),
+      conic-gradient(from var(--fxa) at 50% 50%,rgba(255,255,255,1) 0deg,rgba(255,255,255,1) 2deg,rgba(255,252,235,.98) 5deg,rgba(255,240,180,.88) 10deg,rgba(255,216,90,.62) 18deg,rgba(255,182,40,.3) 32deg,rgba(255,165,20,0) 60deg,rgba(255,165,20,0) 300deg,rgba(255,182,40,.3) 328deg,rgba(255,216,90,.62) 342deg,rgba(255,240,180,.88) 350deg,rgba(255,252,235,.98) 355deg,rgba(255,255,255,1) 358deg,rgba(255,255,255,1) 360deg),
       linear-gradient(165deg,var(--frame1) 0%,var(--frame2) 78%)!important;
     animation:fxEdgeSpin 5.8s linear infinite;
   }
@@ -2351,21 +2352,21 @@
     background:linear-gradient(165deg,var(--frame1) 0%,var(--frame2) 78%)!important;
   }
 
-  /* レジェンド：虹の渦（逆回転）＋後光＋舞い上がる粒子 */
+  /* レジェンド：虹の渦（逆回転）＋後光＋舞い上がる粒子。モヤは少し減らし透明度を上げて読みやすく */
   .mon-card.rare-5 .card-face::after{
     background:
-      radial-gradient(72% 42% at 50% 14%,rgba(255,255,255,.95),rgba(255,240,200,.35) 45%,rgba(255,240,200,0) 72%),
-      radial-gradient(2.8cqw 2.8cqw at 16% 42%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),
-      radial-gradient(2.2cqw 2.2cqw at 84% 48%,rgba(255,190,230,.95),rgba(255,190,230,0) 70%),
-      radial-gradient(2.5cqw 2.5cqw at 66% 38%,rgba(170,230,255,.95),rgba(170,230,255,0) 70%),
-      radial-gradient(2cqw 2cqw at 32% 52%,rgba(255,235,160,.95),rgba(255,235,160,0) 70%),
-      conic-gradient(from var(--fxb) at var(--cx,50%) var(--cy,42%),rgba(255,90,180,.40),rgba(255,190,60,.40),rgba(140,255,170,.36),rgba(90,190,255,.40),rgba(190,130,255,.40),rgba(255,90,180,.40));
+      radial-gradient(72% 42% at 50% 14%,rgba(255,255,255,.6),rgba(255,240,200,.2) 45%,rgba(255,240,200,0) 72%),
+      radial-gradient(2.8cqw 2.8cqw at 16% 42%,rgba(255,255,255,.8),rgba(255,255,255,0) 70%),
+      radial-gradient(2.2cqw 2.2cqw at 84% 48%,rgba(255,190,230,.8),rgba(255,190,230,0) 70%),
+      radial-gradient(2.5cqw 2.5cqw at 66% 38%,rgba(170,230,255,.8),rgba(170,230,255,0) 70%),
+      radial-gradient(2cqw 2cqw at 32% 52%,rgba(255,235,160,.8),rgba(255,235,160,0) 70%),
+      conic-gradient(from var(--fxb) at var(--cx,50%) var(--cy,42%),rgba(255,90,180,.27),rgba(255,190,60,.27),rgba(140,255,170,.24),rgba(90,190,255,.27),rgba(190,130,255,.27),rgba(255,90,180,.27));
     background-size:auto,100% 220%,100% 220%,100% 220%,100% 220%,auto;
     background-position:0 0,0 -40%,0 -15%,0 -60%,0 -25%,0 0;
     background-repeat:no-repeat;
     -webkit-mask-image:radial-gradient(88% 68% at var(--cx,50%) var(--cy,42%),#000 34%,rgba(0,0,0,.55) 62%,transparent 84%);
     mask-image:radial-gradient(88% 68% at var(--cx,50%) var(--cy,42%),#000 34%,rgba(0,0,0,.55) 62%,transparent 84%);
-    opacity:.9;
+    opacity:.72;
     animation:fxSwirlSpin 11s linear infinite reverse,fxParticles 6s linear infinite;
   }
   @keyframes fxSwirlSpin{to{--fxb:360deg}}
@@ -2374,11 +2375,11 @@
     to{background-position:0 0,0 90%,0 115%,0 70%,0 105%,0 0}
   }
   .mon-card.rare-5 .card-face.tilting{--cx:var(--mx,50%);--cy:var(--my,42%)}
-  .mon-card.rare-5 .card-face.tilting::after{opacity:1}
+  .mon-card.rare-5 .card-face.tilting::after{opacity:.85}
 
   .mon-card.rare-2 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -14px 24px rgba(0,0,0,.4),0 0 12px rgba(210,225,245,.75),0 12px 24px rgba(0,0,0,.6)!important}
   .mon-card.rare-3 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.4),0 0 22px rgba(147,51,234,.95),0 0 46px rgba(124,58,237,.62),0 12px 24px rgba(0,0,0,.6)!important}
-  .mon-card.rare-4 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -14px 24px rgba(0,0,0,.4),0 0 42px rgba(255,228,115,1),0 0 88px rgba(255,178,28,.95),0 12px 24px rgba(0,0,0,.6)!important}
+  .mon-card.rare-4 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.4),0 0 30px rgba(255,224,100,.85),0 0 60px rgba(255,178,28,.6),0 12px 24px rgba(0,0,0,.6)!important}
   .mon-card.rare-5 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.35),0 0 28px rgba(255,150,220,1),0 0 58px rgba(120,200,255,.85),0 0 88px rgba(255,220,90,.6),0 12px 24px rgba(0,0,0,.6)!important}
   .mon-card.silhouette .card-face::after{animation:none;opacity:0}
   @media(prefers-reduced-motion:reduce){
