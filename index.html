@@ -1760,7 +1760,7 @@
 
   .mon-card .card-face{
     container-type:inline-size;
-    aspect-ratio:100/146;
+    aspect-ratio:100/148;
     padding:0!important;
     border:1px solid rgba(20,12,4,.9)!important;
     border-radius:14px;
@@ -1776,7 +1776,7 @@
   }
   /* カードの地（レア度別背景＋ドット模様。斜線なし） */
   .mon-card .card-face::before{
-    content:"";position:absolute;inset:3.2cqw;z-index:0;pointer-events:none;
+    content:"";position:absolute;inset:2.7cqw;z-index:0;pointer-events:none;
     border:1px solid rgba(60,40,10,.55);border-radius:8px;
     background:
       radial-gradient(120% 55% at 50% -8%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),
@@ -1856,7 +1856,7 @@
 
   /* 絵（目一杯広く／属性色の額縁） */
   .mon-card .card-face .mon-img-wrap{
-    position:absolute;z-index:1;top:27.2cqw;left:7cqw;right:7cqw;width:auto;height:74.6cqw;aspect-ratio:auto;margin:0;
+    position:absolute;z-index:1;top:27.2cqw;left:7cqw;right:7cqw;width:auto;height:73.8cqw;aspect-ratio:auto;margin:0;
     border:1.15cqw solid transparent;border-radius:1.2cqw;overflow:hidden;background:#120c04;
     background:
       linear-gradient(transparent,transparent) padding-box,
@@ -1875,7 +1875,7 @@
 
   /* 説明欄 */
   .card-face .card-descbox{
-    position:absolute;top:103.4cqw;left:6.1cqw;right:6.1cqw;height:33.4cqw;z-index:2;
+    position:absolute;top:102.4cqw;left:6.1cqw;right:6.1cqw;height:33.4cqw;z-index:2;
     padding:1.6cqw 3.4cqw 1.2cqw;
     background:
       radial-gradient(circle,rgba(150,110,50,.12) 1px,rgba(255,255,255,0) 1.6px),
@@ -1898,10 +1898,14 @@
   .card-face .card-atkrow b{font-size:5.6cqw}
   .card-face .atk-gap{display:inline-block;width:4cqw}
   .card-face .card-foot{
-    position:absolute;top:138cqw;left:6.1cqw;right:6.1cqw;z-index:2;
-    display:flex;justify-content:space-between;align-items:center;line-height:1.15;
-    font-size:3.15cqw;font-weight:800;color:rgba(36,24,6,.85);
-    text-shadow:0 1px 0 rgba(255,255,255,.55);
+    position:absolute;top:137.2cqw;left:6.1cqw;right:6.1cqw;height:5cqw;z-index:2;
+    display:flex;justify-content:space-between;align-items:center;line-height:1;
+    padding:0 2.4cqw;white-space:nowrap;
+    font-size:3cqw;font-weight:900;color:#241806;
+    background:linear-gradient(180deg,var(--desc1),var(--desc2));
+    border:1px solid color-mix(in srgb,var(--elem) 45%,#6b4a1c);
+    border-radius:1.2cqw;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 1px 3px rgba(0,0,0,.45);
   }
   .mon-card.silhouette .card-face img{filter:brightness(0) contrast(1.2)}
 
