@@ -2247,6 +2247,20 @@
     .fighter.mine .battle-card .card-face,.fighter.enemy .battle-card .card-face{transform:none}
   }
 
+  /* クイックチェンジはゲーム画面の敵表示の直下 */
+  .quick-change{margin:8px 0 2px;min-width:0}
+  .quick-change .quick-label{margin:0 2px 2px}
+  .quick-change .quick-bar{gap:8px;padding:6px 2px 10px;scrollbar-width:thin}
+  .quick-change .quick-chip{min-width:82px;padding:8px 6px 12px}
+  .quick-change .quick-chip .icon-wrap{width:56px;height:56px;margin:0 0 7px}
+  .quick-change .quick-chip .icon-wrap img{width:56px;height:56px}
+  @media(max-width:640px){
+    .quick-change{margin-top:7px}
+    .quick-change .quick-bar{gap:7px;padding:5px 2px 9px}
+    .quick-change .quick-chip{min-width:76px;padding:7px 5px 11px}
+    .quick-change .quick-chip .icon-wrap{width:52px;height:52px}
+    .quick-change .quick-chip .icon-wrap img{width:52px;height:52px}
+  }
 </style>
 </head>
 <body>
@@ -2278,6 +2292,10 @@
     <div class="area-info" id="areaInfo"></div>
     <div class="numbers" id="numbers" role="group" aria-label="もんだいを えらぶ"></div>
     <div class="enemy-info" id="enemyInfo" aria-live="polite"></div>
+    <div class="quick-change" aria-label="クイック チェンジ">
+      <p class="quick-label">クイック チェンジ</p>
+      <div class="quick-bar" id="quickBar"></div>
+    </div>
 
     <div class="problem-nav">
       <button type="button" class="nav-btn" id="prevBtn">◀ まえ</button>
@@ -2367,8 +2385,6 @@
     <h2>モンスターずかん</h2>
     <p class="dark-sub">タップで チェンジ</p>
     <button type="button" class="back-game-btn">ゲームに もどる</button>
-    <p class="quick-label">クイック チェンジ</p>
-    <div class="quick-bar" id="quickBar"></div>
     <div class="sort-bar" role="group" aria-label="ならびかえ">
       <span class="sort-label">⇅</span>
       <button type="button" class="sort-btn" data-sort="rare">★ レア順</button>
@@ -4062,9 +4078,10 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
   var detailId = null;
   var zukanSort = "rare";
-  function renderZukan() {
-    var y = window.scrollY;
+  function renderQuickBar() {
     var quick = document.getElementById("quickBar");
+    if (!quick) return;
+    var x = quick.scrollLeft;
     quick.innerHTML = "";
     MONSTERS.forEach(function(mon){
       if (!isOwned(mon.id)) return;
@@ -4073,9 +4090,14 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       chip.className = "quick-chip" + (save.selected===mon.id ? " selected" : "");
       chip.setAttribute("aria-label", mon.name + " " + ELEM_LABEL[elemOf(mon)] + " こうげき" + atkOf(mon) + " HP" + hpOf(mon));
       chip.innerHTML = (save.selected===mon.id ? '<span class="q-star">⭐</span>' : '') + iconHtml(mon);
-      chip.addEventListener("click", function(){ switchMonster(mon.id, chip); renderZukan(); });
+      chip.addEventListener("click", function(){ switchMonster(mon.id, chip); renderQuickBar(); });
       quick.appendChild(chip);
     });
+    quick.scrollLeft = x;
+  }
+  function renderZukan() {
+    var y = window.scrollY;
+    renderQuickBar();
     Array.prototype.slice.call(document.querySelectorAll(".sort-btn")).forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-sort") === zukanSort);
     });
@@ -4196,6 +4218,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       card.appendChild(btn);
       grid.appendChild(card);
     });
+    renderQuickBar();
   }
   function showView(name) {
     ["gameView","zukanView","storeView"].forEach(function(id){
@@ -4204,6 +4227,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     document.getElementById("menuGame").classList.toggle("active", name === "gameView");
     document.getElementById("menuZukan").classList.toggle("active", name === "zukanView");
     document.getElementById("menuStore").classList.toggle("active", name === "storeView");
+    if (name === "gameView") renderQuickBar();
     if (name === "zukanView") renderZukan();
     if (name === "storeView") renderStore();
     window.scrollTo({top:0, behavior:"smooth"});
