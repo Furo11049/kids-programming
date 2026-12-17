@@ -2273,8 +2273,8 @@
   /* レア度ごとにエフェクトを段階化する（2026-12-17本人決定）。
      N：ほぼなし（傾けたときの柔らかい白光だけ）
      R：斜めの銀光沢帯が1本横切るだけ
-     SR：斜め光沢帯に戻す。細い虹色（紫〜青〜桃）の帯が2本、間隔を空けて横切る＋控えめなきらめき
-     UR：斜め光沢帯に戻す。太い金の閃光帯1本（白熱した芯）＋細い追随帯＋多めの金のきらめき
+     SR：斜め光沢帯に戻す。紫の帯が1本横切る＋小さなきらめき（薄め）
+     UR：斜め光沢帯に戻す。金の帯が2本横切る＋きらめき多め（SRより少し濃いが読みやすさ維持）
      レジェンド：虹色の渦が逆回転＋上部の後光＋粒子が下から舞い上がる
      SRとURの差は色・速さだけでなく帯の本数・太さ・きらめきの量でも付ける。
      点の格子・繰り返し斜線は全レア度で禁止。 */
@@ -2300,13 +2300,13 @@
     background-position:calc(100% - var(--mx,50%)) 0;
   }
 
-  /* SR：細い虹色の光沢帯が2本横切る（薄め。文字・絵の読みやすさ優先） */
+  /* SR：紫の光沢帯が1本横切る＋小さなきらめき（薄め。文字・絵の読みやすさ優先） */
   .mon-card.rare-3 .card-face::after{
     background:
-      linear-gradient(115deg,rgba(150,110,255,0) 36%,rgba(150,110,255,.20) 42%,rgba(255,255,255,.55) 45%,rgba(90,200,255,.22) 48%,rgba(90,200,255,0) 52%,rgba(255,150,220,0) 57%,rgba(255,150,220,.18) 61%,rgba(255,255,255,.45) 63.5%,rgba(170,140,255,.16) 66%,rgba(170,140,255,0) 70%),
-      radial-gradient(3cqw 3cqw at 18% 22%,rgba(210,190,255,.45),rgba(210,190,255,0) 70%),
-      radial-gradient(2.4cqw 2.4cqw at 84% 58%,rgba(160,220,255,.40),rgba(160,220,255,0) 70%),
-      radial-gradient(2.6cqw 2.6cqw at 66% 86%,rgba(255,190,230,.38),rgba(255,190,230,0) 70%);
+      linear-gradient(115deg,rgba(150,110,255,0) 38%,rgba(150,110,255,.22) 45%,rgba(255,255,255,.58) 50%,rgba(120,150,255,.22) 55%,rgba(120,150,255,0) 62%),
+      radial-gradient(2.4cqw 2.4cqw at 18% 22%,rgba(215,195,255,.45),rgba(215,195,255,0) 70%),
+      radial-gradient(2cqw 2cqw at 84% 58%,rgba(190,175,255,.40),rgba(190,175,255,0) 70%),
+      radial-gradient(2.2cqw 2.2cqw at 66% 86%,rgba(225,205,255,.38),rgba(225,205,255,0) 70%);
     background-size:260% 100%,auto,auto,auto;
     background-position:100% 0,0 0,0 0,0 0;
     background-repeat:no-repeat;
@@ -2321,26 +2321,26 @@
     background-position:calc(100% - var(--mx,50%)) 0,0 0,0 0,0 0;
   }
 
-  /* UR：太い金の閃光帯1本＋細い追随帯＋多めのきらめき（薄め。芯だけ少し強く） */
+  /* UR：金の光沢帯が2本横切る＋きらめき多め（SRより少し濃いが読みやすさ維持） */
   .mon-card.rare-4 .card-face::after{
     background:
-      linear-gradient(115deg,rgba(255,170,30,0) 30%,rgba(255,170,30,.22) 40%,rgba(255,205,60,.42) 46%,rgba(255,252,225,.78) 50%,rgba(255,205,60,.42) 54%,rgba(255,170,30,.22) 60%,rgba(255,170,30,0) 66%,rgba(255,215,90,0) 70%,rgba(255,215,90,.30) 73%,rgba(255,255,255,.55) 74.5%,rgba(255,215,90,0) 77%),
-      radial-gradient(3.2cqw 3.2cqw at 16% 20%,rgba(255,240,190,.55),rgba(255,240,190,0) 70%),
-      radial-gradient(2.4cqw 2.4cqw at 86% 32%,rgba(255,225,140,.50),rgba(255,225,140,0) 70%),
-      radial-gradient(2.8cqw 2.8cqw at 74% 82%,rgba(255,235,170,.48),rgba(255,235,170,0) 70%),
-      radial-gradient(2.2cqw 2.2cqw at 30% 68%,rgba(255,245,205,.45),rgba(255,245,205,0) 70%),
-      radial-gradient(2cqw 2cqw at 56% 14%,rgba(255,230,150,.42),rgba(255,230,150,0) 70%);
+      linear-gradient(115deg,rgba(255,190,50,0) 34%,rgba(255,190,50,.34) 42%,rgba(255,252,225,.85) 47%,rgba(255,190,50,.34) 52%,rgba(255,190,50,0) 57%,rgba(255,215,90,0) 62%,rgba(255,215,90,.32) 67%,rgba(255,255,255,.68) 70%,rgba(255,215,90,.28) 73%,rgba(255,215,90,0) 78%),
+      radial-gradient(3.2cqw 3.2cqw at 16% 20%,rgba(255,240,190,.60),rgba(255,240,190,0) 70%),
+      radial-gradient(2.4cqw 2.4cqw at 86% 32%,rgba(255,225,140,.55),rgba(255,225,140,0) 70%),
+      radial-gradient(2.8cqw 2.8cqw at 74% 82%,rgba(255,235,170,.52),rgba(255,235,170,0) 70%),
+      radial-gradient(2.2cqw 2.2cqw at 30% 68%,rgba(255,245,205,.50),rgba(255,245,205,0) 70%),
+      radial-gradient(2cqw 2cqw at 56% 14%,rgba(255,230,150,.46),rgba(255,230,150,0) 70%);
     background-size:260% 100%,auto,auto,auto,auto,auto;
     background-position:100% 0,0 0,0 0,0 0,0 0,0 0;
     background-repeat:no-repeat;
-    opacity:.8;animation:fxBandSweep6 2.8s ease-in-out infinite;
+    opacity:.85;animation:fxBandSweep6 2.8s ease-in-out infinite;
   }
   @keyframes fxBandSweep6{
     0%,38%{background-position:100% 0,0 0,0 0,0 0,0 0,0 0}
     82%,100%{background-position:0% 0,0 0,0 0,0 0,0 0,0 0}
   }
   .mon-card.rare-4 .card-face.tilting::after{
-    animation:none;opacity:.95;
+    animation:none;opacity:1;
     background-position:calc(100% - var(--mx,50%)) 0,0 0,0 0,0 0,0 0,0 0;
   }
 
