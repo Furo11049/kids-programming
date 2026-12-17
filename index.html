@@ -1775,16 +1775,17 @@
     transition:transform .35s ease;
     touch-action:pan-y;
   }
-  /* カードの地（レア度別背景＋ドット模様。斜線なし） */
+  /* カードの地（レア度別背景＋なめらかな光。点の格子・斜線なし） */
   .mon-card .card-face::before{
     content:"";position:absolute;inset:2.7cqw;z-index:0;pointer-events:none;
     border:1px solid rgba(60,40,10,.55);border-radius:8px;
     background:
       radial-gradient(120% 55% at 50% -8%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),
-      radial-gradient(circle,rgba(255,255,255,.20) 1px,rgba(255,255,255,0) 1.7px),
-      radial-gradient(circle,var(--glitter) 1px,rgba(255,255,255,0) 1.9px),
+      radial-gradient(26px 26px at 14% 18%,var(--glitter),rgba(255,255,255,0) 70%),
+      radial-gradient(20px 20px at 84% 30%,var(--glitter),rgba(255,255,255,0) 70%),
+      radial-gradient(30px 30px at 68% 82%,var(--glitter),rgba(255,255,255,0) 70%),
+      radial-gradient(18px 18px at 24% 90%,var(--glitter),rgba(255,255,255,0) 70%),
       linear-gradient(180deg,var(--ground1) 0%,var(--ground2) 100%);
-    background-size:auto,9px 9px,13px 13px,auto;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -16px 26px rgba(60,35,5,.25),inset 0 0 0 1px var(--pin);
   }
   .mon-card.rare-5 .card-face{
@@ -1793,17 +1794,18 @@
   .mon-card.rare-5 .card-face::before{
     background:
       radial-gradient(130% 60% at 50% -12%,rgba(255,255,255,.95),rgba(255,255,255,0) 52%),
-      radial-gradient(circle,rgba(255,255,255,.55) 1px,rgba(255,255,255,0) 1.8px),
+      radial-gradient(34px 34px at 16% 22%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),
+      radial-gradient(26px 26px at 86% 38%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%),
+      radial-gradient(38px 38px at 70% 84%,rgba(255,255,255,.65),rgba(255,255,255,0) 70%),
       linear-gradient(155deg,#ffd6e8 0%,#fff3b0 22%,#c8f7c5 42%,#bde7ff 62%,#e3ccff 82%,#ffd6e8 100%);
-    background-size:auto,10px 10px,auto;
   }
   .mon-card.rare-4 .card-face::before{
     background:
       radial-gradient(120% 55% at 50% -8%,rgba(255,255,255,.9),rgba(255,255,255,0) 55%),
       repeating-conic-gradient(from -90deg at 50% -20%,rgba(255,255,255,.13) 0deg 5deg,rgba(255,255,255,0) 5deg 11deg),
-      radial-gradient(circle,rgba(255,255,255,.4) 1px,rgba(255,255,255,0) 1.7px),
+      radial-gradient(30px 30px at 18% 24%,rgba(255,255,255,.6),rgba(255,255,255,0) 70%),
+      radial-gradient(24px 24px at 82% 70%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),
       linear-gradient(180deg,var(--ground1) 0%,var(--ground2) 100%);
-    background-size:auto,auto,9px 9px,auto;
   }
   /* 光沢（タップで傾いたときに流れる） */
   .mon-card .card-face::after{
@@ -1813,11 +1815,14 @@
   }
   .mon-card .card-face.tilting{transition:transform .08s ease}
   .mon-card .card-face.tilting::after{opacity:1}
-  .mon-card.rare-3 .card-face::after,.mon-card.rare-4 .card-face::after,.mon-card.rare-5 .card-face::after{
+  .mon-card.rare-2 .card-face::after,.mon-card.rare-3 .card-face::after,.mon-card.rare-4 .card-face::after,.mon-card.rare-5 .card-face::after{
     background:
       radial-gradient(55% 38% at var(--mx,50%) 18%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),
-      radial-gradient(circle,rgba(255,255,255,.8) 1px,rgba(255,255,255,0) 2px);
-    background-size:auto,13px 13px;
+      radial-gradient(42px 42px at 18% 24%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),
+      radial-gradient(34px 34px at 82% 62%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%),
+      linear-gradient(115deg,rgba(255,120,180,0) 18%,rgba(255,120,180,.20) 38%,rgba(120,200,255,.22) 52%,rgba(160,255,190,.18) 64%,rgba(255,255,255,0) 84%);
+    background-size:auto,auto,auto,220% 100%;
+    background-position:0 0,0 0,0 0,calc(100% - var(--mx,50%)) 0;
   }
   .mon-card.selected .card-face{outline:2px solid rgba(255,243,176,.95);outline-offset:2px}
 
@@ -1879,9 +1884,8 @@
     position:absolute;top:102.4cqw;left:6.1cqw;right:6.1cqw;height:33.4cqw;z-index:2;
     padding:1.6cqw 3.4cqw 1.2cqw;
     background:
-      radial-gradient(circle,rgba(150,110,50,.12) 1px,rgba(255,255,255,0) 1.6px),
+      radial-gradient(90% 70% at 50% -10%,rgba(255,255,255,.65),rgba(255,255,255,0) 60%),
       linear-gradient(180deg,var(--desc1),var(--desc2));
-    background-size:8px 8px,auto;
     border:1px solid color-mix(in srgb,var(--elem) 55%,#6b4a1c);
     border-radius:1.4cqw;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -6px 12px rgba(120,85,25,.2),0 1px 4px rgba(0,0,0,.5);
@@ -1963,15 +1967,18 @@
     background-size:auto,220% 100%;
     background-position:0 0,calc(100% - var(--mx,50%)) 0;
   }
+  .detail-full.rare-2.tilting::after,
   .detail-full.rare-3.tilting::after,
   .detail-full.rare-4.tilting::after,
   .detail-full.rare-5.tilting::after{
     background:
       radial-gradient(58% 40% at var(--mx,50%) var(--my,50%),rgba(255,255,255,.78),rgba(255,255,255,0) 72%),
-      radial-gradient(circle,rgba(255,255,255,.85) 1px,rgba(255,255,255,0) 2px),
-      linear-gradient(105deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 70%);
-    background-size:auto,13px 13px,220% 100%;
-    background-position:0 0,0 0,calc(100% - var(--mx,50%)) 0;
+      radial-gradient(46px 46px at 16% 20%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%),
+      radial-gradient(36px 36px at 84% 58%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%),
+      linear-gradient(115deg,rgba(255,120,180,0) 16%,rgba(255,120,180,.42) 36%,rgba(120,200,255,.46) 50%,rgba(160,255,190,.38) 62%,rgba(255,255,255,0) 82%),
+      linear-gradient(105deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.8) 50%,rgba(255,255,255,0) 72%);
+    background-size:auto,auto,auto,220% 100%,220% 100%;
+    background-position:0 0,0 0,0 0,calc(100% - var(--mx,50%)) 0,calc(100% - var(--mx,50%)) 0;
   }
   @media(prefers-reduced-motion:reduce){
     .detail-full{transition:none;transform:none}
@@ -2005,13 +2012,15 @@
     background-size:auto,220% 100%;
     background-position:0 0,calc(100% - var(--mx,50%)) 0;
   }
-  .detail-card.rare-3 .card-face::after,.detail-card.rare-4 .card-face::after,.detail-card.rare-5 .card-face::after{
+  .detail-card.rare-2 .card-face::after,.detail-card.rare-3 .card-face::after,.detail-card.rare-4 .card-face::after,.detail-card.rare-5 .card-face::after{
     background:
       radial-gradient(58% 40% at var(--mx,50%) var(--my,50%),rgba(255,255,255,.78),rgba(255,255,255,0) 72%),
-      radial-gradient(circle,rgba(255,255,255,.85) 1px,rgba(255,255,255,0) 2px),
-      linear-gradient(105deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 70%);
-    background-size:auto,13px 13px,220% 100%;
-    background-position:0 0,0 0,calc(100% - var(--mx,50%)) 0;
+      radial-gradient(46px 46px at 16% 20%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%),
+      radial-gradient(36px 36px at 84% 58%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%),
+      linear-gradient(115deg,rgba(255,120,180,0) 16%,rgba(255,120,180,.42) 36%,rgba(120,200,255,.46) 50%,rgba(160,255,190,.38) 62%,rgba(255,255,255,0) 82%),
+      linear-gradient(105deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.8) 50%,rgba(255,255,255,0) 72%);
+    background-size:auto,auto,auto,220% 100%,220% 100%;
+    background-position:0 0,0 0,0 0,calc(100% - var(--mx,50%)) 0,calc(100% - var(--mx,50%)) 0;
   }
   @media(max-width:640px){
     #zukanGrid .mon-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}
@@ -2259,6 +2268,45 @@
     .quick-change .quick-chip{min-width:0;padding:7px 2px 11px}
     .quick-change .quick-chip .icon-wrap{width:52px;height:52px}
     .quick-change .quick-chip .icon-wrap img{width:52px;height:52px}
+  }
+
+  /* レア以上は大げさに光る：点の格子なし、なめらかな虹光沢＋大きな柔らかいきらめきが走る */
+  .mon-card.rare-2{--gloss:.6;--gloss-speed:4.4s}
+  .mon-card.rare-3{--gloss:.85;--gloss-speed:3.6s}
+  .mon-card.rare-4{--gloss:1;--gloss-speed:2.9s}
+  .mon-card.rare-5{--gloss:1;--gloss-speed:2.3s}
+  .mon-card.rare-2 .card-face::after,.mon-card.rare-3 .card-face::after,
+  .mon-card.rare-4 .card-face::after,.mon-card.rare-5 .card-face::after{
+    background:
+      radial-gradient(60% 42% at var(--mx,50%) var(--my,32%),rgba(255,255,255,.85),rgba(255,255,255,0) 72%),
+      radial-gradient(52px 52px at 16% 18%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),
+      radial-gradient(40px 40px at 84% 46%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%),
+      radial-gradient(58px 58px at 68% 86%,rgba(255,255,255,.6),rgba(255,255,255,0) 70%),
+      linear-gradient(115deg,rgba(255,90,180,0) 12%,rgba(255,90,180,.45) 34%,rgba(90,190,255,.5) 50%,rgba(120,255,180,.42) 64%,rgba(255,220,90,.4) 76%,rgba(255,255,255,0) 92%),
+      linear-gradient(105deg,rgba(255,255,255,0) 26%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 74%);
+    background-size:auto,auto,auto,auto,240% 100%,240% 100%;
+    background-position:0 0,0 0,0 0,0 0,120% 0,120% 0;
+    opacity:calc(var(--gloss) * .55);
+    animation:cardGlossSweep var(--gloss-speed) ease-in-out infinite;
+  }
+  .mon-card.rare-2 .card-face.tilting::after,.mon-card.rare-3 .card-face.tilting::after,
+  .mon-card.rare-4 .card-face.tilting::after,.mon-card.rare-5 .card-face.tilting::after{
+    opacity:1;animation:none;
+    background-position:0 0,0 0,0 0,0 0,calc(100% - var(--mx,50%)) 0,calc(100% - var(--mx,50%)) 0;
+  }
+  @keyframes cardGlossSweep{
+    0%,38%{background-position:0 0,0 0,0 0,0 0,120% 0,120% 0;opacity:calc(var(--gloss) * .35)}
+    62%{opacity:var(--gloss)}
+    88%,100%{background-position:0 0,0 0,0 0,0 0,-120% 0,-120% 0;opacity:calc(var(--gloss) * .35)}
+  }
+  .mon-card.rare-2 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -14px 24px rgba(0,0,0,.4),0 0 14px rgba(210,225,245,.85),0 12px 24px rgba(0,0,0,.6)!important}
+  .mon-card.rare-3 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.4),0 0 20px rgba(167,139,250,.95),0 0 42px rgba(167,139,250,.55),0 12px 24px rgba(0,0,0,.6)!important}
+  .mon-card.rare-4 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.4),0 0 24px rgba(255,190,40,1),0 0 52px rgba(255,160,20,.65),0 12px 24px rgba(0,0,0,.6)!important}
+  .mon-card.rare-5 .card-face{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -14px 24px rgba(0,0,0,.35),0 0 26px rgba(255,150,220,1),0 0 54px rgba(120,200,255,.8),0 0 80px rgba(255,220,90,.55),0 12px 24px rgba(0,0,0,.6)!important}
+  .mon-card.silhouette .card-face::after{animation:none;opacity:0}
+  @media(prefers-reduced-motion:reduce){
+    .mon-card.rare-2 .card-face::after,.mon-card.rare-3 .card-face::after,
+    .mon-card.rare-4 .card-face::after,.mon-card.rare-5 .card-face::after{animation:none}
   }
 </style>
 </head>
