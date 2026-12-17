@@ -4208,6 +4208,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         if (!ov.isConnected) return;
         soundEffect(sk.kind);
         soundBattleImpact(true, elem);
+        shoutSkill(mon, rareLv);
         if (rareLv >= 4) soundRoar();
         if (rareLv === 5) { soundFanfare(); confetti(); }
         try { if (navigator.vibrate) navigator.vibrate(rareLv >= 5 ? [50,40,90,40,120] : rareLv >= 4 ? [45,35,80] : 45); } catch (e) {}
@@ -4480,6 +4481,45 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       var u = new SpeechSynthesisUtterance(mon.name);
       u.lang = "ja-JP"; u.rate = 0.95; u.pitch = 0.9;
       window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  /* 必殺技名を叫ぶ：読み上げ設定に関わらず常時（おと なし のときだけ出さない）。
+     低め・速め・力強く。レア度が高いほど低く速く、レジェンドは山びこ付き。 */
+  if ("speechSynthesis" in window) { try { window.speechSynthesis.getVoices(); } catch (e) {} }
+  function shoutSkill(mon, rareLv) {
+    if (!soundOn || !("speechSynthesis" in window)) return;
+    var sk = SKILLS[mon.id];
+    if (!sk) return;
+    var pitches = [0, 0.7, 0.65, 0.6, 0.52, 0.45];
+    var rates = [0, 1.12, 1.16, 1.2, 1.26, 1.32];
+    try {
+      var synth = window.speechSynthesis;
+      synth.cancel();
+      var text = sk.name.replace(/！+$/, "") + "ーーッ！！";
+      var voices = synth.getVoices() || [];
+      var ja = voices.filter(function(v){ return /^ja/i.test(v.lang || ""); });
+      var male = ja.filter(function(v){ return /ichiro|keita|otoya|hattori|daichi|male|男性/i.test(v.name || ""); });
+      var voice = male[0] || ja[0] || null;
+      /* cancel直後のspeakが消える端末があるので、少し置いてから叫ぶ */
+      setTimeout(function(){
+        if (!soundOn) return;
+        try {
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ja-JP";
+          if (voice) u.voice = voice;
+          u.pitch = pitches[rareLv] || 0.6;
+          u.rate = rates[rareLv] || 1.2;
+          u.volume = 1;
+          synth.speak(u);
+          if (rareLv >= 5) {
+            var echo = new SpeechSynthesisUtterance(text);
+            echo.lang = "ja-JP";
+            if (voice) echo.voice = voice;
+            echo.pitch = 0.38; echo.rate = 1.15; echo.volume = 0.5;
+            synth.speak(echo);
+          }
+        } catch (e) {}
+      }, 60);
     } catch (e) {}
   }
   function refreshVoice() {
