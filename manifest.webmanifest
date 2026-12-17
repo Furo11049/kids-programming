@@ -1,0 +1,32 @@
+{
+ "background_color": "#0b1230",
+ "description": "命令をならべてモンスターをゴールへ。星をあつめてモンスターをゲットしよう。",
+ "display": "standalone",
+ "icons": [
+  {
+   "src": "icon-192.svg",
+   "sizes": "192x192",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.svg",
+   "sizes": "512x512",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.svg",
+   "sizes": "512x512",
+   "type": "image/svg+xml",
+   "purpose": "maskable"
+  }
+ ],
+ "lang": "ja",
+ "name": "最強モンスター・プログラミング",
+ "orientation": "portrait",
+ "scope": "./",
+ "short_name": "モンスター",
+ "start_url": "./",
+ "theme_color": "#0b1230"
+}
