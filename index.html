@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.svg" />
 <title>最強モンスター・プログラミング</title>
 <link rel="stylesheet" href="legacy.css?v=10" />
-<link rel="stylesheet" href="game-screen.css?v=16" />
+<link rel="stylesheet" href="game-screen.css?v=20" />
 <link rel="stylesheet" href="stage-workshop/goal.css?v=11" />
 </head>
 <body>
@@ -28,6 +28,10 @@
 </defs></svg>
 <div class="wrap">
   <header class="game-header"></header>
+  <div class="gift-notice" id="expansionGiftNotice" hidden>
+    <span role="status"></span>
+    <button type="button">とじる</button>
+  </div>
   <div class="settings-panel" id="settingsPanel" hidden>
     <p class="settings-title">⚙️ せってい</p>
     <div class="controls-row">
@@ -186,7 +190,7 @@
   </section>
 </div>
 
-<script type="module" src="game.js?v=19"></script>
+<script type="module" src="game.js?v=20"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", function () {

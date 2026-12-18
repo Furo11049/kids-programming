@@ -345,6 +345,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       var raw = stored.value;
       if (raw && typeof raw === "object" && !Array.isArray(raw)) {
         if (typeof raw.stars === "number") def.stars = raw.stars;
+        if (raw.expansionGiftClaimed === true) def.expansionGiftClaimed = true;
         if (raw.workshopRewards) def.workshopRewards = normalizeRewards(raw.workshopRewards);
         def.walletV = raw.walletV === 2 ? 2 : 1;
         if (Array.isArray(raw.owned) && raw.owned.length) def.owned = raw.owned;
@@ -406,6 +407,21 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       if (!def.battleWon[si]) delete def.battleWon[si];
     }
     return def;
+  }
+  function grantExpansionGift() {
+    if (save.expansionGiftClaimed) return false;
+    const stored = readStoredJson(SAVE_KEY).value;
+    if (stored?.expansionGiftClaimed === true) {
+      save.expansionGiftClaimed = true;
+      save.stars = stored.stars;
+      save.workshopRewards = normalizeRewards(stored.workshopRewards);
+      return false;
+    }
+    const updated = { ...save, stars: save.stars + 200, expansionGiftClaimed: true };
+    // Store the balance and receipt together so a failed write can be retried.
+    if (!writeStoredJson(SAVE_KEY, updated)) return false;
+    save = updated;
+    return true;
   }
   function persist() {
     writeStoredJson(SAVE_KEY, save);
@@ -717,6 +733,27 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   var audioCtx = null;
   let lastAudioGesture = -Infinity;
   const pendingSounds = [];
+  const iPadChrome = /CriOS/.test(navigator.userAgent) &&
+    (/iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+  let previousAudioSessionType = null;
+
+  function setGameAudioSession(enabled) {
+    if (!iPadChrome) return;
+    try {
+      const session = navigator.audioSession;
+      if (!session) return;
+      if (enabled && previousAudioSessionType === null) {
+        const type = session.type;
+        session.type = "playback";
+        previousAudioSessionType = type;
+      } else if (!enabled && previousAudioSessionType !== null) {
+        session.type = previousAudioSessionType;
+        previousAudioSessionType = null;
+      }
+    } catch {
+      // Older iPad browsers can still use the normal Web Audio path.
+    }
+  }
 
   function syncAudioState() {
     if (!soundOn || document.hidden || audioCtx?.state !== "running") {
@@ -741,6 +778,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
 
   function unlockAudio() {
     if (!soundOn || document.hidden) return;
+    setGameAudioSession(true);
     if (performance.now() - lastAudioGesture >= 500) pendingSounds.length = 0;
     lastAudioGesture = performance.now();
     try {
@@ -1691,6 +1729,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       tone(880, 0.16, "triangle");
     } else {
       pendingSounds.length = 0;
+      setGameAudioSession(false);
     }
     refreshBgm();
   });
@@ -2666,7 +2705,9 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (running) { recordMsg("ゲームを とめてから よみこんでね", "bad"); return; }
 
     const previous = makeSnapshot("before-restore");
-    if (!writeStoredJson(SAVE_KEY, pendingBackup.save)) {
+    const restoredSave = { ...pendingBackup.save };
+    if (!workshop && previous.save.expansionGiftClaimed === true) restoredSave.expansionGiftClaimed = true;
+    if (!writeStoredJson(SAVE_KEY, restoredSave)) {
       recordMsg("きろくを ほぞんできなかったよ", "bad");
       return;
     }
@@ -2677,7 +2718,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     }
 
     setUndoSnapshot();
-    save = pendingBackup.save;
+    save = restoredSave;
     const restoredStages = new Set(pendingBackup.cleared);
     cleared = PROBLEMS.map((_, index) => restoredStages.has(index));
     persist();
@@ -2750,7 +2791,17 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   soundIcon.textContent = soundOn ? "♪" : "×";
   soundLabel.textContent = soundOn ? "おと あり" : "おと なし";
   document.documentElement.style.setProperty("--step-ms", stepMs() + "ms");
-  if (!workshop && applyRewards(save, rewardHistory)) updateTopbar();
+  if (!workshop) {
+    const receivedGift = grantExpansionGift();
+    applyRewards(save, rewardHistory);
+    updateTopbar();
+    if (receivedGift) {
+      const notice = document.getElementById("expansionGiftNotice");
+      notice.hidden = false;
+      notice.querySelector("[role=status]").textContent = "モンスター60体きねん！ ほし200こ プレゼント";
+      notice.querySelector("button").addEventListener("click", () => { notice.hidden = true; });
+    }
+  }
   autosaveNow();
   refreshBgm();
   var firstStage = cleared.findIndex(done => !done);

@@ -158,6 +158,32 @@ body[data-area="4"] {
   white-space: nowrap;
 }
 
+.gift-notice:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 9px;
+  padding: 4px 8px;
+  border: 1px solid var(--accent-soft);
+  border-radius: 9px;
+  background: var(--shell);
+  color: var(--gold-key);
+  font-size: .85rem;
+  font-weight: 800;
+}
+.gift-notice button {
+  flex: none;
+  min-height: 44px;
+  padding: 3px 8px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--bright);
+  font: inherit;
+  cursor: pointer;
+}
+
 #gameView.active {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
