@@ -642,6 +642,7 @@ body[data-area="4"] {
 .portrait-stats {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 1px 4px;
   color: var(--bright);
   font-size: 10px;
@@ -650,6 +651,23 @@ body[data-area="4"] {
 }
 
 .portrait-stats > span { white-space: nowrap; }
+
+.portrait-element .elem-badge {
+  width: 1.55em;
+  height: 1.55em;
+  padding: 1px;
+  border: 1px solid var(--elem-soft);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, var(--elem-soft), var(--elem) 48%, var(--elem-dark));
+  box-shadow: 0 1px 3px #0008;
+  font-size: inherit;
+}
+
+.portrait-element .elem-badge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 
 .portrait-match {
   color: var(--muted);
@@ -738,7 +756,7 @@ body[data-area="4"] {
   box-shadow: none !important;
   background: none;
   transform: translate(-50%, -50%) scaleX(var(--sprite-facing, 1));
-  filter: drop-shadow(0 3px 1px #000c) drop-shadow(0 0 4px var(--area-accent));
+  filter: drop-shadow(0 3px 1px #000c) drop-shadow(0 0 1px var(--elem-soft)) drop-shadow(0 0 5px var(--elem));
 }
 
 #gameView #character.hopping:not(.warping, .falling, .celebrating, .bumped) .hop {

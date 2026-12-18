@@ -45,7 +45,6 @@ import { readSaveFile, saveFileBlob } from "./save-file.js";
   function powerBar(mon){ return '<div class="power-bar" aria-hidden="true"><div class="power-fill" style="width:'+Math.max(4,Math.round(powerOf(mon)/120*100))+'%"></div></div>'; }
   var ELEM = {lion:"choki",gorilla:"gu",croc:"choki",hippo:"pa",eagle:"choki",elephant:"gu",polarbear:"pa",shark:"choki",triceratops:"gu",unicorn:"pa",trex:"choki",phoenix:"pa",cerberus:"gu",seiryu:"pa",firedrake:"choki",ouryu:"gu",rhino:"pa",peruda:"gu",illuyankashu:"pa",shin:"pa",fernigesh:"gu",vritra:"choki",kuzuryu:"choki",leviathan:"gu",mofumaru:"pa"};
   var ELEM_LABEL = {gu:"✊ グー",choki:"✌️ チョキ",pa:"✋ パー"};
-  var ELEM_ICON = {gu:"✊",choki:"✌️",pa:"✋"};
   function elemOf(mon){ return ELEM[mon.id] || "gu"; }
   /* レア度基準の強さ（価格は同レア度内の微差だけ）。
      属性有利1.5倍・不利÷1.5・必殺技2倍（1回）前提で、
@@ -145,7 +144,8 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     return '<img class="monster-portrait" src="' + PORTRAITS[mon.id] + '" alt="" />' +
       '<span class="portrait-info"><span class="portrait-name">' + label + '</span>' +
       '<span class="portrait-stats" aria-label="' + ELEM_LABEL[elemOf(mon)] + ' こうげき' +
-      atkOf(mon) + ' HP' + hpOf(mon) + '"><span>' + ELEM_ICON[elemOf(mon)] + '</span><span>⚔' +
+      atkOf(mon) + ' HP' + hpOf(mon) + '"><span class="portrait-element ' + elemClass(mon) + '">' +
+      elemBadge(mon) + '</span><span>⚔' +
       atkOf(mon) + '</span><span>♥' + hpOf(mon) + '</span></span></span>';
   }
   var BOSSES = ["elephant","triceratops","trex","cerberus","ouryu"];

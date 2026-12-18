@@ -3132,9 +3132,9 @@
   .layout{display:block;margin:0}
   .layout>section{width:100%}
   /* モンスターアイコン：枠なし・外周を属性色で光らせる（敵・クイック・盤面で統一） */
-  .icon-wrap.elem-gu,.character.elem-gu,.enemy-info.elem-gu{--elem:#f43f5e}
-  .icon-wrap.elem-choki,.character.elem-choki,.enemy-info.elem-choki{--elem:#38bdf8}
-  .icon-wrap.elem-pa,.character.elem-pa,.enemy-info.elem-pa{--elem:#4ade80}
+  .icon-wrap.elem-gu,.enemy-info.elem-gu{--elem:#f43f5e}
+  .icon-wrap.elem-choki,.enemy-info.elem-choki{--elem:#38bdf8}
+  .icon-wrap.elem-pa,.enemy-info.elem-pa{--elem:#4ade80}
   .icon-wrap{position:relative;display:inline-block;width:44px;height:44px;margin:0;flex:0 0 auto;overflow:visible}
   .icon-wrap>img{position:absolute;left:50%;top:50%;width:78px;height:78px;max-width:none;
     transform:translate(-50%,-54%);border:none!important;border-radius:0!important;
