@@ -2,69 +2,65 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ステージ工房 | 最強モンスタープログラミング</title>
   <link rel="stylesheet" href="../legacy.css?v=10">
   <link rel="stylesheet" href="../game-screen.css?v=11">
-  <link rel="stylesheet" href="./workshop.css?v=11">
+  <link rel="stylesheet" href="./workshop.css?v=12">
   <link rel="stylesheet" href="./goal.css?v=11">
 </head>
 <body data-area="0">
-  <main class="workshop">
-    <header class="header">
-      <img class="wordmark" src="../title-wordmark.webp" width="620" height="299"
-        alt="最強モンスター プログラミング">
-      <h1>ステージ工房</h1>
-      <a class="back-to-game" href="../">ゲームへ</a>
-    </header>
-
-    <div class="workspace">
-      <section class="course" aria-label="ゲーム盤">
-        <p id="status" class="status" role="status"></p>
-        <div id="board" class="course-board" role="group" aria-label="ステージ"></div>
-      </section>
-
-      <section class="panel" id="editor" aria-label="ステージを つくる">
-        <div class="board-size-control" role="group" aria-labelledby="boardSizeTitle">
-          <h2 id="boardSizeTitle">盤面サイズ</h2>
-          <div id="boardSizes"></div>
-        </div>
-        <div id="tools" class="tools" role="group" aria-label="置くもの"></div>
-        <div class="edit-toolbar">
-          <label class="theme-picker">テーマ <select id="theme"></select></label>
-          <div class="edit-actions">
-            <button type="button" class="subtle" id="undoEdit" disabled>もどす</button>
-            <button type="button" class="subtle" id="clearCourse">ぜんぶ消す</button>
-          </div>
-        </div>
-        <button type="button" class="enemy-picker" id="enemyToggle" aria-expanded="false" aria-controls="enemyOptions">
-          <span class="enemy-label">てき</span>
-          <img id="enemyPortrait" width="30" height="30" alt="" hidden>
-          <span id="enemyName">おまかせ</span>
-          <span class="enemy-arrow" aria-hidden="true">▼</span>
-        </button>
-        <div id="enemyOptions" class="enemy-options" role="group" aria-label="てきを えらぶ" hidden></div>
-        <button type="button" class="primary full" id="tryCourse">▶ ためしに あそぶ</button>
-        <section class="stage-codes" aria-labelledby="stageCodesTitle">
-          <h2 id="stageCodesTitle">ステージコード</h2>
-          <button type="button" class="subtle full" id="copyCode">自分のコードを コピー</button>
-          <label for="ownCode" id="ownCodeLabel" hidden>自分のコード</label>
-          <input id="ownCode" class="code-input" type="text" readonly hidden>
-          <form id="challengeForm">
-            <label for="friendCode">ともだちのコード</label>
-            <div class="challenge-entry">
-              <input id="friendCode" class="code-input" type="text" placeholder="ここに はりつける"
-                autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="codeStatus">
-              <button type="submit" class="primary">挑戦する</button>
-            </div>
-          </form>
-          <p id="codeStatus" class="code-status" role="status"></p>
+  <div class="wrap">
+    <header class="game-header"></header>
+    <main class="workshop" aria-label="ステージ工房">
+      <div class="workspace">
+        <section class="course" aria-label="ゲーム盤">
+          <p id="status" class="status" role="status"></p>
+          <div id="board" class="course-board" role="group" aria-label="ステージ"></div>
         </section>
-      </section>
+
+        <section class="panel" id="editor" aria-label="ステージを つくる">
+          <div class="board-size-control" role="group" aria-labelledby="boardSizeTitle">
+            <h2 id="boardSizeTitle">盤面サイズ</h2>
+            <div id="boardSizes"></div>
+          </div>
+          <div id="tools" class="tools" role="group" aria-label="置くもの"></div>
+          <div class="edit-toolbar">
+            <label class="theme-picker">テーマ <select id="theme"></select></label>
+            <div class="edit-actions">
+              <button type="button" class="subtle" id="undoEdit" disabled>もどす</button>
+              <button type="button" class="subtle" id="clearCourse">ぜんぶ消す</button>
+            </div>
+          </div>
+          <button type="button" class="enemy-picker" id="enemyToggle" aria-expanded="false" aria-controls="enemyOptions">
+            <span class="enemy-label">てき</span>
+            <img id="enemyPortrait" width="30" height="30" alt="" hidden>
+            <span id="enemyName"></span>
+            <span class="enemy-arrow" aria-hidden="true">▼</span>
+          </button>
+          <div id="enemyOptions" class="enemy-options" role="group" aria-label="てきを えらぶ" hidden></div>
+          <button type="button" class="primary full" id="tryCourse">▶ ためしに あそぶ</button>
+          <section class="stage-codes" aria-labelledby="stageCodesTitle">
+            <h2 id="stageCodesTitle">ステージコード</h2>
+            <button type="button" class="subtle full" id="copyCode">自分のコードを コピー</button>
+            <label for="ownCode" id="ownCodeLabel" hidden>自分のコード</label>
+            <input id="ownCode" class="code-input" type="text" readonly hidden>
+            <form id="challengeForm">
+              <label for="friendCode">ともだちのコード</label>
+              <div class="challenge-entry">
+                <input id="friendCode" class="code-input" type="text" placeholder="ここに はりつける"
+                  autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="codeStatus">
+                <button type="submit" class="primary">挑戦する</button>
+              </div>
+            </form>
+            <p id="codeStatus" class="code-status" role="status"></p>
+          </section>
+        </section>
 
 
-    </div>
-  </main>
-  <script type="module" src="./workshop.js?v=11"></script>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="./workshop.js?v=12"></script>
 </body>
 </html>

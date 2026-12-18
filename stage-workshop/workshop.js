@@ -7,8 +7,30 @@ import { encodeStageCode, decodeStageCode } from "./stage-code.js?v=11";
 import { ENEMY_BY_STAGE, ELEM_LABEL, elemOf, atkOf, hpOf } from "./monster-rules.js?v=11";
 import { goalMarker } from "./goal.js?v=11";
 
+import { menuViews, mountGameHeader } from "../game-header.js?v=12";
+import { readMainWallet } from "../main-wallet.js?v=12";
+import { applyRewards, readRewards } from "./rewards.js?v=11";
+
+mountGameHeader("../", "create");
+for (const [id, view] of Object.entries(menuViews)) {
+  document.getElementById(id).addEventListener("click", () => {
+    if (view === "create") return;
+    location.assign(view === "game" ? "../" : "../?view=" + view);
+  });
+}
+document.getElementById("settingsBtn").addEventListener("click", () => location.assign("../?view=settings"));
+
+async function showWallet() {
+  const wallet = readMainWallet();
+  const rewards = await readRewards().catch(() => []);
+  applyRewards(wallet, rewards);
+  document.getElementById("starBank").lastChild.textContent = " " + wallet.stars;
+}
+window.addEventListener("pageshow", showWallet);
+showWallet();
+
 const tools = {
-  start: { label: "スタート", image: "mon-lion" },
+  start: { label: "スタート", symbol: "▶" },
   goal: { label: "ゴール", image: "gim-flag" },
   wall: { label: "かべ", image: "gim-stump" },
   star: { label: "ほし", image: "gim-star-gold" },
@@ -31,6 +53,7 @@ const courseHistory = [];
 const cells = [];
 
 let course = readCourse();
+course.enemy ||= ENEMY_BY_STAGE[course.theme * 10];
 let chosenTool = "wall";
 let pendingWarp = -1;
 let stroke = null;
@@ -84,11 +107,6 @@ themePicker.addEventListener("change", () => {
   announce("テーマを「" + AREAS[course.theme].name + "」にしたよ。");
 });
 
-const enemyChoices = [{ id: "", name: "おまかせ" }, ...MONSTERS];
-function defaultEnemy() {
-  return MONSTERS.find(monster => monster.id === ENEMY_BY_STAGE[course.theme * 10]);
-}
-
 function enemyStats(monster) {
   const stats = document.createElement("span");
   stats.className = "enemy-stats";
@@ -116,9 +134,8 @@ byId("editor").addEventListener("keydown", event => {
   setEnemyOptions(false);
   enemyToggle.focus();
 });
-const enemyButtons = enemyChoices.map(monster => {
+const enemyButtons = MONSTERS.map(monster => {
   const { id, name } = monster;
-  const previewEnemy = id ? monster : defaultEnemy();
   const button = createButton(enemyOptions, "", () => {
     setEnemyOptions(false);
     enemyToggle.focus();
@@ -126,31 +143,26 @@ const enemyButtons = enemyChoices.map(monster => {
     courseHistory.push(structuredClone(course));
     course.enemy = id;
     updateCourse();
-    announce(id ? "てきを「" + name + "」にしたよ。" : "てきを おまかせにしたよ。");
+    announce("てきを「" + name + "」にしたよ。");
   });
   button.dataset.enemy = id;
   const portrait = document.createElement("img");
   portrait.className = "enemy-icon";
-  portrait.src = PORTRAITS[previewEnemy.id];
+  portrait.src = PORTRAITS[id];
   portrait.alt = "";
   portrait.loading = "lazy";
   const title = document.createElement("span");
   title.className = "enemy-option-name";
   title.textContent = name;
-  button.append(portrait, title, enemyStats(previewEnemy));
+  button.append(portrait, title, enemyStats(monster));
   return button;
 });
 
 function showEnemyChoice() {
-  byId("enemyName").textContent = enemyChoices.find(({ id }) => id === course.enemy).name;
+  byId("enemyName").textContent = MONSTERS.find(({ id }) => id === course.enemy).name;
   enemyButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.enemy === course.enemy)));
-  const automatic = enemyButtons[0];
-  const monster = defaultEnemy();
-  automatic.querySelector("img").src = PORTRAITS[monster.id];
-  automatic.querySelector(".enemy-option-name").textContent = "おまかせ・" + monster.name;
-  automatic.querySelector(".enemy-stats").replaceWith(enemyStats(monster));
-  enemyPortrait.hidden = !course.enemy;
-  if (course.enemy) enemyPortrait.src = PORTRAITS[course.enemy];
+  enemyPortrait.src = PORTRAITS[course.enemy];
+  enemyPortrait.hidden = false;
 }
 
 const sizeButtons = Object.values(boardSizes).map(size => {
@@ -166,10 +178,13 @@ const sizeButtons = Object.values(boardSizes).map(size => {
     announce(`盤面を「${label}」にしたよ。`);
   });
 });
-const sprite = document.createElement("div");
-sprite.className = "sprite";
-sprite.setAttribute("aria-hidden", "true");
-sprite.append(image("mon-lion"));
+function startArrow() {
+  const arrow = document.createElement("span");
+  arrow.className = "start-arrow";
+  arrow.textContent = tools.start.symbol;
+  arrow.setAttribute("aria-hidden", "true");
+  return arrow;
+}
 
 function buildBoard() {
   const { columns, rows } = boardSizeOf(course.cells);
@@ -191,7 +206,6 @@ function buildBoard() {
     cell.dataset.index = index;
     cells.push(cell);
   }
-  board.append(sprite);
 }
 
 const toolButtons = Object.entries(tools).map(([kind, { label, image: asset }]) => {
@@ -199,7 +213,9 @@ const toolButtons = Object.entries(tools).map(([kind, { label, image: asset }]) 
   button.className = "tool";
   button.dataset.tool = kind;
   button.setAttribute("aria-pressed", String(kind === chosenTool));
-  if (asset) {
+  if (kind === "start") {
+    button.prepend(startArrow());
+  } else if (asset) {
     button.prepend(image(asset));
   } else {
     const mark = document.createElement("span");
@@ -226,7 +242,7 @@ function drawCourse() {
   const { columns } = boardSizeOf(course.cells);
   board.classList.toggle("paintable", paintTools.has(chosenTool));
   const wallArt = ["stump", "rock", "coral", "rock", "rock"][course.theme];
-  const enemy = MONSTERS.find(monster => monster.id === course.enemy) ?? defaultEnemy();
+  const enemy = MONSTERS.find(monster => monster.id === course.enemy);
   course.cells.forEach((kind, index) => {
     const cell = cells[index];
     const pending = pendingWarp === index;
@@ -239,8 +255,8 @@ function drawCourse() {
       `${Math.floor(index / columns) + 1}行 ${index % columns + 1}列 ${pending ? "ワープを配置中" : tileLabel}`);
     if (kind === "start") {
       const marker = document.createElement("span");
-      marker.className = "start-mark";
-      marker.textContent = "スタート";
+      marker.className = "start-marker";
+      marker.append(startArrow(), "スタート");
       cell.append(marker);
     } else if (kind === "goal") {
       const marker = goalMarker(enemy);
@@ -258,9 +274,6 @@ function drawCourse() {
     }
     cell.classList.toggle("warp-pending", pending);
   });
-  const start = course.cells.indexOf("start");
-  sprite.style.setProperty("--col", `${(start % columns) * 100}%`);
-  sprite.style.setProperty("--row", `${Math.floor(start / columns) * 100}%`);
 }
 
 function removeContents(index) {
@@ -520,5 +533,5 @@ announce("道具をえらんで置く。スタートとゴールはつかんで�
 if (new URLSearchParams(location.search).has("codeError")) {
   codeStatus.textContent = "コードを読み込めなかったよ。もう一度コピーしてね。";
   friendCode.focus();
-  history.replaceState(null, "", "?v=11");
+  history.replaceState(null, "", location.pathname);
 }

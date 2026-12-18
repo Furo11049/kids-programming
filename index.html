@@ -27,17 +27,7 @@
 <g id="icon-star"><circle cx="50" cy="50" r="48" fill="#e82608" stroke="#461404" stroke-width="3.5"/><path d="M50 9 61.5 38.5 93 39.5 68.5 59 77 90 50 71.5 23 90 31.5 59 7 39.5 38.5 38.5Z" fill="url(#starGrad)" stroke="#924000" stroke-width="3" stroke-linejoin="round"/></g>
 </defs></svg>
 <div class="wrap">
-  <header class="game-header">
-    <h1><img class="game-wordmark" src="title-wordmark.webp" width="620" height="299" alt="最強モンスター プログラミング" /></h1>
-    <span class="star-bank" id="starBank">★ 0</span>
-    <nav aria-label="メニュー">
-      <button type="button" class="nav-btn active" id="menuGame">ゲーム</button>
-      <button type="button" class="nav-btn" id="menuCreate">つくる</button>
-      <button type="button" class="nav-btn" id="menuZukan">ずかん</button>
-      <button type="button" class="nav-btn" id="menuStore">ストア</button>
-      <button type="button" class="settings-btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" aria-label="せってい">設定</button>
-    </nav>
-  </header>
+  <header class="game-header"></header>
   <div class="settings-panel" id="settingsPanel" hidden>
     <p class="settings-title">⚙️ せってい</p>
     <div class="controls-row">
@@ -194,7 +184,7 @@
   </section>
 </div>
 
-<script type="module" src="game.js?v=11"></script>
+<script type="module" src="game.js?v=12"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", function () {

@@ -9,30 +9,20 @@ import { getWorkshopMode } from "./stage-workshop/play-mode.js?v=11";
 import { goalMarker } from "./stage-workshop/goal.js?v=11";
 import { readRewards, awardRewards, applyRewards, normalizeRewards } from "./stage-workshop/rewards.js?v=11";
 
+import { menuViews, mountGameHeader, setActiveMenu } from "./game-header.js?v=12";
+import { mainSaveKey, migrateWallet, ownedPriceSum, readMainWallet } from "./main-wallet.js?v=12";
+
 const workshop = getWorkshopMode();
+mountGameHeader("./", workshop ? "create" : "game");
 const rewardHistory = workshop?.invalid ? [] : await readRewards().catch(() => []);
 
 (function () {
   "use strict";
   if (workshop?.invalid) return;
-  const mainSaveKey = "puroguramingu-save-v2";
   const storage = workshop ? window.sessionStorage : window.localStorage;
   const customStage = workshop?.stage;
   const challengeWallet = workshop?.isChallenge ? readMainWallet() : null;
   if (challengeWallet) applyRewards(challengeWallet, rewardHistory);
-
-  function readMainWallet() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(mainSaveKey));
-      if (raw && typeof raw.stars === "number") {
-        raw.workshopRewards = normalizeRewards(raw.workshopRewards);
-        return migrateWallet(raw);
-      }
-    } catch {
-      // The game will still open when browser storage is unavailable.
-    }
-    return { stars: 0, workshopRewards: {} };
-  }
 
   function syncChallengeReward(reward) {
     if (!reward) return;
@@ -265,22 +255,6 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
   function validSnapshot(snap) {
     return !!(snap && snap.v === 1 && snap.save && typeof snap.save === "object" && !Array.isArray(snap.save) && Array.isArray(snap.cleared));
-  }
-  function ownedPriceSum(owned) {
-    var sum = 0;
-    MONSTERS.forEach(function (m) {
-      if (Array.isArray(owned) && owned.indexOf(m.id) >= 0) sum += m.price;
-    });
-    return sum;
-  }
-  /* 旧データ移行：ほしは「ためた合計」だったので、持っているモンスターの
-     新価格ぶんを引いて「のこりの ほし」にする。モンスターはそのまま持てる。 */
-  function migrateWallet(saveObj) {
-    if (!saveObj || saveObj.walletV === 2) return saveObj;
-    var stars = Math.max(0, Math.floor(Number(saveObj.stars) || 0));
-    saveObj.stars = Math.max(0, stars - ownedPriceSum(saveObj.owned));
-    saveObj.walletV = 2;
-    return saveObj;
   }
   /* バトル勝利のほし 1こ→2こへの移行：勝利済みステージ数ぶん1こずつ追加（1回だけ） */
   function migrateBattleStars(saveObj) {
@@ -1183,10 +1157,15 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   });
   var settingsPanelEl = document.getElementById("settingsPanel");
   var settingsBtnEl = document.getElementById("settingsBtn");
+  settingsBtnEl.setAttribute("aria-controls", "settingsPanel");
+  function setSettingsOpen(open) {
+    settingsPanelEl.hidden = !open;
+    settingsBtnEl.setAttribute("aria-expanded", String(open));
+  }
+  setSettingsOpen(false);
   settingsBtnEl.addEventListener("click", function () {
     soundTab();
-    settingsPanelEl.hidden = !settingsPanelEl.hidden;
-    settingsBtnEl.setAttribute("aria-expanded", settingsPanelEl.hidden ? "false" : "true");
+    setSettingsOpen(settingsPanelEl.hidden);
   });
   var quickPanelEl = document.getElementById("quickPanel");
   var quickToggleEl = document.getElementById("quickToggle");
@@ -2353,9 +2332,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     ["gameView","zukanView","storeView"].forEach(function(id){
       document.getElementById(id).classList.toggle("active", id === name);
     });
-    document.getElementById("menuGame").classList.toggle("active", name === "gameView");
-    document.getElementById("menuZukan").classList.toggle("active", name === "zukanView");
-    document.getElementById("menuStore").classList.toggle("active", name === "storeView");
+    setActiveMenu(customStage ? "create" : name.slice(0, -4));
     if (name === "gameView") renderQuickBar();
     if (name === "zukanView") renderZukan();
     if (name === "storeView") renderStore();
@@ -2364,22 +2341,17 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   Array.prototype.slice.call(document.querySelectorAll(".sort-btn")).forEach(function (btn) {
     btn.addEventListener("click", function () { soundTab(); zukanSort = btn.getAttribute("data-sort"); renderZukan(); });
   });
-  const menuViews = { menuGame: "game", menuZukan: "zukan", menuStore: "store" };
   for (const [id, view] of Object.entries(menuViews)) {
     document.getElementById(id).addEventListener("click", function () {
       soundTab();
+      if (view === "create") { location.assign("./stage-workshop/"); return; }
       if (customStage) location.assign(view === "game" ? "./" : "./?view=" + view);
       else showView(view + "View");
     });
   }
-  document.getElementById("menuCreate").addEventListener("click", function () {
-    location.assign("./stage-workshop/");
-  });
   if (customStage) {
     stageToggleEl.removeAttribute("aria-expanded");
     stageToggleEl.removeAttribute("aria-controls");
-    document.getElementById("menuGame").classList.remove("active");
-    document.getElementById("menuCreate").classList.add("active");
     document.getElementById("recordPanel").hidden = true;
   }
   Array.prototype.slice.call(document.querySelectorAll(".back-game-btn")).forEach(function(btn){
@@ -2680,4 +2652,5 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   selectProblem(customStage?.index ?? Math.max(0, firstStage), true);
   const initialView = new URLSearchParams(location.search).get("view");
   if (!workshop && (initialView === "store" || initialView === "zukan")) showView(initialView + "View");
+  if (!workshop && initialView === "settings") setSettingsOpen(true);
 })();
