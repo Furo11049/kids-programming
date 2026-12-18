@@ -276,3 +276,22 @@ h2 { margin: 0; font-size: 1.02rem; }
   .course-board { width: min(100%, max(236px, calc((100svh - 350px) * 1.25))); margin-inline: auto; }
   .panel { margin: 0; }
 }
+
+
+
+.stage-codes .code-label {
+  margin: 9px 0 4px;
+  font-size: .82rem;
+  font-weight: 750;
+}
+#ownCode {
+  display: block;
+  padding: 9px;
+  font-family: ui-monospace, monospace;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: .045em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

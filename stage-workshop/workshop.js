@@ -3,13 +3,15 @@ import { AREAS, MONSTERS } from "../game-catalog.js";
 import { PORTRAITS } from "../monster-portraits.js";
 
 import { boardSizeOf, boardSizes, courseKey, readCourse, resizeCourse } from "./course.js?v=11";
-import { encodeStageCode, decodeStageCode } from "./stage-code.js?v=11";
+import { encodeStageCode, decodeStageCode } from "./stage-code.js?v=16";
 import { ENEMY_BY_STAGE, ELEM_LABEL, elemOf, atkOf, hpOf } from "./monster-rules.js?v=11";
 import { goalMarker } from "./goal.js?v=11";
 
 import { menuViews, mountGameHeader } from "../game-header.js?v=12";
-import { readMainWallet } from "../main-wallet.js?v=12";
-import { applyRewards, readRewards } from "./rewards.js?v=11";
+import { readMainWallet } from "../main-wallet.js?v=16";
+import { applyRewards, readRewards } from "./rewards.js?v=16";
+import { activeMonsterId, isActiveMonster } from "../roster-migration.js";
+import { createMonsterTabs, monsterCategories } from "../monster-categories.js?v=16";
 
 mountGameHeader("../", "create");
 for (const [id, view] of Object.entries(menuViews)) {
@@ -44,6 +46,7 @@ const byId = id => document.getElementById(id);
 const board = byId("board");
 const themePicker = byId("theme");
 const enemyToggle = byId("enemyToggle");
+const enemyPanel = byId("enemyPanel");
 const enemyOptions = byId("enemyOptions");
 const enemyPortrait = byId("enemyPortrait");
 const friendCode = byId("friendCode");
@@ -53,7 +56,7 @@ const courseHistory = [];
 const cells = [];
 
 let course = readCourse();
-course.enemy ||= ENEMY_BY_STAGE[course.theme * 10];
+course.enemy = activeMonsterId(course.enemy || ENEMY_BY_STAGE[course.theme * 10]);
 let chosenTool = "wall";
 let pendingWarp = -1;
 let stroke = null;
@@ -126,15 +129,19 @@ function enemyStats(monster) {
 
 function setEnemyOptions(open) {
   enemyToggle.setAttribute("aria-expanded", String(open));
-  enemyOptions.hidden = !open;
+  enemyPanel.hidden = !open;
+  if (open) {
+    const [category] = Object.entries(monsterCategories).find(([, entry]) => entry.ids.has(course.enemy));
+    selectEnemyCategory(category);
+  }
 }
-enemyToggle.addEventListener("click", () => setEnemyOptions(enemyOptions.hidden));
+enemyToggle.addEventListener("click", () => setEnemyOptions(enemyPanel.hidden));
 byId("editor").addEventListener("keydown", event => {
-  if (event.key !== "Escape" || enemyOptions.hidden) return;
+  if (event.key !== "Escape" || enemyPanel.hidden) return;
   setEnemyOptions(false);
   enemyToggle.focus();
 });
-const enemyButtons = MONSTERS.map(monster => {
+const enemyButtons = MONSTERS.filter(isActiveMonster).map(monster => {
   const { id, name } = monster;
   const button = createButton(enemyOptions, "", () => {
     setEnemyOptions(false);
@@ -156,6 +163,10 @@ const enemyButtons = MONSTERS.map(monster => {
   title.textContent = name;
   button.append(portrait, title, enemyStats(monster));
   return button;
+});
+const selectEnemyCategory = createMonsterTabs(byId("enemyCategories"), category => {
+  for (const button of enemyButtons) button.hidden = !monsterCategories[category].ids.has(button.dataset.enemy);
+  enemyOptions.scrollTop = 0;
 });
 
 function showEnemyChoice() {
@@ -460,8 +471,7 @@ function updateCourse() {
   showEnemyChoice();
   drawCourse();
   saveCourse();
-  ownCode.hidden = true;
-  byId("ownCodeLabel").hidden = true;
+  showOwnCode();
   if (!friendCode.hasAttribute("aria-invalid")) codeStatus.textContent = "";
   byId("undoEdit").disabled = courseHistory.length === 0;
   byId("clearCourse").disabled = !course.cells.some(kind => kind && kind !== "start" && kind !== "goal");
@@ -475,6 +485,12 @@ byId("tryCourse").addEventListener("click", () => {
   saveCourse();
   location.assign("../?workshop=trial");
 });
+function showOwnCode() {
+  const code = encodeStageCode(course);
+  const groups = code?.slice(3).match(/.{1,4}/g) ?? [];
+  ownCode.textContent = code ? code.slice(0, 3) + groups.join(" ") : "";
+}
+
 byId("copyCode").addEventListener("click", async () => {
   if (pendingWarp >= 0) {
     codeStatus.textContent = "ワープの出口を置いてからコピーしてね。";
@@ -482,19 +498,20 @@ byId("copyCode").addEventListener("click", async () => {
   }
   const code = encodeStageCode(course);
   if (!code) {
-    codeStatus.textContent = "ステージコードを作れなかったよ。";
+    codeStatus.textContent = "ステージコードをつくれなかったよ。";
     return;
   }
-  ownCode.value = code;
-  ownCode.hidden = false;
-  byId("ownCodeLabel").hidden = false;
   try {
     await navigator.clipboard.writeText(code);
-    codeStatus.textContent = "コピーしたよ。ともだちに送ってね。";
+    codeStatus.textContent = "コピーしたよ。ともだちに つたえてね。";
   } catch {
     ownCode.focus();
-    ownCode.select();
-    codeStatus.textContent = "このコードを選んでコピーしてね。";
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(ownCode);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    codeStatus.textContent = "このコードをコピーしてね。";
   }
 });
 friendCode.addEventListener("input", () => {
@@ -503,10 +520,10 @@ friendCode.addEventListener("input", () => {
 });
 byId("challengeForm").addEventListener("submit", event => {
   event.preventDefault();
-  const code = friendCode.value.trim();
+  const code = friendCode.value.replace(/\s/g, "");
   if (!decodeStageCode(code)) {
     friendCode.setAttribute("aria-invalid", "true");
-    codeStatus.textContent = code ? "コードを読み込めなかったよ。もう一度コピーしてね。" : "ともだちのコードを入れてね。";
+    codeStatus.textContent = code ? "コードを読み込めなかったよ。もう一度たしかめてね。" : "ともだちのコードをいれてね。";
     friendCode.focus();
     return;
   }

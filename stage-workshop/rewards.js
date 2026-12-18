@@ -1,3 +1,5 @@
+import { stageCodePattern } from "./stage-code.js?v=16";
+
 const emptyReward = { mask: 0, goal: false, win: false };
 let database;
 
@@ -82,7 +84,7 @@ export function applyRewards(wallet, rewards) {
 export function normalizeRewards(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   return Object.fromEntries(Object.entries(value).filter(([code, reward]) =>
-    /^M[12]-[0-9A-Za-z_-]{14,47}$/.test(code) && reward &&
+    stageCodePattern.test(code) && reward &&
     Number.isInteger(reward.mask) && reward.mask >= 0 && reward.mask <= 7 &&
     typeof reward.goal === "boolean" && typeof reward.win === "boolean"
   ));

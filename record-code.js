@@ -1,5 +1,10 @@
 import { MONSTERS, PROBLEMS, powerOf } from "./game-catalog.js";
 
+const legacyMonsters = MONSTERS.slice(0, 25);
+const extendedMaskBits = { Z: 48, P: 56, R: 72 };
+const maxExactRecordLength = 52;
+const extendedWalletBits = 32;
+
 var RECORD_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 function recordChecksum(bytes) {
   var crc = 0xffff;
@@ -87,14 +92,26 @@ function makeExactRecordCode(scores, stars, owned, selectedId, options) {
   MONSTERS.forEach(function (m, i) { if (m.id === selectedId) sel = i; });
   var eligible = eligibleMonsterIds(derived + delta);
   var ownedMode = options.forceMask ? 1 : (sameIdSet(owned, eligible) ? 0 : 1);
-  var mask = 0;
-  MONSTERS.forEach(function (m, i) {
-    if (Array.isArray(owned) && owned.indexOf(m.id) >= 0) mask |= 1 << i;
+  const maskWidth = extendedMaskBits[options.prefix];
+  const extended = Boolean(maskWidth);
+  var mask = 0n;
+  const roster = extended ? MONSTERS : legacyMonsters;
+  roster.forEach(function (m, i) {
+    if (Array.isArray(owned) && owned.indexOf(m.id) >= 0) mask |= 1n << BigInt(i);
   });
-  if (ownedMode && !(mask & (1 << sel))) { sel = 0; mask |= 1; }
+  if (ownedMode && !(mask & (1n << BigInt(sel)))) { sel = 0; mask |= 1n; }
   function build(mode, scoreValue) {
     var header = L * 3 + mode;
     var meta = BigInt(header) | (BigInt(sel) << 8n);
+    if (extended) {
+      // R widens the selection to seven bits; the Z and P layouts remain compatible.
+      const walletStart = options.prefix === "R" ? 15 : 14;
+      const maskStart = walletStart + extendedWalletBits;
+      meta |= BigInt(stars) << BigInt(walletStart);
+      meta |= mask << BigInt(maskStart);
+      const payload = recordBase32BigInt(meta | (scoreValue << BigInt(maskStart + maskWidth)));
+      return options.prefix + payload + recordCheckChar(options.prefix + payload);
+    }
     var bits = 13;
     if (delta !== 0) {
       meta |= 1n << 13n;
@@ -146,8 +163,14 @@ function makeExactRecordCode(scores, stars, owned, selectedId, options) {
   return code;
 }
 export function encodeRecordCode(scores, wallet, owned, selectedId) {
-  var stars = Math.max(0, Math.min(1249, Math.floor(wallet || 0)));
-  return makeExactRecordCode(scores, stars, owned, selectedId, { prefix: "Y", forceMask: true });
+  const stars = Math.max(0, Math.min(2 ** extendedWalletBits - 1, Math.floor(wallet || 0)));
+  const derived = scores.reduce((sum, score) => sum + score, 0);
+  const slots = Array.isArray(owned) ? owned.map(id => MONSTERS.findIndex(mon => mon.id === id)) : [];
+  const maximum = Math.max(...slots);
+  const prefix = maximum >= extendedMaskBits.P ? "R"
+    : maximum >= extendedMaskBits.Z ? "P"
+    : maximum >= legacyMonsters.length || stars - derived > 999 ? "Z" : "Y";
+  return makeExactRecordCode(scores, stars, owned, selectedId, { prefix, forceMask: true });
 }
 function recordFromScores(scores, stars, owned, selectedId, walletV, battleStarV) {
   var best = {}, got = {}, battleWon = {}, battleWins = 0;
@@ -189,11 +212,14 @@ function parseSemanticRecordCode(text, currentMonster) {
 }
 function parseExactRecordCode(text) {
   var compact = normalizeRecordText(text).replace(/-/g, "");
-  if (!/^[KSTWXY][0-9A-Z]+$/.test(compact) || compact.length < 3) return null;
-  var isSpend = compact[0] === "S" || compact[0] === "T" || compact[0] === "W" || compact[0] === "X" || compact[0] === "Y";
+  if (!/^[KPRSTWXYZ][0-9A-Z]+$/.test(compact) || compact.length < 3 || compact.length > maxExactRecordLength) return null;
+  const maskWidth = extendedMaskBits[compact[0]];
+  const extended = Boolean(maskWidth);
+  const roster = extended ? MONSTERS : legacyMonsters;
+  var isSpend = extended || compact[0] === "S" || compact[0] === "T" || compact[0] === "W" || compact[0] === "X" || compact[0] === "Y";
   var payload = compact.slice(1, -1), check = compact.slice(-1);
   if ((payload.length > 1 && payload[0] === "0") ||
-      recordCheckChar(compact[0] === "Y" ? "Y" + payload : payload) !== check) return null;
+      recordCheckChar((extended || compact[0] === "Y") ? compact[0] + payload : payload) !== check) return null;
   var n = 0n;
   for (var i = 0; i < payload.length; i++) {
     var digit = RECORD_ALPHABET.indexOf(payload[i]);
@@ -202,23 +228,32 @@ function parseExactRecordCode(text) {
   }
   var header = Number(n & 255n), mode = header % 3, L = Math.floor(header / 3);
   if (L > PROBLEMS.length) return null;
-  var sel = Number((n >> 8n) & 31n);
-  if (sel >= MONSTERS.length) return null;
-  var bits = 13, delta = 0;
-  if (((n >> 13n) & 1n) !== 0n) {
-    delta = Number((n >> 14n) & 2047n) - 250;
-    if (delta === 0 || delta < -250 || delta > 999) return null;
-    bits = 25;
+  const expandedSelection = compact[0] === "R";
+  var sel = Number((n >> 8n) & (expandedSelection ? 127n : extended ? 63n : 31n));
+  if (sel >= roster.length) return null;
+  var bits = 13, delta = 0, mask = 0n, ownedMode = 1;
+  let extendedStars = 0;
+  if (extended) {
+    const walletStart = expandedSelection ? 15 : 14;
+    const maskStart = walletStart + extendedWalletBits;
+    extendedStars = Number((n >> BigInt(walletStart)) & ((1n << BigInt(extendedWalletBits)) - 1n));
+    mask = (n >> BigInt(maskStart)) & ((1n << BigInt(maskWidth)) - 1n);
+    bits = maskStart + maskWidth;
   } else {
-    bits = 14;
-  }
-  var ownedMode = Number((n >> BigInt(bits)) & 1n);
-  bits += 1;
-  var mask = 0;
-  if (ownedMode) {
-    var maskBits = (compact[0] === "X" || compact[0] === "Y") ? 25 : (compact[0] === "W" ? 24 : (compact[0] === "T" ? 19 : 17));
-    mask = Number((n >> BigInt(bits)) & ((1n << BigInt(maskBits)) - 1n));
-    bits += maskBits;
+    if (((n >> 13n) & 1n) !== 0n) {
+      delta = Number((n >> 14n) & 2047n) - 250;
+      if (delta === 0 || delta < -250 || delta > 999) return null;
+      bits = 25;
+    } else {
+      bits = 14;
+    }
+    ownedMode = Number((n >> BigInt(bits)) & 1n);
+    bits += 1;
+    if (ownedMode) {
+      var maskBits = (compact[0] === "X" || compact[0] === "Y") ? 25 : (compact[0] === "W" ? 24 : (compact[0] === "T" ? 19 : 17));
+      mask = (n >> BigInt(bits)) & ((1n << BigInt(maskBits)) - 1n);
+      bits += maskBits;
+    }
   }
   var scoreValue = n >> BigInt(bits);
   var scores = PROBLEMS.map(function () { return 0; });
@@ -254,11 +289,11 @@ function parseExactRecordCode(text) {
     if (pos !== L || !scores[L - 1]) return null;
   }
   var derived = scores.reduce(function (sum, score) { return sum + score; }, 0);
-  var stars = derived + delta;
-  if (stars < 0 || stars > 1249) return null;
+  var stars = extended ? extendedStars : derived + delta;
+  if (stars < 0 || (!extended && stars > 1249)) return null;
   if (isSpend && !ownedMode) return null;
   var owned = ownedMode
-    ? MONSTERS.filter(function (_, index) { return !!(mask & (1 << index)); })
+    ? roster.filter((_, index) => Boolean(mask & (1n << BigInt(index))))
         .map(function (m) { return m.id; })
     : eligibleMonsterIds(stars);
   var selectedId = MONSTERS[sel].id;
@@ -268,13 +303,13 @@ function parseExactRecordCode(text) {
         { prefix: compact[0], forceMask: true })
     : makeExactRecordCode(scores, stars, owned, selectedId);
   if (reEncoded.replace(/-/g, "") !== compact) return null;
-  return recordFromScores(scores, stars, owned, selectedId, isSpend ? 2 : 1, compact[0] === "Y" ? 2 : 1);
+  return recordFromScores(scores, stars, owned, selectedId, isSpend ? 2 : 1, (extended || compact[0] === "Y") ? 2 : 1);
 }
 function parseExactRecordCodeWithCorrection(text) {
   var compact = normalizeRecordText(text).replace(/-/g, "");
   var exact = parseExactRecordCode(compact);
   if (exact) return exact;
-  if (compact[0] === "M" || !/^[0-9A-Z]{3,40}$/.test(compact)) return null;
+  if (compact[0] === "M" || !/^[0-9A-Z]{3,52}$/.test(compact)) return null;
   var found = null, foundKey = "";
   for (var pos = 0; pos < compact.length; pos++) {
     for (var r = 0; r < RECORD_ALPHABET.length; r++) {
@@ -402,17 +437,17 @@ function parseLegacyRecordCode(text) {
   var stars = Number(n % 512n); n /= 512n;
   var sel = Number(n % 16n); n /= 16n;
   var mask = Number(n % 16384n); n /= 16384n;
-  if (sel >= MONSTERS.length) return null;
+  if (sel >= legacyMonsters.length) return null;
   if (sel >= 2 && !(mask & (1 << (sel - 2)))) return null;
-  var owned = [MONSTERS[0].id, MONSTERS[1].id];
-  MONSTERS.forEach(function (m, i) { if (i >= 2 && (mask & (1 << (i - 2)))) owned.push(m.id); });
+  var owned = [legacyMonsters[0].id, legacyMonsters[1].id];
+  legacyMonsters.forEach(function (m, i) { if (i >= 2 && (mask & (1 << (i - 2)))) owned.push(m.id); });
   var clearedArr = [];
   for (var s2 = 0; s2 < PROBLEMS.length; s2++) {
     clearedArr.push(Number(n % 2n) === 1); n /= 2n;
   }
   if (n !== 0n) return null;
   return { stars: stars, wins: wins, owned: owned,
-           selected: MONSTERS[sel].id,
+           selected: legacyMonsters[sel].id,
            cleared: clearedArr, best: {}, got: {}, battleWon: {} };
 }
 export function decodeRecordCode(text, currentMonster) {
@@ -422,7 +457,7 @@ export function decodeRecordCode(text, currentMonster) {
   if (oldM) return oldM;
   var normalized = normalizeRecordText(text);
   var compact = normalized.replace(/-/g, "");
-  if (compact[0] === "S" || compact[0] === "K" || compact[0] === "T" || compact[0] === "W" || compact[0] === "X" || compact[0] === "Y") {
+  if (compact[0] === "S" || compact[0] === "K" || compact[0] === "T" || compact[0] === "W" || compact[0] === "X" || compact[0] === "Y" || compact[0] === "Z" || compact[0] === "P" || compact[0] === "R") {
     var spendOrExact = parseExactRecordCodeWithCorrection(text);
     if (spendOrExact) return spendOrExact;
   }
@@ -448,10 +483,10 @@ function parseRecordCodeV5(clean) {
   var stars = Number(n % 512n); n /= 512n;
   var sel = Number(n % 32n); n /= 32n;
   var mask = Number(n % 32768n); n /= 32768n;
-  if (sel >= MONSTERS.length) return null;
+  if (sel >= legacyMonsters.length) return null;
   if (sel >= 2 && !(mask & (1 << (sel - 2)))) return null;
-  var owned = [MONSTERS[0].id, MONSTERS[1].id];
-  MONSTERS.forEach(function (m, i) { if (i >= 2 && (mask & (1 << (i - 2)))) owned.push(m.id); });
+  var owned = [legacyMonsters[0].id, legacyMonsters[1].id];
+  legacyMonsters.forEach(function (m, i) { if (i >= 2 && (mask & (1 << (i - 2)))) owned.push(m.id); });
   var clearedArr = [], best = {}, got = {}, battleWon = {};
   for (var s2 = 0; s2 < PROBLEMS.length; s2++) {
     var state = Number(n % 17n); n /= 17n;
@@ -466,7 +501,7 @@ function parseRecordCodeV5(clean) {
     }
   }
   if (n !== 0n) return null;
-  return { stars: stars, wins: wins, owned: owned, selected: MONSTERS[sel].id,
+  return { stars: stars, wins: wins, owned: owned, selected: legacyMonsters[sel].id,
            cleared: clearedArr, best: best, got: got, battleWon: battleWon };
 }
 function parseRecordCodeV4(clean) {
@@ -483,10 +518,10 @@ function parseRecordCodeV4(clean) {
   var stars = Number(n % 512n); n /= 512n;
   var sel = Number(n % 16n); n /= 16n;
   var mask = Number(n % 16384n); n /= 16384n;
-  if (sel >= MONSTERS.length) return null;
+  if (sel >= legacyMonsters.length) return null;
   if (sel >= 2 && !(mask & (1 << (sel - 2)))) return null;
-  var owned = [MONSTERS[0].id, MONSTERS[1].id];
-  MONSTERS.forEach(function (m, i) { if (i >= 2 && (mask & (1 << (i - 2)))) owned.push(m.id); });
+  var owned = [legacyMonsters[0].id, legacyMonsters[1].id];
+  legacyMonsters.forEach(function (m, i) { if (i >= 2 && (mask & (1 << (i - 2)))) owned.push(m.id); });
   var clearedArr = [], best = {}, got = {}, battleWon = {};
   for (var s2 = 0; s2 < PROBLEMS.length; s2++) {
     var state = Number(n % 17n); n /= 17n;
@@ -499,7 +534,7 @@ function parseRecordCodeV4(clean) {
   }
   if (n !== 0n) return null;
   return { stars: stars, wins: wins, owned: owned,
-           selected: MONSTERS[sel].id,
+           selected: legacyMonsters[sel].id,
            cleared: clearedArr, best: best, got: got, battleWon: battleWon };
 }
 function parseRecordCodeV2(clean) {
@@ -516,12 +551,12 @@ function parseRecordCodeV2(clean) {
   var mask = Number(n % 65536n); n /= 65536n;
   var sel = Number(n % 16n); n /= 16n;
   var bgm = Number(n % 2n) === 1; n /= 2n;
-  if (mask === 0 || sel >= MONSTERS.length || !(mask & (1 << sel))) return null;
+  if (mask === 0 || sel >= legacyMonsters.length || !(mask & (1 << sel))) return null;
   var limit = 1n;
   for (var q = 0; q < PROBLEMS.length; q++) limit *= 5n;
   if (n >= limit) return null;
   var owned = [];
-  MONSTERS.forEach(function (m, i) { if (mask & (1 << i)) owned.push(m.id); });
+  legacyMonsters.forEach(function (m, i) { if (mask & (1 << i)) owned.push(m.id); });
   var clearedArr = [], best = {};
   for (var s2 = 0; s2 < PROBLEMS.length; s2++) {
     var state = Number(n % 5n); n /= 5n;
@@ -529,7 +564,7 @@ function parseRecordCodeV2(clean) {
     if (state > 1) best[s2] = state - 1;
   }
   return { stars: stars, wins: wins, owned: owned,
-           selected: MONSTERS[sel].id, bgm: bgm,
+           selected: legacyMonsters[sel].id, bgm: bgm,
            cleared: clearedArr, best: best, got: gotFromBest(best), battleWon: {} };
 }
 function parseRecordCodeV1(clean) {
@@ -547,9 +582,9 @@ function parseRecordCodeV1(clean) {
   if (bytes[0] !== 1) return null;
   function read(off, n) { var v = 0; for (var i = 0; i < n; i++) v = v * 256 + bytes[off + i]; return v; }
   var mask = read(6, 2), selByte = bytes[8], sel = selByte & 127;
-  if (mask === 0 || sel >= MONSTERS.length || !(mask & (1 << sel))) return null;
+  if (mask === 0 || sel >= legacyMonsters.length || !(mask & (1 << sel))) return null;
   var owned = [];
-  MONSTERS.forEach(function (m, i) { if (mask & (1 << i)) owned.push(m.id); });
+  legacyMonsters.forEach(function (m, i) { if (mask & (1 << i)) owned.push(m.id); });
   var clearedArr = [], best = {};
   for (var s = 0; s < PROBLEMS.length; s++) {
     clearedArr.push(!!(bytes[9 + Math.floor(s / 8)] & (1 << (7 - (s % 8)))));
@@ -557,6 +592,6 @@ function parseRecordCodeV1(clean) {
     if (bv) best[s] = bv;
   }
   return { stars: read(1, 3), wins: read(4, 2), owned: owned,
-           selected: MONSTERS[sel].id, bgm: !!(selByte & 128),
+           selected: legacyMonsters[sel].id, bgm: !!(selByte & 128),
            cleared: clearedArr, best: best, got: gotFromBest(best), battleWon: {} };
 }

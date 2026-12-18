@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.svg" />
 <title>最強モンスター・プログラミング</title>
 <link rel="stylesheet" href="legacy.css?v=10" />
-<link rel="stylesheet" href="game-screen.css?v=11" />
+<link rel="stylesheet" href="game-screen.css?v=16" />
 <link rel="stylesheet" href="stage-workshop/goal.css?v=11" />
 </head>
 <body>
@@ -162,6 +162,7 @@
     <h2>モンスターずかん</h2>
     <p class="dark-sub">カードを タップしてね ⭐つかってる ⚡クイック</p>
     <button type="button" class="back-game-btn">ゲームに もどる</button>
+    <div class="monster-categories" id="zukanCategories" role="group" aria-label="ずかんの カテゴリ"></div>
     <div class="sort-bar" role="group" aria-label="ならびかえ">
       <span class="sort-label">⇅</span>
       <button type="button" class="sort-btn" data-sort="rare">★ レア順</button>
@@ -179,12 +180,13 @@
     <h2>モンスターストア</h2>
     <p class="dark-sub">ほしを つかって ゲットしよう（ほしは へるよ）<br>バトルに かつと ほし2こ もらえるよ</p>
     <button type="button" class="back-game-btn">ゲームに もどる</button>
+    <div class="monster-categories" id="storeCategories" role="group" aria-label="ストアの カテゴリ"></div>
     <div class="mon-grid" id="storeGrid"></div>
     <button type="button" class="back-game-btn">ゲームに もどる</button>
   </section>
 </div>
 
-<script type="module" src="game.js?v=12"></script>
+<script type="module" src="game.js?v=17"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", function () {

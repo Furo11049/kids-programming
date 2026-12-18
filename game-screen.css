@@ -829,3 +829,29 @@ body[data-area="4"] {
   #gameView #character.hopping:not(.warping, .falling, .celebrating, .bumped) .hop,
   #gameView #character.hopping::before { animation: none; }
 }
+
+.monster-categories {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.monster-categories .monster-category {
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 2px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: linear-gradient(var(--key-top), var(--key-base));
+  color: var(--muted);
+  font-family: inherit;
+  font-size: clamp(.7rem, 3.4vw, .92rem);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.monster-categories .monster-category[aria-pressed="true"] {
+  border-color: var(--accent-soft);
+  background: var(--panel);
+  color: var(--bright);
+}

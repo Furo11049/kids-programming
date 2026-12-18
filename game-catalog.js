@@ -1,3 +1,5 @@
+import { extraMonsters, extraMonsterById } from "./extra-monsters.js";
+
 /* cols=列数 rows=行数 start=[行,列] goal=[行,列] walls=きの[行,列] */
 export const PROBLEMS = [
   {"cols":5,"rows":4,"start":[3,0],"goal":[0,4],"walls":[],"shortest":7},
@@ -69,7 +71,7 @@ export const MONSTERS = [
   {id:"phoenix",name:"フェニックス",price:16,cry:"キエエエ！",desc:"炎の不死鳥。燃え尽きても灰の中からよみがえる。",stats:[7,9,7,5,10,10]},
   {id:"cerberus",name:"ケルベロス",price:18,cry:"グルルルル！",desc:"地獄の門番。3つの頭が同時に牙をむく。",stats:[9,7,6,7,6,8]},
   {id:"seiryu",name:"青龍",price:20,cry:"シャアアア！",desc:"東の空を守る青い龍。水と雷を自在に操る。",stats:[9,10,9,8,10,9]},
-  {id:"firedrake",name:"ファイヤードレイク",price:24,cry:"ゴォォォ！",desc:"炎を吐く赤い竜。通ったあとは溶岩の海になる。",stats:[10,8,7,8,10,9]},
+  {id:"firedrake",name:"ファイヤー・ドレイク",price:24,cry:"ゴォォォ！",desc:"炎を吐く赤い竜。通ったあとは溶岩の海になる。",stats:[10,8,7,8,10,9]},
   {id:"ouryu",name:"応龍",price:28,cry:"グオオオオ！",desc:"天地を統べる龍の王。青い体と大きな翼、白い鬣を持つ最強の龍。",stats:[10,10,10,10,10,10]},
   {id:"rhino",name:"サイ",price:3,cry:"ブォーッ！",desc:"草原の戦車。するどい角で、まっすぐ突進する。",stats:[8,5,4,9,1,8]},
   {id:"peruda",name:"ペルーダ",price:4,cry:"ゴォォ！",desc:"炎ブレスと毒の棘を持つ竜。甲羅の毛に毒の棘を隠す。",stats:[8,5,4,8,6,7]},
@@ -79,7 +81,8 @@ export const MONSTERS = [
   {id:"vritra",name:"ヴリトラ",price:15,cry:"ゴオオオ！",desc:"大きな金の角の紫の竜。嵐の風を自在に操る。",stats:[9,8,6,8,8,9]},
   {id:"kuzuryu",name:"九頭龍",price:22,cry:"ギャアアア！",desc:"9つの頭を持つ龍神。嵐と雷を呼ぶ。",stats:[10,9,8,9,10,9]},
   {id:"leviathan",name:"レヴィアタン",price:26,cry:"グオオオ！",desc:"溶岩のひび割れを持つ巨大な海竜。海を沸かす。",stats:[10,7,6,10,9,10]},
-  {id:"mofumaru",name:"モフまる",price:24,cry:"ワンワン！",desc:"虹の輪と天使の羽を持つ子犬。モフモフでみんなを笑顔にする。",stats:[7,9,10,6,10,10]}
+  {id:"mofumaru",name:"モフまる",price:24,cry:"ワンワン！",desc:"虹の輪と天使の羽を持つ子犬。モフモフでみんなを笑顔にする。",stats:[7,9,10,6,10,10]},
+  ...extraMonsters
 ];
 
 /* ---------- ステージテーマ（モンスターごと） ---------- */
@@ -122,4 +125,4 @@ export const AREAS = [
 ];
 
 const POWER = {lion:0,gorilla:0,croc:8,hippo:14,eagle:20,elephant:25,polarbear:30,shark:38,triceratops:46,unicorn:55,trex:63,phoenix:74,cerberus:85,seiryu:98,firedrake:110,ouryu:120,rhino:5,peruda:6,illuyankashu:8,shin:18,fernigesh:50,vritra:70,kuzuryu:105,leviathan:115,mofumaru:110};
-export function powerOf(monster) { return POWER[monster.id] || 0; }
+export function powerOf(monster) { return POWER[monster.id] ?? extraMonsterById.get(monster.id)?.power ?? 0; }

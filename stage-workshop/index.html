@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ステージ工房 | 最強モンスタープログラミング</title>
   <link rel="stylesheet" href="../legacy.css?v=10">
-  <link rel="stylesheet" href="../game-screen.css?v=11">
-  <link rel="stylesheet" href="./workshop.css?v=12">
+  <link rel="stylesheet" href="../game-screen.css?v=16">
+  <link rel="stylesheet" href="./workshop.css?v=17">
   <link rel="stylesheet" href="./goal.css?v=11">
 </head>
 <body data-area="0">
@@ -32,23 +32,26 @@
               <button type="button" class="subtle" id="clearCourse">ぜんぶ消す</button>
             </div>
           </div>
-          <button type="button" class="enemy-picker" id="enemyToggle" aria-expanded="false" aria-controls="enemyOptions">
+          <button type="button" class="enemy-picker" id="enemyToggle" aria-expanded="false" aria-controls="enemyPanel">
             <span class="enemy-label">てき</span>
             <img id="enemyPortrait" width="30" height="30" alt="" hidden>
             <span id="enemyName"></span>
             <span class="enemy-arrow" aria-hidden="true">▼</span>
           </button>
-          <div id="enemyOptions" class="enemy-options" role="group" aria-label="てきを えらぶ" hidden></div>
+          <div id="enemyPanel" hidden>
+            <div class="monster-categories" id="enemyCategories" role="group" aria-label="てきの カテゴリ"></div>
+            <div id="enemyOptions" class="enemy-options" role="group" aria-label="てきを えらぶ"></div>
+          </div>
           <button type="button" class="primary full" id="tryCourse">▶ ためしに あそぶ</button>
           <section class="stage-codes" aria-labelledby="stageCodesTitle">
             <h2 id="stageCodesTitle">ステージコード</h2>
-            <button type="button" class="subtle full" id="copyCode">自分のコードを コピー</button>
-            <label for="ownCode" id="ownCodeLabel" hidden>自分のコード</label>
-            <input id="ownCode" class="code-input" type="text" readonly hidden>
+            <p class="code-label" id="ownCodeLabel">自分のコード</p>
+            <output id="ownCode" class="code-input" aria-labelledby="ownCodeLabel" tabindex="0"></output>
+            <button type="button" class="subtle full" id="copyCode">コードを コピー</button>
             <form id="challengeForm">
               <label for="friendCode">ともだちのコード</label>
               <div class="challenge-entry">
-                <input id="friendCode" class="code-input" type="text" placeholder="ここに はりつける"
+                <input id="friendCode" class="code-input" type="text" placeholder="コードを いれる"
                   autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="codeStatus">
                 <button type="submit" class="primary">挑戦する</button>
               </div>
@@ -61,6 +64,6 @@
       </div>
     </main>
   </div>
-  <script type="module" src="./workshop.js?v=12"></script>
+  <script type="module" src="./workshop.js?v=17"></script>
 </body>
 </html>
