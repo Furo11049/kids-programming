@@ -715,32 +715,91 @@ document.addEventListener("pointerout", outTilt, {passive:true});
 
   /* ---------- おと ---------- */
   var audioCtx = null;
-  function ensureAudio() {
-    if (!soundOn) return null;
-    try {
-      if (!audioCtx) {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        audioCtx = new AC();
-      }
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      return audioCtx;
-    } catch (e) { return null; }
+  let lastAudioGesture = -Infinity;
+  const pendingSounds = [];
+
+  function syncAudioState() {
+    if (!soundOn || document.hidden || audioCtx?.state !== "running") {
+      stopBgm();
+      return;
+    }
+    const sounds = pendingSounds.splice(0);
+    if (performance.now() - lastAudioGesture < 500) {
+      for (const play of sounds) play(audioCtx);
+    }
+    startBgm();
   }
+
+  function resumeAudio(context) {
+    try {
+      if (context.state === "running") syncAudioState();
+      else context.resume().then(syncAudioState, () => {});
+    } catch {
+      // A later tap can retry if the browser still blocks playback.
+    }
+  }
+
+  function unlockAudio() {
+    if (!soundOn || document.hidden) return;
+    if (performance.now() - lastAudioGesture >= 500) pendingSounds.length = 0;
+    lastAudioGesture = performance.now();
+    try {
+      if (!audioCtx || audioCtx.state === "closed") {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+        audioCtx.addEventListener("statechange", syncAudioState);
+        // Start a silent frame within the gesture for WebKit's output stream.
+        const silent = audioCtx.createBufferSource();
+        silent.buffer = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+        silent.connect(audioCtx.destination);
+        silent.start();
+      }
+      resumeAudio(audioCtx);
+    } catch {
+      // Keep the game playable if the device cannot open its audio output.
+    }
+  }
+
+  function playSound(play) {
+    if (!soundOn || document.hidden || !audioCtx) return;
+    if (audioCtx.state === "running") play(audioCtx);
+    else if (performance.now() - lastAudioGesture < 500 && pendingSounds.length < 16) pendingSounds.push(play);
+  }
+
+  function onAudioGesture(event) {
+    if (!event.isTrusted || event.target?.closest?.("#soundBtn, #bgmBtn")) return;
+    unlockAudio();
+  }
+  for (const event of ["touchend", "click", "keydown"]) {
+    document.addEventListener(event, onAudioGesture, { capture: true, passive: true });
+  }
+
+  function recoverAudio() {
+    if (document.hidden) {
+      pendingSounds.length = 0;
+      stopBgm();
+    } else if (soundOn && audioCtx && audioCtx.state !== "closed") {
+      resumeAudio(audioCtx);
+    }
+  }
+  document.addEventListener("visibilitychange", recoverAudio);
+  window.addEventListener("pageshow", recoverAudio);
+
   function tone(freq, dur, type, delay, vol) {
-    var ctx = ensureAudio();
-    if (!ctx) return;
-    var t = ctx.currentTime + (delay || 0);
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.type = type || "sine";
-    osc.frequency.setValueAtTime(freq, t);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(vol || 0.18, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + dur + 0.05);
+    playSound(function (ctx) {
+      var t = ctx.currentTime + (delay || 0);
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.18, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.05);
+    });
   }
   function soundButton(dir) { tone(DIRS[dir].freq, 0.16, "triangle"); }
   function soundStep(i) {
@@ -765,43 +824,47 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
 
   function soundRoar() {
-    var ctx = ensureAudio(); if (!ctx) return;
-    var t = ctx.currentTime;
-    [0, 0.09].forEach(function (off) {
-      var osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(90 + off * 200, t + off);
-      osc.frequency.exponentialRampToValueAtTime(55, t + off + 0.55);
-      gain.gain.setValueAtTime(0.0001, t + off);
-      gain.gain.exponentialRampToValueAtTime(0.16, t + off + 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.6);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(t + off); osc.stop(t + off + 0.65);
+    playSound(function (ctx) {
+      var t = ctx.currentTime;
+      [0, 0.09].forEach(function (off) {
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(90 + off * 200, t + off);
+        osc.frequency.exponentialRampToValueAtTime(55, t + off + 0.55);
+        gain.gain.setValueAtTime(0.0001, t + off);
+        gain.gain.exponentialRampToValueAtTime(0.16, t + off + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.6);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t + off); osc.stop(t + off + 0.65);
+      });
     });
   }
   function soundStar(n) { tone(1047 + n * 220, 0.25, "sine", 0, 0.2); tone(1568 + n * 220, 0.3, "sine", 0.08, 0.14); }
   function soundSwitch() { tone(659,0.14,"triangle"); tone(988,0.18,"triangle",0.09); tone(1319,0.28,"sine",0.18,0.16); }
 
   function noiseBurst(dur, filterFreq, vol, delay) {
-    var ctx = ensureAudio(); if (!ctx) return;
-    var t = ctx.currentTime + (delay||0);
-    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
-    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    var d = buf.getChannelData(0);
-    for (var i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
-    var src = ctx.createBufferSource(); src.buffer = buf;
-    var f = ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value = filterFreq;
-    var g = ctx.createGain(); g.gain.value = vol || 0.14;
-    src.connect(f).connect(g).connect(ctx.destination); src.start(t);
+    playSound(function (ctx) {
+      var t = ctx.currentTime + (delay||0);
+      var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var f = ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value = filterFreq;
+      var g = ctx.createGain(); g.gain.value = vol || 0.14;
+      src.connect(f).connect(g).connect(ctx.destination); src.start(t);
+    });
   }
   function sweep(f1,f2,dur,type,vol,delay){
-    var ctx=ensureAudio(); if(!ctx) return; var t=ctx.currentTime+(delay||0);
-    var o=ctx.createOscillator(), g=ctx.createGain();
-    o.type=type||"sawtooth"; o.frequency.setValueAtTime(f1,t);
-    o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+dur);
-    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.14,t+0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur+0.05);
+    playSound(function (ctx) {
+      var t=ctx.currentTime+(delay||0);
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.type=type||"sawtooth"; o.frequency.setValueAtTime(f1,t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+dur);
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.14,t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur+0.05);
+    });
   }
   function soundEffect(kind){
     if (kind==="thunder"){ noiseBurst(0.7,900,0.22); sweep(220,40,0.7,"sawtooth",0.16); noiseBurst(0.4,2400,0.1,0.08); }
@@ -841,15 +904,15 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   var BGM_BASS = [110,0,110,0,131,0,98,0,110,0,110,0,147,0,131,0];
   var BGM_LEAD = [440,0,523,659,0,523,440,0,392,0,494,587,659,0,587,523];
   function bgmTick(){
-    if (!soundOn) return;
+    if (!soundOn || !save.bgm || document.hidden || audioCtx?.state !== "running") return;
     var i = bgmStep % 16; bgmStep++;
     if (BGM_BASS[i]) tone(BGM_BASS[i], 0.22, "triangle", 0, 0.055);
     if (BGM_LEAD[i]) tone(BGM_LEAD[i] * (bgmBattle?1.189:1), 0.2, "square", 0, 0.022);
     if (i % 4 === 2) noiseBurst(0.05, 6000, 0.018);
   }
   function startBgm(){
-    if (bgmTimer) return;
-    ensureAudio(); bgmStep = 0; bgmTick();
+    if (bgmTimer || !save.bgm || !soundOn || document.hidden || audioCtx?.state !== "running") return;
+    bgmStep = 0; bgmTick();
     bgmTimer = setInterval(bgmTick, bgmBattle ? 200 : 250);
   }
   function stopBgm(){ if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
@@ -857,7 +920,8 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     var btn = document.getElementById("bgmBtn"), label = document.getElementById("bgmLabel");
     if (btn) btn.setAttribute("aria-pressed", save.bgm ? "true" : "false");
     if (label) label.textContent = save.bgm ? "BGM あり" : "BGM なし";
-    if (save.bgm && soundOn) { stopBgm(); startBgm(); } else stopBgm();
+    stopBgm();
+    startBgm();
   }
   function soundBuy() { [784,1047,1319,1568].forEach(function(f,i){ tone(f,0.3,"triangle",i*0.11,0.2); }); }
 
@@ -1622,7 +1686,12 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
     soundIcon.textContent = soundOn ? "♪" : "×";
     soundLabel.textContent = soundOn ? "おと あり" : "おと なし";
-    if (soundOn) tone(880, 0.16, "triangle");
+    if (soundOn) {
+      unlockAudio();
+      tone(880, 0.16, "triangle");
+    } else {
+      pendingSounds.length = 0;
+    }
     refreshBgm();
   });
   document.getElementById("voiceBtn").addEventListener("click", function () {
@@ -1634,7 +1703,10 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     save.bgm = !save.bgm; persist();
     if (save.bgm && !soundOn) { soundOn = true; save.sound = true; persist(); soundBtn.setAttribute("aria-pressed","true"); soundIcon.textContent="♪"; soundLabel.textContent="おと あり"; }
     refreshBgm();
-    if (save.bgm) tone(880, 0.16, "triangle");
+    if (save.bgm) {
+      unlockAudio();
+      tone(880, 0.16, "triangle");
+    }
   });
 
 
