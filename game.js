@@ -1137,16 +1137,21 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   function setQuickPanel(open) {
     quickPanelEl.hidden = !open;
     quickToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) quickPanelEl.scrollIntoView({ block: "nearest" });
   }
   quickToggleEl.addEventListener("click", function () {
     soundTab();
     setQuickPanel(quickPanelEl.hidden);
   });
   document.addEventListener("click", function (ev) {
-    if (!quickPanelEl.hidden && !ev.target.closest(".quick-change")) setQuickPanel(false);
+    if (!quickPanelEl.hidden && !quickToggleEl.contains(ev.target) &&
+        !quickPanelEl.contains(ev.target)) setQuickPanel(false);
   });
-  quickPanelEl.addEventListener("click", function (ev) {
-    if (ev.target === quickPanelEl || ev.target.id === "quickBar") setQuickPanel(false);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && !quickPanelEl.hidden) {
+      setQuickPanel(false);
+      quickToggleEl.focus();
+    }
   });
   document.getElementById("stageClose").addEventListener("click", function () {
     soundTab();
@@ -2095,23 +2100,18 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     quickMonsters().forEach(function (mon) {
       var chip = document.createElement("button");
       chip.type = "button";
-      chip.className = "quick-chip" + (save.selected === mon.id ? " selected" : "");
+      chip.className = "quick-option";
+      chip.setAttribute("aria-pressed", String(save.selected === mon.id));
       chip.setAttribute("aria-label", mon.name + " " + ELEM_LABEL[elemOf(mon)] + " こうげき" + atkOf(mon) + " HP" + hpOf(mon));
       chip.innerHTML = portraitHtml(mon, mon.name);
       chip.addEventListener("click", function () {
         switchMonster(mon.id, chip);
         setQuickPanel(false);
         renderQuickBar();
+        quickToggleEl.focus();
       });
       quick.appendChild(chip);
     });
-    for (var qi = quick.children.length; qi < 5; qi++) {
-      var empty = document.createElement("div");
-      empty.className = "quick-chip quick-empty";
-      empty.setAttribute("aria-hidden", "true");
-      empty.textContent = "？";
-      quick.appendChild(empty);
-    }
   }
   function renderZukan() {
     var y = window.scrollY;

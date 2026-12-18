@@ -561,7 +561,9 @@ body[data-area="4"] {
 }
 
 #gameView .enemy-quick {
+  display: grid;
   grid-area: monsters;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-self: start;
   min-width: 0;
   margin: 3px 0 0;
@@ -569,7 +571,7 @@ body[data-area="4"] {
 }
 
 #gameView .enemy-info,
-#gameView .quick-change { flex: 1 1 0; min-width: 0; }
+#gameView .quick-change { min-width: 0; }
 
 #gameView .enemy-info,
 #gameView .quick-toggle {
@@ -661,45 +663,53 @@ body[data-area="4"] {
 .change-caret { color: var(--accent-soft); font-size: 12px; }
 
 #gameView #quickPanel {
-  top: auto;
-  bottom: calc(100% + 5px);
-  width: min(404px, calc(100vw - 24px));
-  max-height: min(50dvh, 280px);
-  overflow-y: auto;
-  padding: 8px;
-  border-color: var(--edge);
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
   background: var(--shell);
 }
 
-#gameView .quick-panel .quick-chip {
+#quickBar {
   display: grid;
-  place-items: center;
+  gap: 5px;
+}
+
+#gameView .quick-option {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
   width: 100%;
   min-width: 0;
-  height: auto;
-  min-height: 56px;
-  padding: 3px;
+  min-height: 3.4rem;
+  padding: 5px 8px;
   border: 1px solid var(--edge);
   border-radius: 9px;
   background: var(--panel);
 }
 
-#gameView .quick-panel .quick-chip.selected {
+#gameView .quick-option[aria-pressed="true"] {
   border-color: var(--accent-soft);
 }
 
-#gameView .quick-panel .portrait-info {
-  width: 100%;
-  margin-top: 3px;
-  text-align: center;
+#gameView .quick-option .monster-portrait {
+  width: 2.75rem;
+  height: 2.75rem;
 }
 
-#gameView .quick-panel .portrait-name {
+#gameView .quick-option .portrait-name {
+  overflow: visible;
   white-space: normal;
   overflow-wrap: anywhere;
+  font-size: .875rem;
 }
 
-#gameView .quick-panel .portrait-stats { justify-content: center; }
+#gameView .quick-option .portrait-stats {
+  gap: 3px .6em;
+  font-size: .8rem;
+}
 
 #gameView #character::before {
   content: "";
@@ -787,13 +797,6 @@ body[data-area="4"] {
 
   .arena-heading { margin-bottom: 5px; }
   .command-panel { padding: 9px; }
-}
-
-@media (max-width: 480px) {
-  #gameView .quick-panel .quick-bar {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
 }
 
 @media (max-width: 360px) {

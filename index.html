@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.svg" />
 <title>最強モンスター・プログラミング</title>
 <link rel="stylesheet" href="legacy.css" />
-<link rel="stylesheet" href="game-screen.css" />
+<link rel="stylesheet" href="game-screen.css?v=8" />
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -145,9 +145,9 @@
           <span class="qcur" id="quickCurrent"></span>
           <span class="change-caret" aria-hidden="true">▾</span>
         </button>
-        <div class="quick-panel" id="quickPanel" hidden>
-          <div class="quick-bar" id="quickBar"></div>
-        </div>
+      </div>
+      <div id="quickPanel" role="group" aria-label="モンスターを かえる" hidden>
+        <div id="quickBar"></div>
       </div>
     </aside>
 
@@ -192,7 +192,7 @@
   </section>
 </div>
 
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js?v=8"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", function () {
