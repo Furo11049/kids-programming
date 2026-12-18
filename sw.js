@@ -1,4 +1,4 @@
-const CACHE = "kids-programming-v6";
+const CACHE = "kids-programming-v7";
 const CORE = [
   "./", "./index.html", "./legacy.css", "./game-screen.css",
   "./game.js", "./game-assets.js", "./game-catalog.js", "./record-code.js", "./save-file.js", "./monster-portraits.js",

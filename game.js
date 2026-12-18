@@ -145,8 +145,8 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     return '<img class="monster-portrait" src="' + PORTRAITS[mon.id] + '" alt="" />' +
       '<span class="portrait-info"><span class="portrait-name">' + label + '</span>' +
       '<span class="portrait-stats" aria-label="' + ELEM_LABEL[elemOf(mon)] + ' こうげき' +
-      atkOf(mon) + ' HP' + hpOf(mon) + '">' + ELEM_ICON[elemOf(mon)] + ' · ⚔' +
-      atkOf(mon) + ' · ♥' + hpOf(mon) + '</span></span>';
+      atkOf(mon) + ' HP' + hpOf(mon) + '"><span>' + ELEM_ICON[elemOf(mon)] + '</span><span>⚔' +
+      atkOf(mon) + '</span><span>♥' + hpOf(mon) + '</span></span></span>';
   }
   var BOSSES = ["elephant","triceratops","trex","cerberus","ouryu"];
   /* ステージごとの敵は固定（事前に属性を見て対策できるように） */

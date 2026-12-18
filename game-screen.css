@@ -638,12 +638,16 @@ body[data-area="4"] {
 }
 
 .portrait-stats {
-  white-space: nowrap;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 4px;
   color: var(--bright);
   font-size: 10px;
   font-weight: 800;
   line-height: 1.2;
 }
+
+.portrait-stats > span { white-space: nowrap; }
 
 .portrait-match {
   color: var(--muted);
@@ -659,7 +663,9 @@ body[data-area="4"] {
 #gameView #quickPanel {
   top: auto;
   bottom: calc(100% + 5px);
-  max-width: calc(100vw - 24px);
+  width: min(404px, calc(100vw - 24px));
+  max-height: min(50dvh, 280px);
+  overflow-y: auto;
   padding: 8px;
   border-color: var(--edge);
   background: var(--shell);
@@ -688,7 +694,12 @@ body[data-area="4"] {
   text-align: center;
 }
 
-#gameView .quick-panel .portrait-stats { font-size: 9px; }
+#gameView .quick-panel .portrait-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#gameView .quick-panel .portrait-stats { justify-content: center; }
 
 #gameView #character::before {
   content: "";
@@ -776,6 +787,13 @@ body[data-area="4"] {
 
   .arena-heading { margin-bottom: 5px; }
   .command-panel { padding: 9px; }
+}
+
+@media (max-width: 480px) {
+  #gameView .quick-panel .quick-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
 }
 
 @media (max-width: 360px) {
