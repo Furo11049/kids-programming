@@ -14,7 +14,8 @@
 <link rel="apple-touch-icon" href="icon-192.svg" />
 <title>最強モンスター・プログラミング</title>
 <link rel="stylesheet" href="legacy.css?v=10" />
-<link rel="stylesheet" href="game-screen.css?v=10" />
+<link rel="stylesheet" href="game-screen.css?v=11" />
+<link rel="stylesheet" href="stage-workshop/goal.css?v=11" />
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -31,6 +32,7 @@
     <span class="star-bank" id="starBank">★ 0</span>
     <nav aria-label="メニュー">
       <button type="button" class="nav-btn active" id="menuGame">ゲーム</button>
+      <button type="button" class="nav-btn" id="menuCreate">つくる</button>
       <button type="button" class="nav-btn" id="menuZukan">ずかん</button>
       <button type="button" class="nav-btn" id="menuStore">ストア</button>
       <button type="button" class="settings-btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" aria-label="せってい">設定</button>
@@ -192,7 +194,7 @@
   </section>
 </div>
 
-<script type="module" src="game.js?v=10"></script>
+<script type="module" src="game.js?v=11"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", function () {

@@ -1,8 +1,12 @@
-const CACHE = "kids-programming-v10";
+const CACHE = "kids-programming-v11";
 const CORE = [
-  "./", "./index.html", "./legacy.css?v=10", "./game-screen.css?v=10",
-  "./game.js?v=10", "./game-assets.js", "./game-catalog.js", "./record-code.js", "./save-file.js", "./monster-portraits.js",
-  "./title-wordmark.webp", "./manifest.webmanifest", "./icon-192.svg", "./icon-512.svg"
+  "./", "./index.html", "./legacy.css?v=10", "./game-screen.css?v=11",
+  "./game.js?v=11", "./game-assets.js", "./game-catalog.js", "./record-code.js", "./save-file.js", "./monster-portraits.js",
+  "./title-wordmark.webp", "./manifest.webmanifest", "./icon-192.svg", "./icon-512.svg",
+  "./stage-workshop/", "./stage-workshop/index.html", "./stage-workshop/workshop.css?v=11",
+  "./stage-workshop/workshop.js?v=11", "./stage-workshop/course.js?v=11", "./stage-workshop/stage-code.js?v=11",
+  "./stage-workshop/goal.js?v=11", "./stage-workshop/goal.css?v=11", "./stage-workshop/monster-rules.js?v=11",
+  "./stage-workshop/play-mode.js?v=11", "./stage-workshop/rewards.js?v=11"
 ];
 const appUrls = new Set(CORE.map(path => new URL(path, self.registration.scope).href));
 
@@ -35,10 +39,6 @@ self.addEventListener("fetch", event => {
     } catch (error) {
       const fallback = await cache.match(url.href);
       if (fallback) return fallback;
-      if (isNavigation) {
-        const page = await cache.match("./index.html");
-        if (page) return page;
-      }
       throw error;
     }
   })());
