@@ -673,18 +673,19 @@ body[data-area="4"] {
 
 #quickBar {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.375rem), 1fr));
   gap: 5px;
 }
 
 #gameView .quick-option {
   display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
+  grid-template-columns: 2.125rem minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   width: 100%;
   min-width: 0;
-  min-height: 3.4rem;
-  padding: 5px 8px;
+  min-height: 3rem;
+  padding: 4px 5px;
   border: 1px solid var(--edge);
   border-radius: 9px;
   background: var(--panel);
@@ -695,20 +696,20 @@ body[data-area="4"] {
 }
 
 #gameView .quick-option .monster-portrait {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.125rem;
+  height: 2.125rem;
 }
 
 #gameView .quick-option .portrait-name {
   overflow: visible;
   white-space: normal;
   overflow-wrap: anywhere;
-  font-size: .875rem;
+  font-size: .75rem;
 }
 
 #gameView .quick-option .portrait-stats {
-  gap: 3px .6em;
-  font-size: .8rem;
+  gap: 2px .35em;
+  font-size: .72rem;
 }
 
 #gameView #character::before {

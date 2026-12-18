@@ -1,7 +1,7 @@
-const CACHE = "kids-programming-v8";
+const CACHE = "kids-programming-v9";
 const CORE = [
-  "./", "./index.html", "./legacy.css", "./game-screen.css?v=8",
-  "./game.js?v=8", "./game-assets.js", "./game-catalog.js", "./record-code.js", "./save-file.js", "./monster-portraits.js",
+  "./", "./index.html", "./legacy.css", "./game-screen.css?v=9",
+  "./game.js?v=9", "./game-assets.js", "./game-catalog.js", "./record-code.js", "./save-file.js", "./monster-portraits.js",
   "./title-wordmark.webp", "./manifest.webmanifest", "./icon-192.svg", "./icon-512.svg"
 ];
 const appUrls = new Set(CORE.map(path => new URL(path, self.registration.scope).href));
