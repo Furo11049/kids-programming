@@ -2692,18 +2692,16 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (document.visibilityState === "hidden") autosaveNow();
     else if (!workshop) refreshWorkshopWallet();
   });
-  if (!workshop) {
-    window.addEventListener("pageshow", refreshWorkshopWallet);
-    async function refreshWorkshopWallet() {
-      try {
-        if (applyRewards(save, await readRewards())) {
-          persist();
-          updateTopbar();
-          if (document.getElementById("storeView").classList.contains("active")) renderStore();
-        }
-      } catch {
-        // The last saved wallet remains available when IndexedDB is unavailable.
+  if (!workshop) window.addEventListener("pageshow", refreshWorkshopWallet);
+  async function refreshWorkshopWallet() {
+    try {
+      if (applyRewards(save, await readRewards())) {
+        persist();
+        updateTopbar();
+        if (document.getElementById("storeView").classList.contains("active")) renderStore();
       }
+    } catch {
+      // The last saved wallet remains available when IndexedDB is unavailable.
     }
   }
   window.setInterval(function () { if (!document.hidden) autosaveNow(); }, 30000);
