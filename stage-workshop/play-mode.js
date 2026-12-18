@@ -15,12 +15,12 @@ export function getWorkshopMode() {
 
   const stage = toGameStage(course);
   // Bidirectional warp endpoints and the order of pairs do not change the course.
-  const code = isChallenge ? encodeStageCode({
+  const code = encodeStageCode({
     ...course,
     enemy: course.enemy || ENEMY_BY_STAGE[stage.index],
     warps: course.warps.map(pair => pair.slice().sort((a, b) => a - b))
       .sort(([first], [second]) => first - second),
-  }) : null;
+  });
   const prefix = isChallenge ? "kids-workshop-challenge" : "kids-workshop-play";
   const snapshot = JSON.stringify(course);
   try {
@@ -45,5 +45,5 @@ export function getWorkshopMode() {
   } catch {
     // The course can still be played with an in-memory copy of its program.
   }
-  return { stage, isChallenge, prefix, code };
+  return { stage, prefix, code };
 }

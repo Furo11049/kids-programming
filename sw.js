@@ -1,4 +1,4 @@
-const CACHE = "kids-programming-v20";
+const CACHE = "kids-programming-v21";
 const newMonsterIds = [
   "anaconda", "cavebear", "megalodon", "utahraptor", "mammoth", "mistwyrm",
   "reefdrake", "orchidwyrm",
@@ -10,12 +10,12 @@ const newMonsterIds = [
 ];
 const CORE = [
   "./", "./index.html", "./legacy.css?v=10", "./game-screen.css?v=16", "./game-screen.css?v=20",
-  "./game.js?v=20", "./game-header.js?v=12", "./main-wallet.js?v=16", "./game-assets.js", "./extra-monsters.js", "./roster-migration.js", "./game-catalog.js", "./record-code.js?v=16", "./monster-categories.js?v=16", "./save-file.js", "./monster-portraits.js",
+  "./game.js?v=21", "./game-header.js?v=12", "./main-wallet.js?v=16", "./game-assets.js", "./extra-monsters.js", "./roster-migration.js", "./game-catalog.js", "./record-code.js?v=16", "./monster-categories.js?v=16", "./save-file.js", "./monster-portraits.js",
   "./title-wordmark.webp", "./manifest.webmanifest", "./icon-192.svg", "./icon-512.svg",
   "./stage-workshop/", "./stage-workshop/index.html", "./stage-workshop/workshop.css?v=17",
   "./stage-workshop/workshop.js?v=17", "./stage-workshop/course.js?v=11", "./stage-workshop/stage-code.js?v=16",
   "./stage-workshop/goal.js?v=11", "./stage-workshop/goal.css?v=11", "./stage-workshop/monster-rules.js?v=11",
-  "./stage-workshop/play-mode.js?v=16", "./stage-workshop/rewards.js?v=16",
+  "./stage-workshop/play-mode.js?v=21", "./stage-workshop/rewards.js?v=16",
   ...newMonsterIds.flatMap(id => ["card", "portrait", "sprite"].map(kind => "./monster-art/" + id + "-" + kind + ".webp"))
 ];
 const appUrls = new Set(CORE.map(path => new URL(path, self.registration.scope).href));

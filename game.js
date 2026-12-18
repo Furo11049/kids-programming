@@ -5,7 +5,7 @@ import { decodeRecordCode, encodeRecordCode, gotFromBest, normalizeRecordText } 
 import { readSaveFile, saveFileBlob } from "./save-file.js";
 
 import { ENEMY_BY_STAGE, ELEM_LABEL, RARITY, elemOf, atkOf, hpOf } from "./stage-workshop/monster-rules.js?v=11";
-import { getWorkshopMode } from "./stage-workshop/play-mode.js?v=16";
+import { getWorkshopMode } from "./stage-workshop/play-mode.js?v=21";
 import { goalMarker } from "./stage-workshop/goal.js?v=11";
 import { readRewards, awardRewards, applyRewards, normalizeRewards } from "./stage-workshop/rewards.js?v=16";
 
@@ -26,23 +26,21 @@ const rewardHistory = workshop?.invalid ? [] : await readRewards().catch(() => [
   const storage = workshop ? window.sessionStorage : window.localStorage;
   const customStage = workshop?.stage;
   const mainWallet = workshop ? readMainWallet() : null;
-  const challengeWallet = workshop?.isChallenge ? mainWallet : null;
-  if (challengeWallet) applyRewards(challengeWallet, rewardHistory);
+  if (mainWallet) applyRewards(mainWallet, rewardHistory);
 
-  function syncChallengeReward(reward) {
-    if (!reward) return;
+  function syncWorkshopReward(reward) {
     const index = customStage.index;
-    save.got[index] = reward.mask;
-    save.goalGot[index] = reward.goal;
-    save.battleWon[index] = reward.win;
+    save.got[index] = reward?.mask ?? 0;
+    save.goalGot[index] = Boolean(reward?.goal);
+    save.battleWon[index] = Boolean(reward?.win);
     save.best[index] = gotCount(index);
   }
 
-  async function awardChallenge(earned) {
+  async function awardWorkshopReward(earned) {
     try {
-      const { reward, gained } = await awardRewards(workshop.code, earned, challengeWallet.workshopRewards[workshop.code]);
-      syncChallengeReward(reward);
-      applyRewards(challengeWallet, [reward]);
+      const { reward, gained } = await awardRewards(workshop.code, earned, mainWallet.workshopRewards[workshop.code]);
+      syncWorkshopReward(reward);
+      applyRewards(mainWallet, [reward]);
       return gained;
     } catch {
       return null;
@@ -582,11 +580,9 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     const selected = activeMonsterId(mainWallet.selected);
     save.selected = save.owned.includes(selected) ? selected : save.owned[0];
     save.quick = rosterIds(Array.isArray(mainWallet.quick) ? mainWallet.quick : []).filter(isOwned).slice(0, 5);
-  }
-  if (challengeWallet) {
-    const previousReward = challengeWallet.workshopRewards[workshop.code];
+    const previousReward = mainWallet.workshopRewards[workshop.code];
     save.goalGot ??= {};
-    syncChallengeReward(previousReward);
+    syncWorkshopReward(previousReward);
     cleared[current] = Boolean(previousReward?.goal);
   }
   var programs = PROBLEMS.map(function (_, i) {
@@ -1555,8 +1551,8 @@ document.addEventListener("pointerout", outTilt, {passive:true});
           });
           var goalStar = (save.goalGot && save.goalGot[current]) ? 0 : 1;
           let rewardFailed = false;
-          if (workshop?.isChallenge) {
-            const gained = await awardChallenge({ mask: newMask, goal: true });
+          if (workshop) {
+            const gained = await awardWorkshopReward({ mask: newMask, goal: true });
             newStars = gained?.board ?? 0;
             goalStar = gained?.goal ?? 0;
             rewardFailed = !gained;
@@ -1752,7 +1748,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   /* ---------- ずかん・ストア ---------- */
   function updateTopbar() {
     var mon = monsterById(save.selected);
-    starBankEl.innerHTML = "<b>★</b> " + (challengeWallet?.stars ?? save.stars);
+    starBankEl.innerHTML = "<b>★</b> " + (mainWallet?.stars ?? save.stars);
     characterImg.src = ASSETS["mon-" + mon.id];
     characterImg.alt = mon.name;
     characterEl.style.setProperty("--sprite-native-facing", leftFacingArtwork.has(mon.id) ? "-1" : "1");
@@ -2069,8 +2065,8 @@ document.addEventListener("pointerout", outTilt, {passive:true});
           var firstWin = !(save.battleWon && save.battleWon[current]);
           var bonus = 2; /* 本編のバトル勝利のほしは、なんかいでも2こ */
           let rewardFailed = false;
-          if (workshop?.isChallenge) {
-            const gained = await awardChallenge({ win: true });
+          if (workshop) {
+            const gained = await awardWorkshopReward({ win: true });
             bonus = gained?.battle ?? 0;
             rewardFailed = !gained;
           } else {
