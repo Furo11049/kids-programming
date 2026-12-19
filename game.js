@@ -1461,15 +1461,17 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     renderChips(-1);
   }
 
-  function resetPosition() {
+  function resetPosition({ refreshBoard = true } = {}) {
     openTempleDoors.clear();
     activePuzzleState = puzzleState();
-    updateTempleMarkers();
-    updatePuzzleMarkers();
     pos = { row: prob().start[0], col: prob().start[1] };
     delete characterEl.dataset.facing;
     characterEl.classList.remove("bumped", "celebrating", "hopping");
-    moveCharacter(false);
+    if (refreshBoard) {
+      updateTempleMarkers();
+      updatePuzzleMarkers();
+      moveCharacter(false);
+    }
   }
 
   function updateClearCount() {
@@ -1556,7 +1558,8 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     collected = {}; passedTaken = {};
     selectedChip = -1;
     insertPos = programs[current].length;
-    resetPosition();
+    // The old board still contains the previous stage's markers.
+    resetPosition({ refreshBoard: false });
     renderBoard();
     renderChips(-1);
     if (announce) {

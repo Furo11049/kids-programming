@@ -1,4 +1,4 @@
-const CACHE = "kids-programming-v31";
+const CACHE = "kids-programming-v32";
 const newMonsterIds = [
   "anaconda", "cavebear", "megalodon", "utahraptor", "mammoth", "mistwyrm",
   "reefdrake", "orchidwyrm",
@@ -12,7 +12,7 @@ const newMonsterIds = [
 ];
 const CORE = [
   "./", "./index.html", "./legacy.css?v=10", "./game-screen.css?v=31",
-  "./game.js?v=31", "./game-header.js?v=12", "./main-wallet.js?v=16", "./game-assets.js", "./extra-monsters.js", "./roster-migration.js", "./game-catalog.js", "./game-catalog.js?v=31", "./record-code.js?v=31", "./monster-categories.js?v=25", "./save-file.js?v=31", "./monster-portraits.js",
+  "./game.js?v=32", "./game-header.js?v=12", "./main-wallet.js?v=16", "./game-assets.js", "./extra-monsters.js", "./roster-migration.js", "./game-catalog.js", "./game-catalog.js?v=31", "./record-code.js?v=31", "./monster-categories.js?v=25", "./save-file.js?v=31", "./monster-portraits.js",
   "./temple-stages.js", "./trial-chapters.js", "./stage-mechanics.js",
   "./temple-board.webp", "./glacier.webp", "./wind-ruins.webp", "./ravine.webp", "./moon-fort.webp", "./title-wordmark.webp", "./manifest.webmanifest", "./icon-192.svg", "./icon-512.svg",
   "./stage-workshop/", "./stage-workshop/index.html", "./stage-workshop/workshop.css?v=17",
