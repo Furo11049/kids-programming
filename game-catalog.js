@@ -1,4 +1,6 @@
 import { extraMonsters, extraMonsterById } from "./extra-monsters.js";
+import { templeStages } from "./temple-stages.js";
+import { trialStages } from "./trial-chapters.js";
 
 /* cols=列数 rows=行数 start=[行,列] goal=[行,列] walls=きの[行,列] */
 export const PROBLEMS = [
@@ -51,7 +53,9 @@ export const PROBLEMS = [
   {"cols":6,"rows":5,"start":[4,5],"goal":[0,3],"walls":[[1,3],[1,5],[2,1],[2,2],[2,4],[2,5],[3,1],[4,3],[4,4]],"shortest":14},
   {"cols":6,"rows":5,"start":[3,5],"goal":[4,0],"walls":[[0,5],[1,1],[1,2],[2,2],[3,0],[3,3],[4,4],[4,5]],"shortest":14},
   {"cols":6,"rows":5,"start":[4,0],"goal":[0,2],"walls":[[0,0],[0,4],[1,0],[1,1],[1,2],[2,3],[3,4],[4,1]],"shortest":14},
-  {"cols":6,"rows":5,"start":[2,0],"goal":[0,5],"walls":[[0,2],[1,0],[1,1],[1,3],[1,5],[2,3],[3,0],[3,1],[3,3],[3,4],[4,0]],"shortest":13}
+  {"cols":6,"rows":5,"start":[2,0],"goal":[0,5],"walls":[[0,2],[1,0],[1,1],[1,3],[1,5],[2,3],[3,0],[3,1],[3,3],[3,4],[4,0]],"shortest":13},
+  ...templeStages,
+  ...trialStages
 ];
 
 

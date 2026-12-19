@@ -1,4 +1,4 @@
-import { MONSTERS, PROBLEMS } from "./game-catalog.js";
+import { MONSTERS, PROBLEMS } from "./game-catalog.js?v=31";
 
 const fileFormat = "kids-programming-save";
 const maximumFileSize = 128 * 1024;

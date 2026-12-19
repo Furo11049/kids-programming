@@ -1,9 +1,20 @@
-import { MONSTERS, PROBLEMS, powerOf } from "./game-catalog.js";
+import { MONSTERS, PROBLEMS, powerOf } from "./game-catalog.js?v=31";
 
 const legacyMonsters = MONSTERS.slice(0, 25);
-const extendedMaskBits = { Z: 48, P: 56, R: 72, V: 88 };
-const wideSelectionPrefixes = new Set(["R", "V"]);
-const maxExactRecordLength = 55;
+const extendedMaskBits = { Z: 48, P: 56, R: 72, V: 88, N: 88 };
+const wideSelectionPrefixes = new Set(["R", "V", "N"]);
+const maxExactRecordLength = 81;
+const compactStageLimit = 84;
+const campaignStageLimit = 100;
+
+function exactHeaderBits(prefix) {
+  return prefix === "N" ? 9 : 8;
+}
+
+function exactRunLimit(prefix) {
+  return prefix === "N" ? campaignStageLimit : legacyStageCount;
+}
+const legacyStageCount = 50;
 const extendedWalletBits = 32;
 
 var RECORD_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -101,12 +112,14 @@ function makeExactRecordCode(scores, stars, owned, selectedId, options) {
     if (Array.isArray(owned) && owned.indexOf(m.id) >= 0) mask |= 1n << BigInt(i);
   });
   if (ownedMode && !(mask & (1n << BigInt(sel)))) { sel = 0; mask |= 1n; }
+  const headerBits = exactHeaderBits(options.prefix);
+  const runLimit = exactRunLimit(options.prefix);
   function build(mode, scoreValue) {
     var header = L * 3 + mode;
-    var meta = BigInt(header) | (BigInt(sel) << 8n);
+    var meta = BigInt(header) | (BigInt(sel) << BigInt(headerBits));
     if (extended) {
-      // R and V use a seven-bit selection.
-      const walletStart = wideSelectionPrefixes.has(options.prefix) ? 15 : 14;
+      // R, V and N use a seven-bit selection.
+      const walletStart = headerBits + (wideSelectionPrefixes.has(options.prefix) ? 7 : 6);
       const maskStart = walletStart + extendedWalletBits;
       meta |= BigInt(stars) << BigInt(walletStart);
       meta |= mask << BigInt(maskStart);
@@ -142,19 +155,19 @@ function makeExactRecordCode(scores, stars, owned, selectedId, options) {
   for (var j = L - 1; j >= 0; j--) generalValue = generalValue * 6n + BigInt(scores[j]);
   candidates.push(build(1, generalValue));
   var rleValue = 0n;
-  if (L) {
+  if (L && L <= runLimit) {
     rleValue = 1n;
     var runScore = scores[0], runLength = 1;
     for (var k = 1; k <= L; k++) {
       if (k < L && scores[k] === runScore) {
         runLength++;
       } else {
-        rleValue = rleValue * 300n + BigInt(runScore * 50 + runLength - 1);
+        rleValue = rleValue * BigInt(6 * runLimit) + BigInt(runScore * runLimit + runLength - 1);
         if (k < L) { runScore = scores[k]; runLength = 1; }
       }
     }
   }
-  candidates.push(build(2, rleValue));
+  if (L <= runLimit) candidates.push(build(2, rleValue));
   candidates.sort(function (a, b) { return a.length - b.length; });
   var code = candidates[0];
   if (code.length > 8) {
@@ -168,7 +181,9 @@ export function encodeRecordCode(scores, wallet, owned, selectedId) {
   const derived = scores.reduce((sum, score) => sum + score, 0);
   const slots = Array.isArray(owned) ? owned.map(id => MONSTERS.findIndex(mon => mon.id === id)) : [];
   const maximum = Math.max(...slots);
-  const prefix = maximum >= extendedMaskBits.R ? "V"
+  const needsWideHeader = scores.slice(compactStageLimit).some(Boolean);
+  const prefix = needsWideHeader ? "N"
+    : maximum >= extendedMaskBits.R ? "V"
     : maximum >= extendedMaskBits.P ? "R"
     : maximum >= extendedMaskBits.Z ? "P"
     : maximum >= legacyMonsters.length || stars - derived > 999 ? "Z" : "Y";
@@ -214,7 +229,7 @@ function parseSemanticRecordCode(text, currentMonster) {
 }
 function parseExactRecordCode(text) {
   var compact = normalizeRecordText(text).replace(/-/g, "");
-  if (!/^[KPRSTVWXYZ][0-9A-Z]+$/.test(compact) || compact.length < 3 || compact.length > maxExactRecordLength) return null;
+  if (!/^[KNPRSTVWXYZ][0-9A-Z]+$/.test(compact) || compact.length < 3 || compact.length > maxExactRecordLength) return null;
   const maskWidth = extendedMaskBits[compact[0]];
   const extended = Boolean(maskWidth);
   const roster = extended ? MONSTERS : legacyMonsters;
@@ -228,15 +243,17 @@ function parseExactRecordCode(text) {
     if (digit < 0) return null;
     n = n * 32n + BigInt(digit);
   }
-  var header = Number(n & 255n), mode = header % 3, L = Math.floor(header / 3);
+  const headerBits = exactHeaderBits(compact[0]);
+  const runLimit = exactRunLimit(compact[0]);
+  var header = Number(n & ((1n << BigInt(headerBits)) - 1n)), mode = header % 3, L = Math.floor(header / 3);
   if (L > PROBLEMS.length) return null;
   const expandedSelection = wideSelectionPrefixes.has(compact[0]);
-  var sel = Number((n >> 8n) & (expandedSelection ? 127n : extended ? 63n : 31n));
+  var sel = Number((n >> BigInt(headerBits)) & (expandedSelection ? 127n : extended ? 63n : 31n));
   if (sel >= roster.length) return null;
   var bits = 13, delta = 0, mask = 0n, ownedMode = 1;
   let extendedStars = 0;
   if (extended) {
-    const walletStart = expandedSelection ? 15 : 14;
+    const walletStart = headerBits + (expandedSelection ? 7 : 6);
     const maskStart = walletStart + extendedWalletBits;
     extendedStars = Number((n >> BigInt(walletStart)) & ((1n << BigInt(extendedWalletBits)) - 1n));
     mask = (n >> BigInt(maskStart)) & ((1n << BigInt(maskWidth)) - 1n);
@@ -275,15 +292,15 @@ function parseExactRecordCode(text) {
     if (scoreValue <= 1n) return null;
     var runs = [], restValue = scoreValue;
     while (restValue > 1n) {
-      runs.push(Number(restValue % 300n));
-      restValue /= 300n;
+      runs.push(Number(restValue % BigInt(6 * runLimit)));
+      restValue /= BigInt(6 * runLimit);
       if (runs.length > PROBLEMS.length) return null;
     }
     if (restValue !== 1n) return null;
     runs.reverse();
     var pos = 0, prev = -1;
     for (var r = 0; r < runs.length; r++) {
-      var score = Math.floor(runs[r] / 50), length = runs[r] % 50 + 1;
+      var score = Math.floor(runs[r] / runLimit), length = runs[r] % runLimit + 1;
       if (score > 5 || score === prev || pos + length > L) return null;
       for (var q = 0; q < length; q++) scores[pos++] = score;
       prev = score;
@@ -588,11 +605,12 @@ function parseRecordCodeV1(clean) {
   var owned = [];
   legacyMonsters.forEach(function (m, i) { if (mask & (1 << i)) owned.push(m.id); });
   var clearedArr = [], best = {};
-  for (var s = 0; s < PROBLEMS.length; s++) {
+  for (var s = 0; s < legacyStageCount; s++) {
     clearedArr.push(!!(bytes[9 + Math.floor(s / 8)] & (1 << (7 - (s % 8)))));
     var bv = (bytes[16 + Math.floor(s / 4)] >> (6 - (s % 4) * 2)) & 3;
     if (bv) best[s] = bv;
   }
+  while (clearedArr.length < PROBLEMS.length) clearedArr.push(false);
   return { stars: read(1, 3), wins: read(4, 2), owned: owned,
            selected: legacyMonsters[sel].id, bgm: !!(selByte & 128),
            cleared: clearedArr, best: best, got: gotFromBest(best), battleWon: {} };

@@ -16,7 +16,12 @@ const ENEMY_BY_STAGE = [
     "hippo","eagle","elephant","polarbear","shark","elephant","polarbear","shark","eagle","triceratops",
     "polarbear","shark","triceratops","unicorn","trex","triceratops","unicorn","shark","unicorn","trex",
     "unicorn","trex","phoenix","cerberus","trex","phoenix","cerberus","seiryu","trex","cerberus",
-    "cerberus","seiryu","firedrake","seiryu","firedrake","cerberus","seiryu","firedrake","seiryu","ouryu"
+    "cerberus","seiryu","firedrake","seiryu","firedrake","cerberus","seiryu","firedrake","seiryu","ouryu",
+    "watanabe","kotaro","orion","benkei","sasuke","perseus","lubu","achilles","arthur","heracles",
+    "polarbear","snowermine","mammoth","griffin","seiryu","lamplotter","kuzuryu","thunderbird","typhon","zeus",
+    "centaur","shark","roc","eagle","peruda","griffin","orion","achilles","lancelot","wukong",
+    "rhino","tarasque","troll","golem","fernigesh","utahraptor","triceratops","minotaur","manticore","guanyu",
+    "basilisk","cometjerboa","kotaro","sasuke","lancelot","seimei","cerberus","typhon","chimera","arthur"
   ];
 function elemOf(mon){ return ELEM[mon.id] || "gu"; }
 function atkOf(mon){ return RARE_ATK[RARITY[mon.id]||1] + Math.round(powerOf(mon) * 0.01); }

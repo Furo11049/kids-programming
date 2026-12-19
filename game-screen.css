@@ -906,3 +906,203 @@ body[data-area="4"] {
 }
 
 #zukanCategories .is-complete .category-progress { color: #ffe089; }
+
+body[data-area="5"] {
+  --shell: #251a14;
+  --panel: #35251b;
+  --edge: #936b43;
+  --key-top: #735332;
+  --key-base: #38291f;
+  --accent-soft: #ffdf9b;
+  --accent-deep: #ce9b51;
+  --ambient: #61412a;
+  --area-atmosphere: radial-gradient(ellipse at 66% 12%, #ffc06030, transparent 58%);
+  --key-shape: 5px;
+}
+
+.battle-stage.field-5 {
+  background: linear-gradient(#20140e60, #20140eb0), var(--arena-art) center / cover;
+}
+
+.temple-marker {
+  --mechanism-light: #ffda77;
+  --mechanism-dark: #714115;
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--mechanism-light);
+  border: 2px solid var(--mechanism-light);
+  font-size: clamp(.75rem, 4vw, 1.45rem);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 1px 2px #160e06;
+}
+
+.temple-marker[data-temple-group="1"] {
+  --mechanism-light: #8af0e5;
+  --mechanism-dark: #225b54;
+}
+
+.temple-switch {
+  width: 61%;
+  height: 43%;
+  border-radius: 23%;
+  background: linear-gradient(var(--mechanism-dark), #282018);
+  box-shadow: 0 3px 0 #211609, inset 0 0 0 2px #251b13;
+}
+
+.temple-switch.is-open {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 10px var(--mechanism-light);
+}
+
+.temple-door {
+  width: 69%;
+  height: 82%;
+  border-radius: 32% 32% 8% 8%;
+  background:
+    repeating-linear-gradient(90deg, #150f0a66 0 2px, transparent 2px 17%),
+    linear-gradient(var(--mechanism-dark), #302014);
+  box-shadow: inset 0 0 0 2px #150f0a, 0 3px 4px #170f0c99;
+}
+
+.temple-door.is-open {
+  background: linear-gradient(transparent, #ffe4a429);
+  border-style: dashed;
+  box-shadow: none;
+}
+
+body[data-area="5"] .arena-heading .message {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.stage-intro:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 7px;
+  padding: 5px 6px;
+  margin: 0 auto 6px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--bright);
+  font-size: clamp(.68rem, 3.4vw, .88rem);
+  font-weight: 800;
+}
+
+.stage-intro-step {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 4px;
+  white-space: nowrap;
+}
+
+.stage-intro-arrow { color: var(--accent-soft); }
+
+.stage-intro-step .temple-marker {
+  width: 22px;
+  height: 21px;
+  font-size: .64rem;
+}
+
+body[data-area="6"] {
+  --shell: #172a3b; --panel: #20384d; --edge: #608fa8;
+  --key-top: #486c88; --key-base: #223d54;
+  --accent-soft: #c2f2ff; --accent-deep: #76bfdc; --ambient: #416986;
+  --area-atmosphere: radial-gradient(ellipse at 15% 5%, #a0efff38, transparent 65%);
+  --key-shape: 10px 4px;
+}
+
+body[data-area="7"] {
+  --shell: #23271b; --panel: #343b27; --edge: #879770;
+  --key-top: #65724a; --key-base: #353e29;
+  --accent-soft: #e8edbd; --accent-deep: #c4ca8d; --ambient: #53583a;
+  --area-atmosphere: radial-gradient(ellipse at 68% 10%, #e9e9ac30, transparent 63%);
+  --key-shape: 4px 12px;
+}
+
+body[data-area="8"] {
+  --shell: #301f21; --panel: #402c2d; --edge: #a87c64;
+  --key-top: #795744; --key-base: #43302d;
+  --accent-soft: #ffd1aa; --accent-deep: #d99570; --ambient: #724e42;
+  --area-atmosphere: radial-gradient(ellipse at 72% 25%, #f0a47c55, transparent 60%);
+  --key-shape: 6px;
+}
+
+body[data-area="9"] {
+  --shell: #25203d; --panel: #342d50; --edge: #8279aa;
+  --key-top: #625782; --key-base: #372f52;
+  --accent-soft: #e0ceff; --accent-deep: #b69ce5; --ambient: #53416f;
+  --area-atmosphere: radial-gradient(ellipse at 70% 10%, #c9a4ff40, transparent 55%);
+  --key-shape: 11px 5px;
+}
+
+.battle-stage:is(.field-6, .field-7, .field-8, .field-9) {
+  background: linear-gradient(#100e1660, #100e16b0), var(--arena-art) center / cover;
+}
+
+.puzzle-marker {
+  display: grid;
+  place-items: center;
+  width: 68%;
+  height: 68%;
+  font-size: clamp(1rem, 4.9vw, 1.9rem);
+  line-height: 1;
+  font-weight: 900;
+  border-radius: 6px;
+  text-shadow: 0 1px 3px #0009;
+}
+
+.ice-cell {
+  background: linear-gradient(145deg, #4ca4c681, #b5f5ffc5 48%, #4d95bf98 52%, #2a4f73af) !important;
+}
+
+.puzzle-ice { color: #e9fbff; }
+.stage-intro .puzzle-ice { background: #3b759b; }
+
+.puzzle-gate {
+  border: 2px solid #eff4b2;
+  background: #3a542dea;
+  color: #fcffd8;
+}
+
+.puzzle-bridge {
+  border: 2px dashed #ffc494;
+  background: #7f4d3dcd;
+  color: #ffe0ac;
+}
+
+.puzzle-bridge.is-broken {
+  background: #1a1322ec;
+  color: #ffaaa9;
+}
+
+.puzzle-guard {
+  background: #4b3d68aa;
+  color: #ebd7ff;
+}
+
+.puzzle-guard.is-guard {
+  border: 2px solid #ffe2a8;
+  background: #56374e;
+  color: #ffe2a8;
+}
+
+.stage-intro-step .puzzle-marker {
+  width: 22px;
+  height: 21px;
+  font-size: .85rem;
+}
+
+body[data-area="6"] .arena-heading .message,
+body[data-area="7"] .arena-heading .message,
+body[data-area="8"] .arena-heading .message,
+body[data-area="9"] .arena-heading .message {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}

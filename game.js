@@ -1,10 +1,10 @@
 import { ASSETS } from "./game-assets.js";
 import { PORTRAITS } from "./monster-portraits.js";
-import { AREAS, MONSTERS, PROBLEMS, THEMES, powerOf } from "./game-catalog.js";
-import { decodeRecordCode, encodeRecordCode, gotFromBest, normalizeRecordText } from "./record-code.js?v=25";
-import { readSaveFile, saveFileBlob } from "./save-file.js";
+import { AREAS, MONSTERS, PROBLEMS, THEMES, powerOf } from "./game-catalog.js?v=31";
+import { decodeRecordCode, encodeRecordCode, gotFromBest, normalizeRecordText } from "./record-code.js?v=31";
+import { readSaveFile, saveFileBlob } from "./save-file.js?v=31";
 
-import { ENEMY_BY_STAGE, ELEM_LABEL, RARITY, elemOf, atkOf, hpOf } from "./stage-workshop/monster-rules.js?v=11";
+import { ENEMY_BY_STAGE, ELEM_LABEL, RARITY, elemOf, atkOf, hpOf } from "./stage-workshop/monster-rules.js?v=31";
 import { getWorkshopMode } from "./stage-workshop/play-mode.js?v=21";
 import { goalMarker } from "./stage-workshop/goal.js?v=11";
 import { readRewards, awardRewards, applyRewards, normalizeRewards } from "./stage-workshop/rewards.js?v=16";
@@ -15,6 +15,12 @@ import { mainSaveKey, migrateWallet, ownedPriceSum, readMainWallet } from "./mai
 import { extraMonsters } from "./extra-monsters.js";
 import { activeMonsterId, rosterIds } from "./roster-migration.js";
 import { createMonsterTabs, monsterCategories } from "./monster-categories.js?v=25";
+import { templeArea, templeStages, templeTile, templeDoorBlocks, pressTempleSwitch } from "./temple-stages.js";
+
+import { trialAreas, trialStages } from "./trial-chapters.js";
+import { advancePuzzle, bridgeBit, puzzleState, puzzleTile } from "./stage-mechanics.js";
+
+const campaignAreas = [...AREAS, templeArea, ...trialAreas];
 
 const workshop = getWorkshopMode();
 mountGameHeader("./", workshop ? "create" : "game");
@@ -51,15 +57,15 @@ const rewardHistory = workshop?.invalid ? [] : await readRewards().catch(() => [
   var STORAGE_KEY = workshop ? workshop.prefix + "-cleared" : "puroguramingu-cleared-v1";
   var leftFacingArtwork = new Set(["eagle", "elephant", "unicorn", "trex", "firedrake", "ouryu", "illuyankashu", "leviathan",
     "utahraptor", "mistwyrm", "reefdrake", "obsidiandrake"]);
-  function areaOf(index){ return Math.min(AREAS.length-1, Math.floor(index/10)); }
-  function area(){ return AREAS[areaOf(typeof current==="number" ? current : 0)]; }
+  function areaOf(index){ return Math.min(campaignAreas.length-1, Math.floor(index/10)); }
+  function area(){ return campaignAreas[areaOf(typeof current==="number" ? current : 0)]; }
   function applyArea(){
     var a = area(), r = document.documentElement.style;
     r.setProperty("--area-1", a.c1); r.setProperty("--area-2", a.c2);
     r.setProperty("--area-accent", a.accent);
     r.setProperty("--area-cell", a.cell); r.setProperty("--area-cell-alt", a.cellAlt);
     document.body.setAttribute("data-area", String(areaOf(typeof current==="number" ? current : 0)));
-    r.setProperty("--arena-art", 'url("' + ASSETS["board-" + a.board] + '")');
+    r.setProperty("--arena-art", 'url("' + (a.art ?? ASSETS["board-" + a.board]) + '")');
     var idx = (typeof current==="number" ? current : 0);
     var ex = (typeof extrasOf==="function") ? extrasOf(idx) : {};
     document.body.setAttribute("data-boss", idx % 10 === 9 ? "1" : "0");
@@ -277,7 +283,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (!saveObj || saveObj.battleStarV === 2) return saveObj;
     var won = 0;
     if (saveObj.battleWon && typeof saveObj.battleWon === "object") {
-      for (var i = 0; i < 50; i++) if (saveObj.battleWon[i]) won++;
+      for (var i = 0; i < PROBLEMS.length; i++) if (saveObj.battleWon[i]) won++;
     }
     saveObj.stars = Math.max(0, Math.floor(Number(saveObj.stars) || 0)) + won;
     saveObj.battleStarV = 2;
@@ -392,7 +398,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (!def.programs || typeof def.programs !== "object" || Array.isArray(def.programs)) def.programs = {};
     Object.keys(def.programs).forEach(function (key) {
       var idx = Number(key), arr = def.programs[key];
-      if (!(idx >= 0 && idx < 50) || !Array.isArray(arr)) { delete def.programs[key]; return; }
+      if (!(idx >= 0 && idx < PROBLEMS.length) || !Array.isArray(arr)) { delete def.programs[key]; return; }
       var clean = arr.filter(function (item) {
         return /^(up|right|left|down)(:[23])?$/.test(String(item));
       }).slice(0, 30);
@@ -405,9 +411,9 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (!def.got || typeof def.got !== "object") def.got = {};
     if (!def.battleWon || typeof def.battleWon !== "object") def.battleWon = {};
     if (def.goalGot && typeof def.goalGot === "object") {
-      for (var gi = 0; gi < 50; gi++) if (!def.goalGot[gi]) delete def.goalGot[gi];
+      for (var gi = 0; gi < PROBLEMS.length; gi++) if (!def.goalGot[gi]) delete def.goalGot[gi];
     }
-    for (var si = 0; si < 50; si++) {
+    for (var si = 0; si < PROBLEMS.length; si++) {
       var mask = Math.floor(Number(def.got[si]) || 0) & 7;
       var bestN = Math.max(0, Math.min(3, Math.floor(Number(def.best[si]) || 0)));
       for (var bi = 0; bi < 3 && ((mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1)) < bestN; bi++) mask |= (1 << bi);
@@ -453,7 +459,9 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     37:{pits:[[0,2],[3,5]]}, 47:{pits:[[0,4],[2,5]]},
     29:{pits:[[2,1],[3,4]]}, 39:{pits:[[0,3],[3,5]]}, 49:{pits:[[0,1],[4,1]]}
   };
-  function extrasOf(idx){ return EXTRAS[idx] || {}; }
+  function extrasOf(idx){ return EXTRAS[idx] ?? PROBLEMS[idx]?.extras ?? {}; }
+  const openTempleDoors = new Set();
+  let activePuzzleState = puzzleState();
   function isPit(idx,r,c){ return (extrasOf(idx).pits||[]).some(function(x){return x[0]===r&&x[1]===c;}); }
   function warpTo(idx,r,c){
     var w = extrasOf(idx).warp || [];
@@ -524,7 +532,9 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     [[0,1],[2,3],[1,2]],
     [[4,3],[1,5],[0,0]],
     [[2,4],[0,5],[2,2]],
-    [[0,3],[1,2],[4,5]]
+    [[0,3],[1,2],[4,5]],
+    ...templeStages.map(stage => stage.stars),
+    ...trialStages.map(stage => stage.stars)
   ];
   var collected = {}; /* "r,c" -> true（今回の実行で新しく取った分） */
   var passedTaken = {}; /* 取得済みの星を通った表示用 */
@@ -711,7 +721,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     var tabs = document.getElementById("areaTabs");
     if (!tabs) return;
     tabs.innerHTML = "";
-    AREAS.forEach(function (a, ai) {
+    campaignAreas.forEach(function (a, ai) {
       var from = ai * 10, to = Math.min(from + 10, PROBLEMS.length);
       var done = 0, stars = 0;
       for (var i = from; i < to; i++) { if (cleared[i]) done++; stars += stageStarTotal(i); }
@@ -721,7 +731,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       btn.style.setProperty("--a1", a.c1); btn.style.setProperty("--a2", a.c2);
       btn.disabled = running;
       btn.setAttribute("aria-label", a.name + "（もんだい " + (from + 1) + "から" + to + "）クリア " + done + "/" + (to - from));
-      btn.innerHTML = '<span class="a-emoji">' + ["🌲","☀️","🫧","🔥","🐉"][ai] + '</span><span class="a-name">' + (["もり","サバンナ","しんかい","ようがん","てんくう"][ai] || a.name) + '</span>';
+      btn.innerHTML = '<span class="a-emoji">' + (["🌲","☀️","🫧","🔥","🐉"][ai] ?? a.emoji) + '</span><span class="a-name">' + (["もり","サバンナ","しんかい","ようがん","てんくう"][ai] ?? a.shortName) + '</span>';
       btn.addEventListener("click", function () {
         if (running) return;
         soundTab();
@@ -1060,8 +1070,109 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     return prob().walls.some(function (t) { return t[0] === row && t[1] === col; });
   }
 
+  const templeGroups = [
+    { icon: "◆", label: "ひしがた" },
+    { icon: "●", label: "まる" },
+  ];
+
+  function templeMarker(tile, kind) {
+    const { icon, label } = templeGroups[tile.group];
+    const marker = document.createElement("span");
+    marker.className = "temple-marker temple-" + kind;
+    marker.dataset.templeGroup = tile.group;
+    marker.setAttribute("role", "img");
+    marker.setAttribute("aria-label", label + (kind === "door" ? "の とびら" : "の スイッチ"));
+    marker.textContent = icon;
+    return marker;
+  }
+
+  function renderStageIntro() {
+    const panel = document.getElementById("stageIntro");
+    const intro = prob().intro;
+    panel.hidden = !intro;
+    panel.replaceChildren();
+    if (!intro) return;
+
+    const icons = {
+      ice: ["❄", "⟶"], gate: ["→", "✓"], bridge: ["▤", "╱"], guard: ["👣", "♜"],
+    };
+    const pair = icons[intro.kind];
+    const switchIcon = pair ? puzzleMarker(intro.kind, pair[0]) : templeMarker(intro, "switch");
+    const doorIcon = pair ? puzzleMarker(intro.kind, pair[1]) : templeMarker(intro, "door");
+    if (!pair) doorIcon.classList.add("is-open");
+
+    const action = document.createElement("span");
+    const result = document.createElement("span");
+    action.className = result.className = "stage-intro-step";
+    switchIcon.setAttribute("aria-hidden", "true");
+    doorIcon.setAttribute("aria-hidden", "true");
+    action.append(switchIcon, intro.action);
+    result.append(doorIcon, intro.result);
+    const arrow = document.createElement("span");
+    arrow.className = "stage-intro-arrow";
+    arrow.textContent = "→";
+    panel.append(action, arrow, result);
+  }
+
+  function updateTempleMarkers() {
+    for (const marker of boardEl.querySelectorAll("[data-temple-group]")) {
+      const group = Number(marker.dataset.templeGroup);
+      const open = openTempleDoors.has(group);
+      const label = templeGroups[group].label;
+      marker.classList.toggle("is-open", open);
+      marker.setAttribute("aria-label", marker.classList.contains("temple-door")
+        ? label + (open ? "の とびら（あいた）" : "の とびら（しまっている）")
+        : label + "の スイッチ" + (open ? "（おした）" : ""));
+    }
+  }
+
+  function puzzleMarker(kind, symbol, label) {
+    const marker = document.createElement("span");
+    marker.className = "puzzle-marker puzzle-" + kind;
+    marker.textContent = symbol;
+    if (label) {
+      marker.setAttribute("role", "img");
+      marker.setAttribute("aria-label", label);
+    }
+    return marker;
+  }
+
+  function updatePuzzleMarkers() {
+    const problem = prob();
+    if (!problem.puzzle) return;
+    for (const cell of boardEl.querySelectorAll("[data-puzzle-pos]")) {
+      const [row, col] = cell.dataset.puzzlePos.split(",").map(Number);
+      const tile = puzzleTile(problem, row, col);
+      if (tile === "=") {
+        const broken = Boolean(activePuzzleState.spent & bridgeBit(problem, row, col));
+        const marker = cell.querySelector(".puzzle-bridge");
+        marker.classList.toggle("is-broken", broken);
+        marker.textContent = broken ? "╱" : "▤";
+        marker.setAttribute("aria-label", broken ? "くずれた はし" : "くずれる はし");
+      }
+      if (!/^[0-3]$/.test(tile)) continue;
+      const marker = cell.querySelector(".puzzle-guard");
+      const guardIndex = Number(tile);
+      const isGuard = guardIndex === activePuzzleState.turn;
+      const isNext = (activePuzzleState.turn + 1) % problem.guard.length === guardIndex;
+      marker.textContent = isGuard ? "♜" : isNext ? "👣" : "·";
+      marker.classList.toggle("is-guard", isGuard);
+      marker.setAttribute("aria-label", isGuard ? "ばんにん" : isNext ? "ばんにんの つぎの マス" : "ばんにんの みち");
+    }
+  }
+
+  function goalReached(position, problem = prob()) {
+    return position.row === problem.goal[0] && position.col === problem.goal[1];
+  }
+
+  function rememberPrefixStar() {
+    const star = starIndexAt(pos.row, pos.col);
+    if (star >= 0 && !isStarTaken(current, star)) collected[pos.row + "," + pos.col] = true;
+  }
+
   function renderBoard() {
     var p = prob();
+    const extra = extrasOf(current);
     boardEl.style.gridTemplateColumns = "repeat(" + p.cols + ", 1fr)";
     boardEl.style.gridTemplateRows = "repeat(" + p.rows + ", 1fr)";
     boardEl.style.aspectRatio = p.cols + " / " + p.rows;
@@ -1072,12 +1183,16 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       for (var c = 0; c < p.cols; c++) {
         var cell = document.createElement("div");
         cell.className = "cell" + ((r + c) % 2 ? " alt" : "");
-        if (r === p.goal[0] && c === p.goal[1]) {
+        const door = templeTile(extra.doors, r, c);
+        const floorSwitch = templeTile(extra.switches, r, c);
+        if (door) cell.append(templeMarker(door, "door"));
+        else if (floorSwitch) cell.append(templeMarker(floorSwitch, "switch"));
+        else if (r === p.goal[0] && c === p.goal[1]) {
           if (customStage) cell.append(goalMarker(enemyForStage(current)));
           else cell.innerHTML = '<img class="gim" src="' + ASSETS["gim-flag"] + '" alt="ゴール" />';
         }
         else if (isTree(r, c))
-          cell.innerHTML = '<img class="gim" src="' + ASSETS["gim-" + ["stump","rock","coral","rock","rock"][areaOf(current)]] + '" alt="かべ" />';
+          cell.innerHTML = '<img class="gim" src="' + ASSETS["gim-" + (area().wallArt ?? ["stump","rock","coral","rock","rock"][areaOf(current)])] + '" alt="かべ" />';
         else if (isPit(current, r, c))
           cell.innerHTML = '<img class="gim" src="' + ASSETS["gim-hole"] + '" alt="おとしあな" />';
         else if (isWarp(current, r, c))
@@ -1089,9 +1204,26 @@ document.addEventListener("pointerout", outTilt, {passive:true});
             '<img class="gim" src="' + ASSETS[taken && !justGot ? "gim-star-grey" : "gim-star-gold"] + '" alt="" /></span>';
         }
         else if (r === p.start[0] && c === p.start[1]) cell.innerHTML = '<span class="start-mark">すたあと</span>';
+        if (p.puzzle) {
+          const tile = puzzleTile(p, r, c);
+          cell.dataset.puzzlePos = r + "," + c;
+          if (tile === "~" || tile === "+") {
+            cell.classList.add("ice-cell");
+            if (tile === "~") cell.append(puzzleMarker("ice", "❄", "すべる こおり"));
+          } else if ("<>^v".includes(tile)) {
+            const symbols = { "<": "←", ">": "→", "^": "↑", v: "↓" };
+            cell.append(puzzleMarker("gate", symbols[tile], symbols[tile] + "の むきだけ とおれる"));
+          } else if (tile === "=") {
+            cell.append(puzzleMarker("bridge", "▤", "くずれる はし"));
+          } else if (/^[0-3]$/.test(tile)) {
+            cell.append(puzzleMarker("guard", "·", "ばんにんの みち"));
+          }
+        }
         boardEl.insertBefore(cell, characterEl);
       }
     }
+    updateTempleMarkers();
+    updatePuzzleMarkers();
     moveCharacter(false);
     if (typeof drawPreview === "function") drawPreview();
   }
@@ -1123,6 +1255,9 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     var CW = PW / p.cols, CH = PH / p.rows, RR = Math.min(CW, CH);
     previewEl.setAttribute("viewBox", "0 0 " + PW + " " + PH);
     var sim = { row: p.start[0], col: p.start[1] };
+    const simulatedDoors = new Set();
+    let simulatedPuzzle = puzzleState();
+    const extra = extrasOf(current);
     var segments = [[sim]], marks = "", starRings = {}, stopped = false;
     var steps = [];
     program.forEach(function (item) {
@@ -1132,7 +1267,25 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     for (var i = 0; i < steps.length && !stopped; i++) {
       var d = DIRS[steps[i]];
       var nr = sim.row + d.dr, nc = sim.col + d.dc;
-      if (nr < 0 || nr >= p.rows || nc < 0 || nc >= p.cols || isTree(nr, nc)) {
+      if (p.puzzle) {
+        const move = advancePuzzle(p, sim, steps[i], simulatedPuzzle);
+        simulatedPuzzle = move.state;
+        for (const stop of move.path) {
+          sim = stop;
+          segments[segments.length - 1].push(sim);
+          if (starAt(sim.row, sim.col)) starRings[sim.row + "," + sim.col] = [sim.row, sim.col];
+        }
+        if (move.error || goalReached(sim, p)) {
+          const end = move.path.length ? sim : { row: nr, col: nc };
+          const x = Math.max(12, Math.min(PW - 12, (end.col + .5) * CW));
+          const y = Math.max(12, Math.min(PH - 12, (end.row + .5) * CH));
+          marks += '<circle cx="' + x + '" cy="' + y + '" r="' + (.35 * RR) +
+            '" fill="none" stroke="' + (move.error ? "#f43f5e" : "#4ade80") + '" stroke-width="6"/>';
+          break;
+        }
+        continue;
+      }
+      if (nr < 0 || nr >= p.rows || nc < 0 || nc >= p.cols || isTree(nr, nc) || templeDoorBlocks(extra, simulatedDoors, nr, nc)) {
         var bx = Math.max(17, Math.min(PW - 17, (Math.max(-0.42, Math.min(p.cols - 0.58, nc)) + 0.5) * CW));
         var by = Math.max(17, Math.min(PH - 17, (Math.max(-0.42, Math.min(p.rows - 0.58, nr)) + 0.5) * CH));
         marks += '<g stroke="#f43f5e" stroke-width="7" stroke-linecap="round">' +
@@ -1141,6 +1294,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         stopped = true; break;
       }
       sim = { row: nr, col: nc };
+      pressTempleSwitch(extra, simulatedDoors, nr, nc);
       segments[segments.length - 1].push(sim);
       if (starAt(nr, nc)) starRings[nr + "," + nc] = [nr, nc];
       if (isPit(current, nr, nc)) {
@@ -1308,6 +1462,10 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
 
   function resetPosition() {
+    openTempleDoors.clear();
+    activePuzzleState = puzzleState();
+    updateTempleMarkers();
+    updatePuzzleMarkers();
     pos = { row: prob().start[0], col: prob().start[1] };
     delete characterEl.dataset.facing;
     characterEl.classList.remove("bumped", "celebrating", "hopping");
@@ -1373,6 +1531,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   function selectProblem(index, announce, keepPickerOpen) {
     if (!keepPickerOpen) setStagePicker(false);
     current = index;
+    renderStageIntro();
     titleEl.textContent = customStage ? "つくる画面に戻る" :
       "ステージ " + (index + 1) + (index % 10 === 9 ? " ボス" : "");
     numBtns.forEach(function (btn, i) {
@@ -1383,7 +1542,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       refreshNumBtn(i);
       var en2 = enemyForStage(i);
       btn.setAttribute("aria-label",
-        "もんだい " + (i + 1) + (cleared[i] ? "（クリアずみ）" : "") + "（ほし " + stageStarTotal(i) + " / 5）てき " +
+        "もんだい " + (i + 1) + (cleared[i] ? "（クリアずみ）" : "") + "（ほし " + stageStarTotal(i) + " / 6）てき " +
         en2.name + " " + ELEM_LABEL[elemOf(en2)] + " こうげき" + atkOf(en2) + " HP" + hpOf(en2));
     });
     var nextStage = -1;
@@ -1402,6 +1561,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     renderChips(-1);
     if (announce) {
       var ex = extrasOf(index), notes = [];
+      if (ex.switches && ex.warp) notes.push("スイッチと ワープで ゴールへ");
       if (ex.warp) notes.push("むらさきの うずは ワープ");
       if (ex.pits) notes.push("くろい あなは おとしあな");
       if (index % 10 === 9) notes.push("クリア後は ボス");
@@ -1428,6 +1588,37 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   }
 
   /* ---------- じっこう ---------- */
+  function collectCurrentStar() {
+    var sIdxNow = starIndexAt(pos.row, pos.col);
+    if (sIdxNow >= 0 && isStarTaken(current, sIdxNow)) {
+      if (!passedTaken[pos.row+","+pos.col]) {
+        passedTaken[pos.row+","+pos.col] = true;
+        setMessage("はい色ほしは とったあと");
+      }
+    } else if (sIdxNow >= 0 && !collected[pos.row+","+pos.col]) {
+      collected[pos.row+","+pos.col] = true;
+      var starEl = boardEl.querySelector('[data-star="' + pos.row + "," + pos.col + '"]');
+      if (starEl) {
+        starEl.classList.add("got");
+        var burstEl = document.createElement("span");
+        burstEl.className = "star-burst";
+        burstEl.setAttribute("aria-hidden", "true");
+        for (var bi2 = 0; bi2 < 8; bi2++) {
+          var piece2 = document.createElement("i");
+          piece2.textContent = bi2 % 2 ? "✨" : "⭐";
+          var ang2 = Math.PI * 2 * bi2 / 8;
+          piece2.style.setProperty("--bx", Math.round(Math.cos(ang2) * 44) + "px");
+          piece2.style.setProperty("--by", Math.round(Math.sin(ang2) * 44) + "px");
+          burstEl.appendChild(piece2);
+        }
+        starEl.parentNode.appendChild(burstEl);
+        setTimeout(function () { burstEl.remove(); }, 780);
+      }
+      soundStar(Object.keys(collected).length);
+      setMessage("★ ゲット！ " + (gotCount(current) + Object.keys(collected).length) + " / 3");
+    }
+  }
+
   function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
   function stepMs() { return SPEED_MS[speedInput.value] || 550; }
@@ -1445,9 +1636,10 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     selectedChip = -1;
     setControlsEnabled(false);
     collected = {}; passedTaken = {};
-    renderBoard();
-    soundRoar();
     resetPosition();
+    renderBoard();
+    const extra = extrasOf(current);
+    soundRoar();
     var mon = monsterById(save.selected);
     setMessage(mon.name + " いくぞ！");
     var overlay = document.createElement("div");
@@ -1469,16 +1661,30 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (fromChip > 0) {
       var prefixFail = "";
       for (var pi = 0; pi < steps.length && steps[pi].chip < fromChip; pi++) {
+        if (prob().puzzle) {
+          const move = advancePuzzle(prob(), pos, steps[pi].dir, activePuzzleState);
+          if (move.error) { prefixFail = "まえの命令で " + move.error; break; }
+          activePuzzleState = move.state;
+          for (const stop of move.path) {
+            pos = stop;
+            rememberPrefixStar();
+          }
+          if (goalReached(pos)) { prefixFail = "まえの命令で ゴール！"; break; }
+          prefixCount++;
+          continue;
+        }
         var pd = DIRS[steps[pi].dir];
         var pn = { row: pos.row + pd.dr, col: pos.col + pd.dc };
         if (pn.row < 0 || pn.row >= prob().rows || pn.col < 0 || pn.col >= prob().cols || isTree(pn.row, pn.col)) { prefixFail = "まえの命令で かべ！"; break; }
+        if (templeDoorBlocks(extra, openTempleDoors, pn.row, pn.col)) { prefixFail = "まえの命令で とびらが しまっている！"; break; }
         pos = pn;
+        pressTempleSwitch(extra, openTempleDoors, pos.row, pos.col);
         if (isPit(current, pos.row, pos.col)) { prefixFail = "まえの命令で あな！"; break; }
-        if (starIndexAt(pos.row, pos.col) >= 0) collected[pos.row + "," + pos.col] = true;
+        rememberPrefixStar();
         var pw = warpTo(current, pos.row, pos.col);
         if (pw) {
           pos = { row: pw[0], col: pw[1] };
-          if (starIndexAt(pos.row, pos.col) >= 0) collected[pos.row + "," + pos.col] = true;
+          rememberPrefixStar();
         }
         if (pos.row === prob().goal[0] && pos.col === prob().goal[1]) { prefixFail = "まえの命令で ゴール！"; break; }
         prefixCount++;
@@ -1522,86 +1728,90 @@ document.addEventListener("pointerout", outTilt, {passive:true});
           scrollChipIntoView(runChip);
           updateChipsBefore();
         }
-        var next = { row: pos.row + dir.dr, col: pos.col + dir.dc };
 
-        if (next.row < 0 || next.row >= prob().rows || next.col < 0 || next.col >= prob().cols) {
-          characterEl.classList.remove("bumped");
-          void characterEl.offsetWidth;
-          characterEl.classList.add("bumped");
-          boardFrameEl.classList.remove("shake"); void boardFrameEl.offsetWidth; boardFrameEl.classList.add("shake");
-          soundBump();
-          setMessage("かべに ぶつかった！", "bad");
-          await sleep(650);
-          break;
-        }
-        if (isTree(next.row, next.col)) {
-          characterEl.classList.remove("bumped");
-          void characterEl.offsetWidth;
-          characterEl.classList.add("bumped");
-          boardFrameEl.classList.remove("shake"); void boardFrameEl.offsetWidth; boardFrameEl.classList.add("shake");
-          soundBump();
-          setMessage("かべに ぶつかった！", "bad");
-          await sleep(650);
-          break;
-        }
+        if (prob().puzzle) {
+          const move = advancePuzzle(prob(), pos, direction, activePuzzleState);
+          for (const [index, stop] of move.path.entries()) {
+            if (stopRequested) break;
+            pos = stop;
+            activePuzzleState.spent = stop.spent;
+            updatePuzzleMarkers();
+            collectCurrentStar();
+            moveCharacter(true);
+            if (index === 0) soundStep(i);
+            await sleep(move.path.length > 1 ? Math.min(stepMs(), 200) : stepMs() + 90);
+          }
+          if (stopRequested) break;
+          activePuzzleState = move.state;
+          updatePuzzleMarkers();
+          if (move.error) {
+            characterEl.classList.add("bumped");
+            soundBump();
+            setMessage(move.error, "bad");
+            await sleep(650);
+            break;
+          }
+        } else {
+          var next = { row: pos.row + dir.dr, col: pos.col + dir.dc };
 
-        if (isPit(current, next.row, next.col)) {
+          if (next.row < 0 || next.row >= prob().rows || next.col < 0 || next.col >= prob().cols) {
+            characterEl.classList.remove("bumped");
+            void characterEl.offsetWidth;
+            characterEl.classList.add("bumped");
+            boardFrameEl.classList.remove("shake"); void boardFrameEl.offsetWidth; boardFrameEl.classList.add("shake");
+            soundBump();
+            setMessage("かべに ぶつかった！", "bad");
+            await sleep(650);
+            break;
+          }
+          const closedDoor = templeDoorBlocks(extra, openTempleDoors, next.row, next.col);
+          if (isTree(next.row, next.col) || closedDoor) {
+            characterEl.classList.remove("bumped");
+            void characterEl.offsetWidth;
+            characterEl.classList.add("bumped");
+            boardFrameEl.classList.remove("shake"); void boardFrameEl.offsetWidth; boardFrameEl.classList.add("shake");
+            soundBump();
+            setMessage(closedDoor ? "とびらが しまっている！ スイッチを さがそう" : "かべに ぶつかった！", "bad");
+            await sleep(650);
+            break;
+          }
+
+          if (isPit(current, next.row, next.col)) {
+            pos = next;
+            moveCharacter(true);
+            characterEl.classList.add("falling");
+            boardFrameEl.classList.remove("shake"); void boardFrameEl.offsetWidth; boardFrameEl.classList.add("shake");
+            soundBump();
+            setMessage("おとしあなに おちた！", "bad");
+            await sleep(750);
+            characterEl.classList.remove("falling");
+            resetPosition();
+            break;
+          }
           pos = next;
+          if (pressTempleSwitch(extra, openTempleDoors, pos.row, pos.col)) {
+            updateTempleMarkers();
+            soundEffect("magic");
+            setMessage("とびらが あいた！", "good");
+          }
+          collectCurrentStar();
+          characterEl.classList.remove("hopping");
+          void characterEl.offsetWidth;
+          characterEl.classList.add("hopping");
           moveCharacter(true);
-          characterEl.classList.add("falling");
-          boardFrameEl.classList.remove("shake"); void boardFrameEl.offsetWidth; boardFrameEl.classList.add("shake");
-          soundBump();
-          setMessage("おとしあなに おちた！", "bad");
-          await sleep(750);
-          characterEl.classList.remove("falling");
-          resetPosition();
-          break;
-        }
-        pos = next;
-        var sIdxNow = starIndexAt(pos.row, pos.col);
-        if (sIdxNow >= 0 && isStarTaken(current, sIdxNow)) {
-          if (!passedTaken[pos.row+","+pos.col]) {
-            passedTaken[pos.row+","+pos.col] = true;
-            setMessage("はい色ほしは とったあと");
+          soundStep(i);
+          await sleep(stepMs() + 90);
+          var warpDest = warpTo(current, pos.row, pos.col);
+          if (warpDest) {
+            soundEffect("magic");
+            characterEl.classList.add("warping");
+            await sleep(320);
+            pos = { row: warpDest[0], col: warpDest[1] };
+            moveCharacter(false);
+            setMessage("ワープした！");
+            await sleep(320);
+            characterEl.classList.remove("warping");
           }
-        } else if (sIdxNow >= 0 && !collected[pos.row+","+pos.col]) {
-          collected[pos.row+","+pos.col] = true;
-          var starEl = boardEl.querySelector('[data-star="' + pos.row + "," + pos.col + '"]');
-          if (starEl) {
-            starEl.classList.add("got");
-            var burstEl = document.createElement("span");
-            burstEl.className = "star-burst";
-            burstEl.setAttribute("aria-hidden", "true");
-            for (var bi2 = 0; bi2 < 8; bi2++) {
-              var piece2 = document.createElement("i");
-              piece2.textContent = bi2 % 2 ? "✨" : "⭐";
-              var ang2 = Math.PI * 2 * bi2 / 8;
-              piece2.style.setProperty("--bx", Math.round(Math.cos(ang2) * 44) + "px");
-              piece2.style.setProperty("--by", Math.round(Math.sin(ang2) * 44) + "px");
-              burstEl.appendChild(piece2);
-            }
-            starEl.parentNode.appendChild(burstEl);
-            setTimeout(function () { burstEl.remove(); }, 780);
-          }
-          soundStar(Object.keys(collected).length);
-          setMessage("★ ゲット！ " + (gotCount(current) + Object.keys(collected).length) + " / 3");
-        }
-        characterEl.classList.remove("hopping");
-        void characterEl.offsetWidth;
-        characterEl.classList.add("hopping");
-        moveCharacter(true);
-        soundStep(i);
-        await sleep(stepMs() + 90);
-        var warpDest = warpTo(current, pos.row, pos.col);
-        if (warpDest) {
-          soundEffect("magic");
-          characterEl.classList.add("warping");
-          await sleep(320);
-          pos = { row: warpDest[0], col: warpDest[1] };
-          moveCharacter(false);
-          setMessage("ワープした！");
-          await sleep(320);
-          characterEl.classList.remove("warping");
         }
 
         if (pos.row === prob().goal[0] && pos.col === prob().goal[1]) {
@@ -1948,7 +2158,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       var myMult = elemMult(mon, enemy), enMult = elemMult(enemy, mon);
       var matchMsg = myMult > 1 ? "ゆうり！ こうげき 1.5ばい" : (myMult < 1 ? "ふり… こうげきは ÷1.5" : "あいこ");
       var specialLeft = true, busy = false, finished = false, winMsg = "";
-      var fieldIdx = areaOf(current), field = AREAS[fieldIdx];
+      var fieldIdx = areaOf(current), field = campaignAreas[fieldIdx];
       var DECO_POS = [[4,6,30],[88,4,34],[14,30,22],[80,32,24],[46,3,20],[6,58,24],[90,60,26]];
       var decoHtml = DECO_POS.map(function(pos,i){
         return '<span class="field-deco" aria-hidden="true" style="left:'+pos[0]+'%;top:'+pos[1]+'%;font-size:'+pos[2]+'px;opacity:'+(i%2?0.75:0.95)+';animation-delay:'+(i*0.45)+'s">'+(i%2?field.deco:field.wall)+'</span>';
@@ -2900,7 +3110,10 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   autosaveNow();
   refreshBgm();
   var firstStage = cleared.findIndex(done => !done);
-  selectProblem(customStage?.index ?? Math.max(0, firstStage), true);
+  const requestedStage = Number(new URLSearchParams(location.search).get("stage"));
+  const initialStage = Number.isInteger(requestedStage) && requestedStage >= 51 && requestedStage <= PROBLEMS.length
+    ? requestedStage - 1 : Math.max(0, firstStage);
+  selectProblem(customStage?.index ?? initialStage, true);
   const initialView = new URLSearchParams(location.search).get("view");
   if (!workshop && (initialView === "store" || initialView === "zukan")) showView(initialView + "View");
   if (!workshop && initialView === "settings") setSettingsOpen(true);
