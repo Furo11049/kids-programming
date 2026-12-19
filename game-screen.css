@@ -898,10 +898,11 @@ body[data-area="4"] {
   box-shadow: inset 0 0 0 1px #ffe69f, 0 0 8px #f5b94077;
 }
 
-#zukanCategories .category-complete:not([hidden]) {
+#zukanCategories .category-progress {
   display: block;
   margin-top: 2px;
-  color: #ffe089;
   font-size: .62rem;
   line-height: 1.2;
 }
+
+#zukanCategories .is-complete .category-progress { color: #ffe089; }

@@ -98,6 +98,11 @@ const rewardHistory = workshop?.invalid ? [] : await readRewards().catch(() => [
 var RUBY = {ouryu:"おうりゅう",seiryu:"せいりゅう",shin:"しん",kuzuryu:"くずりゅう",
   watanabe:"わたなべのつな",kotaro:"ふうまこたろう",benkei:"むさしぼうべんけい",
   sasuke:"さるとびさすけ",lubu:"りょふ",seimei:"あべのせいめい",guanyu:"かんう",wukong:"そんごくう"};
+const spokenMonsterNames = {
+  ...RUBY,
+  roc: "ロックちょう",
+  arthur: "アーサーおう",
+};
 var TRIBE = {lion:"けもの／通常",gorilla:"けもの／通常",croc:"はちゅうるい／通常",hippo:"けもの／通常",eagle:"とり／通常",elephant:"けもの／通常",polarbear:"けもの／通常",shark:"さかな／通常",triceratops:"きょうりゅう／通常",unicorn:"せいじゅう／しんわ",trex:"きょうりゅう／通常",phoenix:"ふしちょう／しんわ",cerberus:"まじゅう／でんせつ",seiryu:"りゅう／でんせつ",firedrake:"りゅう／でんせつ",ouryu:"りゅう／でんせつ",rhino:"けもの／通常",peruda:"りゅう／でんせつ",illuyankashu:"りゅう／でんせつ",shin:"りゅう／でんせつ",fernigesh:"りゅう／でんせつ",vritra:"りゅう／でんせつ",kuzuryu:"りゅう／でんせつ",leviathan:"かいりゅう／でんせつ",mofumaru:"こいぬ／でんせつ"};
 var FLAVOR = {lion:"百獣の王。するどい牙と<br>大きな声で草原を支配する。",gorilla:"ジャングルの王者。<br>胸を叩く音は遠くまで響く。",croc:"沼の暗殺者。かむ力は<br>動物界でもトップクラス。",hippo:"川の暴れん坊。大きな口と<br>牙で、ワニも追い払う。",eagle:"空のハンター。するどい爪で<br>獲物を一瞬でつかむ。",elephant:"陸上最大の巨獣。<br>鼻と牙のパワーは圧倒的。",polarbear:"氷の世界の最強捕食者。<br>雪の中でも平気で泳ぐ。",shark:"海の最強ハンター。何列もの<br>牙が獲物を逃がさない。",triceratops:"3本の角の戦車恐竜。<br>突進すれば岩も砕ける。",unicorn:"星空を駆ける聖獣。角には<br>不思議な魔力が宿る。",trex:"恐竜の王。巨大な顎と牙で、<br>すべてをかみ砕く。",phoenix:"炎の不死鳥。燃え尽きても<br>灰の中からよみがえる。",cerberus:"地獄の門番。3つの頭が<br>同時に牙をむく。",seiryu:"東の空を守る青い龍。<br>水と雷を自在に操る。",firedrake:"炎を吐く赤い竜。通ったあとは<br>溶岩の海になる。",ouryu:"天地を統べる龍の王。<br>青い体と白い鬣を持つ最強の龍。",rhino:"草原の戦車。するどい角で<br>まっすぐ突進する。",peruda:"炎ブレスと毒の棘を持つ竜。<br>甲羅の毛に棘を隠す。",illuyankashu:"水を操る青い竜。巨大な<br>水の壁で炎も防ぐ。",shin:"蜃気楼を作る水の竜。<br>幻の城を空に浮かべる。",fernigesh:"黒と金の鎧の鱗を持つ<br>漆黒の竜。闇の炎を吐く。",vritra:"大きな金の角の紫の竜。<br>嵐の風を自在に操る。",kuzuryu:"9つの頭を持つ龍神。<br>嵐と雷を呼ぶ。",leviathan:"溶岩のひび割れを持つ<br>巨大な海竜。海を沸かす。",mofumaru:"虹の輪と天使の羽を持つ子犬。<br>モフモフで笑顔にする。"};
 function elemBadge(mon){ return '<span class="elem-badge" title="'+ELEM_LABEL[elemOf(mon)]+'" aria-label="'+ELEM_LABEL[elemOf(mon)]+'"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#icon-'+elemOf(mon)+'"></use></svg></span>';}
@@ -211,7 +216,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     trex:{name:"キングバイト！",fx:"🦖",kind:"roar"}, phoenix:{name:"フェニックスフレイム！",fx:"🔥",kind:"fire"},
     cerberus:{name:"ヘルファング！",fx:"🔥",kind:"fire"},
     seiryu:{name:"アクアストリーム！",fx:"🌊",kind:"water"}, firedrake:{name:"ファイヤーブレス！",fx:"🔥",kind:"fire"},
-    ouryu:{name:"天地雷鳴！",fx:"⚡",kind:"thunder"},
+    ouryu:{name:"天地雷鳴！",reading:"てんちらいめい",fx:"⚡",kind:"thunder"},
  rhino:{name:"ライノチャージ！",fx:"💥",kind:"hit"},
     peruda:{name:"ベノムフレイム！",fx:"🔥",kind:"fire"},
     illuyankashu:{name:"アクアサージ！",fx:"🌊",kind:"water"},
@@ -339,6 +344,10 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   var save = loadSave();
   function loadSave() {
     var def = { stars: 0, walletV: 2, owned: ["lion","gorilla"], selected: "lion", quick: [], battleStarV: 2, best: {}, got: {}, battleWon: {}, goalGot: {}, uses: {}, wins: 0, bgm: false, voice: false, sound: true, speed: 3, title: "", programs: {} };
+    if (mainWallet) {
+      if (typeof mainWallet.bgm === "boolean") def.bgm = mainWallet.bgm;
+      if (typeof mainWallet.sound === "boolean") def.sound = mainWallet.sound;
+    }
     try {
       var stored = readStoredJson(SAVE_KEY);
       primarySaveState = stored.state;
@@ -733,12 +742,13 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   var audioCtx = null;
   let lastAudioGesture = -Infinity;
   const pendingSounds = [];
-  const iPadChrome = /CriOS/.test(navigator.userAgent) &&
-    (/iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+  const usesMobileAppleAudio = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let lastAudioPrime = -Infinity;
   let previousAudioSessionType = null;
 
   function setGameAudioSession(enabled) {
-    if (!iPadChrome) return;
+    if (!usesMobileAppleAudio) return;
     try {
       const session = navigator.audioSession;
       if (!session) return;
@@ -787,7 +797,11 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         if (!AC) return;
         audioCtx = new AC();
         audioCtx.addEventListener("statechange", syncAudioState);
-        // Start a silent frame within the gesture for WebKit's output stream.
+        lastAudioPrime = -Infinity;
+      }
+      // A new gesture can re-open WebKit's output stream after an interruption.
+      if (audioCtx.state !== "running" && lastAudioGesture - lastAudioPrime >= 180) {
+        lastAudioPrime = lastAudioGesture;
         const silent = audioCtx.createBufferSource();
         silent.buffer = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
         silent.connect(audioCtx.destination);
@@ -809,7 +823,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     if (!event.isTrusted || event.target?.closest?.("#soundBtn, #bgmBtn")) return;
     unlockAudio();
   }
-  for (const event of ["touchend", "click", "keydown"]) {
+  for (const event of ["pointerup", "touchend", "click", "keydown"]) {
     document.addEventListener(event, onAudioGesture, { capture: true, passive: true });
   }
 
@@ -944,8 +958,8 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   function bgmTick(){
     if (!soundOn || !save.bgm || document.hidden || audioCtx?.state !== "running") return;
     var i = bgmStep % 16; bgmStep++;
-    if (BGM_BASS[i]) tone(BGM_BASS[i], 0.22, "triangle", 0, 0.055);
-    if (BGM_LEAD[i]) tone(BGM_LEAD[i] * (bgmBattle?1.189:1), 0.2, "square", 0, 0.022);
+    if (BGM_BASS[i]) tone(BGM_BASS[i], 0.22, "triangle", 0, 0.065);
+    if (BGM_LEAD[i]) tone(BGM_LEAD[i] * (bgmBattle?1.189:1), 0.2, "square", 0, 0.034);
     if (i % 4 === 2) noiseBurst(0.05, 6000, 0.018);
   }
   function startBgm(){
@@ -1720,7 +1734,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   });
 
   soundBtn.addEventListener("click", function () {
-    soundOn = !soundOn; save.sound = soundOn; persist();
+    soundOn = !soundOn; save.sound = soundOn;
     soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
     soundIcon.textContent = soundOn ? "♪" : "×";
     soundLabel.textContent = soundOn ? "おと あり" : "おと なし";
@@ -1730,24 +1744,32 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     } else {
       pendingSounds.length = 0;
       setGameAudioSession(false);
+      cancelSpeech();
     }
     refreshBgm();
+    persist();
   });
   document.getElementById("voiceBtn").addEventListener("click", function () {
     save.voice = !save.voice; persist(); refreshVoice();
     if (save.voice) speakName(monsterById(save.selected));
-    else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    else cancelSpeech();
   });
   document.getElementById("bgmBtn").addEventListener("click", function () {
-    save.bgm = !save.bgm; persist();
-    if (save.bgm && !soundOn) { soundOn = true; save.sound = true; persist(); soundBtn.setAttribute("aria-pressed","true"); soundIcon.textContent="♪"; soundLabel.textContent="おと あり"; }
-    refreshBgm();
+    save.bgm = !save.bgm;
     if (save.bgm) {
+      if (!soundOn) {
+        soundOn = true;
+        save.sound = true;
+        soundBtn.setAttribute("aria-pressed", "true");
+        soundIcon.textContent = "♪";
+        soundLabel.textContent = "おと あり";
+      }
       unlockAudio();
       tone(880, 0.16, "triangle");
     }
+    refreshBgm();
+    persist();
   });
-
 
   /* ---------- ずかん・ストア ---------- */
   function updateTopbar() {
@@ -2174,59 +2196,69 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       });
     });
   }
-  function speakName(mon) {
-    if (!save.voice || !("speechSynthesis" in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(mon.name);
-      u.lang = "ja-JP"; u.rate = 0.95; u.pitch = 0.9;
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
+  let queuedSpeech = null;
+  function cancelSpeech() {
+    clearTimeout(queuedSpeech);
+    queuedSpeech = null;
+    try { window.speechSynthesis?.cancel(); } catch {}
   }
-  /* 必殺技名を叫ぶ：読み上げ設定に関わらず常時（おと なし のときだけ出さない）。
-     低め・速め・力強く。レア度が高いほど低く速く、レジェンドは山びこ付き。 */
-  if ("speechSynthesis" in window) { try { window.speechSynthesis.getVoices(); } catch (e) {} }
-  function shoutSkill(mon, rareLv) {
-    if (!soundOn || !("speechSynthesis" in window)) return;
-    var sk = SKILLS[mon.id];
-    if (!sk) return;
-    var pitches = [0, 0.7, 0.65, 0.6, 0.52, 0.45];
-    var rates = [0, 1.12, 1.16, 1.2, 1.26, 1.32];
+
+  function japaneseVoice(preferDeep) {
+    const voices = window.speechSynthesis.getVoices().filter(voice => /^ja(?:[-_]|$)/i.test(voice.lang));
+    const deep = preferDeep && voices.find(voice => /ichiro|keita|otoya|hattori|male|男性/i.test(voice.name));
+    return deep || voices[0];
+  }
+
+  function speakJapanese(text, voice, rate, pitch, volume) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "ja-JP";
+    if (voice) utterance.voice = voice;
+    utterance.rate = rate;
+    utterance.pitch = pitch;
+    utterance.volume = volume;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function speakName(mon) {
+    if (!soundOn || !save.voice || !window.speechSynthesis) return;
     try {
-      var synth = window.speechSynthesis;
-      synth.cancel();
-      var text = sk.name.replace(/！+$/, "") + "ーーッ！！";
-      var voices = synth.getVoices() || [];
-      var ja = voices.filter(function(v){ return /^ja/i.test(v.lang || ""); });
-      var male = ja.filter(function(v){ return /ichiro|keita|otoya|hattori|daichi|male|男性/i.test(v.name || ""); });
-      var voice = male[0] || ja[0] || null;
-      /* cancel直後のspeakが消える端末があるので、少し置いてから叫ぶ */
-      setTimeout(function(){
-        if (!soundOn) return;
-        try {
-          var u = new SpeechSynthesisUtterance(text);
-          u.lang = "ja-JP";
-          if (voice) u.voice = voice;
-          u.pitch = pitches[rareLv] || 0.6;
-          u.rate = rates[rareLv] || 1.2;
-          u.volume = 1;
-          synth.speak(u);
-          if (rareLv >= 5) {
-            var echo = new SpeechSynthesisUtterance(text);
-            echo.lang = "ja-JP";
-            if (voice) echo.voice = voice;
-            echo.pitch = 0.38; echo.rate = 1.15; echo.volume = 0.5;
-            synth.speak(echo);
-          }
-        } catch (e) {}
-      }, 60);
-    } catch (e) {}
+      cancelSpeech();
+      speakJapanese(spokenMonsterNames[mon.id] ?? mon.name, japaneseVoice(false), 0.95, 0.9, 1);
+    } catch {
+      // Some browsers only offer voices after the system speech service starts.
+    }
+  }
+
+  /* レア度が高いほど必殺技を低く速く叫ぶ。レジェンドは山びこ付き。 */
+  function shoutSkill(mon, rareLv) {
+    if (!soundOn || !window.speechSynthesis) return;
+    const skill = SKILLS[mon.id];
+    if (!skill) return;
+    const pitches = [0, 0.7, 0.65, 0.6, 0.52, 0.45];
+    const rates = [0, 1.12, 1.16, 1.2, 1.26, 1.32];
+    const text = (skill.reading ?? skill.name.replace(/！+$/, "")) + "ーーッ！！";
+    cancelSpeech();
+    // A short pause keeps WebKit from dropping speech immediately after cancel().
+    queuedSpeech = setTimeout(function () {
+      queuedSpeech = null;
+      if (!soundOn) return;
+      try {
+        const voice = japaneseVoice(true);
+        speakJapanese(text, voice, rates[rareLv] || 1.2, pitches[rareLv] || 0.6, 1);
+        if (rareLv >= 5) speakJapanese(text, voice, 1.15, 0.38, 0.5);
+      } catch {
+        // The card animation and effects can continue without a system voice.
+      }
+    }, 60);
   }
   function refreshVoice() {
-    var btn = document.getElementById("voiceBtn"), label = document.getElementById("voiceLabel");
-    if (btn) btn.setAttribute("aria-pressed", save.voice ? "true" : "false");
+    const button = document.getElementById("voiceBtn");
+    const label = document.getElementById("voiceLabel");
+    button?.setAttribute("aria-pressed", String(Boolean(save.voice)));
     if (label) label.textContent = save.voice ? "よみあげ あり" : "よみあげ なし";
   }
+  try { window.speechSynthesis?.getVoices(); } catch {}
+
   function switchMonster(id, popEl) {
     if (!isOwned(id)) return;
     var mon = monsterById(id);
@@ -2301,11 +2333,13 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   function renderZukan() {
     for (const button of zukanCategories.querySelectorAll(".monster-category")) {
       const { ids, label } = monsterCategories[button.dataset.category];
-      const complete = ids.size > 0 && Array.from(ids).every(isOwned);
+      const ownedCount = Array.from(ids).filter(isOwned).length;
+      const complete = ids.size > 0 && ownedCount === ids.size;
       button.classList.toggle("is-complete", complete);
-      button.querySelector(".category-complete").hidden = !complete;
-      if (complete) button.setAttribute("aria-label", label + "、" + ids.size + "たい ぜんぶ そろった！");
-      else button.removeAttribute("aria-label");
+      button.querySelector(".category-progress").textContent = complete ? "★ そろった！" : ownedCount + " / " + ids.size;
+      button.setAttribute("aria-label", complete
+        ? label + "、" + ids.size + "たい ぜんぶ そろった！"
+        : label + "、" + ids.size + "たいちゅう " + ownedCount + "たい");
     }
     var y = window.scrollY;
     renderQuickBar();
@@ -2492,10 +2526,8 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   });
   for (const button of zukanCategories.querySelectorAll(".monster-category")) {
     const badge = document.createElement("span");
-    badge.className = "category-complete";
-    badge.textContent = "★ そろった！";
+    badge.className = "category-progress";
     badge.setAttribute("aria-hidden", "true");
-    badge.hidden = true;
     button.append(badge);
   }
   createMonsterTabs(document.getElementById("storeCategories"), category => {
