@@ -830,6 +830,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   function recoverAudio() {
     if (document.hidden) {
       pendingSounds.length = 0;
+      pauseControlSounds();
       stopBgm();
     } else if (soundOn && audioCtx && audioCtx.state !== "closed") {
       resumeAudio(audioCtx);
@@ -853,14 +854,57 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       osc.stop(t + dur + 0.05);
     });
   }
-  function soundButton(dir) { tone(DIRS[dir].freq, 0.16, "triangle"); }
+  const controlAudio = new Map();
+
+  function playControlSound(name, synthesize) {
+    if (!soundOn || document.hidden) return;
+    if (!usesMobileAppleAudio) {
+      synthesize();
+      return;
+    }
+    try {
+      let clip = controlAudio.get(name);
+      if (!clip) {
+        clip = new Audio(new URL("./audio/" + name + ".wav", import.meta.url).href);
+        clip.preload = "auto";
+        controlAudio.set(name, clip);
+      }
+      if (clip.currentTime > 0) clip.currentTime = 0;
+      // HTML media can produce a tap sound on iPad even when Web Audio is silent.
+      clip.play().catch(synthesize);
+    } catch {
+      synthesize();
+    }
+  }
+
+  function pauseControlSounds() {
+    for (const clip of controlAudio.values()) clip.pause();
+  }
+
+  function soundButton(dir) {
+    playControlSound(dir, () => tone(DIRS[dir].freq, 0.16, "triangle"));
+  }
   function soundStep(i) {
     var f = STEP_SCALE[Math.min(i, STEP_SCALE.length - 1)];
     tone(f, 0.22, "triangle");
     tone(f * 2, 0.12, "sine", 0, 0.05);
   }
-  function soundDelete() { tone(392, 0.12, "triangle"); tone(294, 0.16, "triangle", 0.09); }
-  function soundTab() { tone(587, 0.12, "triangle"); tone(880, 0.16, "triangle", 0.08); }
+  function soundDelete() {
+    playControlSound("erase", () => {
+      tone(392, 0.12, "triangle");
+      tone(294, 0.16, "triangle", 0.09);
+    });
+  }
+  function soundTab() {
+    playControlSound("tab", () => {
+      tone(587, 0.12, "triangle");
+      tone(880, 0.16, "triangle", 0.08);
+    });
+  }
+
+  function soundEnabled() {
+    playControlSound("enabled", () => tone(880, 0.16, "triangle"));
+  }
   function soundStart() { tone(523, 0.14, "triangle"); tone(784, 0.2, "triangle", 0.11); }
   function soundBump() {
     tone(147, 0.28, "sawtooth", 0, 0.12);
@@ -1740,9 +1784,10 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     soundLabel.textContent = soundOn ? "おと あり" : "おと なし";
     if (soundOn) {
       unlockAudio();
-      tone(880, 0.16, "triangle");
+      soundEnabled();
     } else {
       pendingSounds.length = 0;
+      pauseControlSounds();
       setGameAudioSession(false);
       cancelSpeech();
     }
@@ -1765,7 +1810,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         soundLabel.textContent = "おと あり";
       }
       unlockAudio();
-      tone(880, 0.16, "triangle");
+      soundEnabled();
     }
     refreshBgm();
     persist();
