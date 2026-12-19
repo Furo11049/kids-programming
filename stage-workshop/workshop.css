@@ -295,3 +295,80 @@ h2 { margin: 0; font-size: 1.02rem; }
   overflow-wrap: anywhere;
   user-select: all;
 }
+
+.workshop-tool-tabs, .gate-directions:not([hidden]) {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 5px;
+}
+
+.workshop-tool-tabs button, .gate-directions button {
+  min-height: 42px;
+  border: 1px solid var(--edge);
+  border-radius: var(--key-shape);
+  background: var(--panel);
+  color: var(--bright);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.workshop-tool-tabs [aria-selected="true"], .gate-directions [aria-pressed="true"] {
+  border-color: var(--accent-soft);
+  background: var(--key-top);
+  color: var(--bright);
+}
+
+.gate-directions:not([hidden]) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 5px;
+}
+
+.tools[hidden] { display: none; }
+
+.tool-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 44px;
+  height: 27px;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--accent-soft);
+}
+
+.tool-icon .puzzle-marker {
+  width: 28px;
+  height: 26px;
+  font-size: .95rem;
+}
+
+.tool-icon .temple-switch {
+  width: 18px;
+  height: 13px;
+  font-size: .62rem;
+}
+
+.tool-icon .temple-door {
+  width: 16px;
+  height: 25px;
+  font-size: .62rem;
+}
+
+.course-board .puzzle-ice, .tool-icon .puzzle-ice {
+  background: linear-gradient(145deg, #56aaca80, #b8edffb0 49%, #356a98b5 50%);
+}
+
+.course-board .cell :is(.puzzle-marker, .temple-marker) {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 66%;
+  height: 66%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.course-board .cell .temple-switch { height: 42%; }
+.course-board .cell .temple-door { height: 78%; }

@@ -1,15 +1,15 @@
 import { ASSETS } from "../game-assets.js";
-import { AREAS, MONSTERS } from "../game-catalog.js";
+import { MONSTERS } from "../game-catalog.js";
 import { PORTRAITS } from "../monster-portraits.js";
 
-import { boardSizeOf, boardSizes, courseKey, readCourse, resizeCourse } from "./course.js?v=11";
-import { encodeStageCode, decodeStageCode } from "./stage-code.js?v=16";
+import { boardSizeOf, boardSizes, courseKey, readCourse, resizeCourse, workshopAreas, switchPairs, gateTiles, guardTiles } from "./course.js?v=33";
+import { encodeStageCode, decodeStageCode } from "./stage-code.js?v=33";
 import { ENEMY_BY_STAGE, ELEM_LABEL, elemOf, atkOf, hpOf } from "./monster-rules.js?v=11";
 import { goalMarker } from "./goal.js?v=11";
 
 import { menuViews, mountGameHeader } from "../game-header.js?v=12";
-import { readMainWallet } from "../main-wallet.js?v=16";
-import { applyRewards, readRewards } from "./rewards.js?v=16";
+import { readMainWallet } from "../main-wallet.js?v=33";
+import { applyRewards, readRewards } from "./rewards.js?v=33";
 import { activeMonsterId, isActiveMonster } from "../roster-migration.js";
 import { createMonsterTabs, monsterCategories } from "../monster-categories.js?v=25";
 
@@ -38,10 +38,18 @@ const tools = {
   star: { label: "ほし", image: "gim-star-gold" },
   warp: { label: "ワープ", image: "gim-warp" },
   pit: { label: "おとしあな", image: "gim-hole" },
-  erase: { label: "けす" },
+  ice: { label: "すべる氷", symbol: "❄", hint: "氷に入ると、そのまま まっすぐ すべるよ。" },
+  gate: { label: "一方通行", symbol: "→", hint: "矢印の向きをえらんで置こう。その向きから だけ通れるよ。" },
+  switchPair: { label: "スイッチと扉", symbol: "◆", hint: "まずスイッチ、つぎに扉。おなじ印の扉が開くよ。" },
+  bridge: { label: "くずれる橋", symbol: "▤", hint: "橋から１歩 出るとくずれるよ。わたる前に寄り道をすませよう。" },
+  guard: { label: "ばんにん", symbol: "♜", hint: "空いた２×２の左上を押してね。きみが１歩進むごとに、ばんにんも１マス回るよ。" },
+  erase: { label: "けす", symbol: "⌫" },
 };
 const markers = new Set(["start", "goal"]);
-const paintTools = new Set(["wall", "pit", "erase"]);
+const paintTools = new Set(["wall", "pit", "ice", "erase"]);
+const gimmickTools = new Set(["warp", "pit", "ice", "gate", "switchPair", "bridge", "guard"]);
+const gateArrows = ["↑", "→", "↓", "←"];
+const gateLabels = ["うえ", "みぎ", "した", "ひだり"];
 const byId = id => document.getElementById(id);
 const board = byId("board");
 const themePicker = byId("theme");
@@ -59,6 +67,9 @@ let course = readCourse();
 course.enemy = activeMonsterId(course.enemy || ENEMY_BY_STAGE[course.theme * 10]);
 let chosenTool = "wall";
 let pendingWarp = -1;
+let pendingSwitch = -1;
+let gateDirection = 1;
+const lastTool = { basic: "wall", gimmick: "ice" };
 let stroke = null;
 let suppressPaintClick = false;
 
@@ -93,21 +104,21 @@ function saveCourse() {
 }
 
 function applyTheme() {
-  const area = AREAS[course.theme];
-  document.body.style.setProperty("--arena-art", 'url("' + ASSETS["board-" + area.board] + '")');
+  const area = workshopAreas[course.theme];
+  document.body.style.setProperty("--arena-art", 'url("' + (area.art ?? ASSETS["board-" + area.board]) + '")');
   document.body.style.setProperty("--area-2", area.c2);
   document.body.dataset.area = course.theme;
   themePicker.value = course.theme;
 }
 
-for (const [index, area] of AREAS.entries()) {
+for (const [index, area] of workshopAreas.entries()) {
   themePicker.append(new Option(area.name, index));
 }
 themePicker.addEventListener("change", () => {
   courseHistory.push(structuredClone(course));
   course.theme = Number(themePicker.value);
   updateCourse();
-  announce("テーマを「" + AREAS[course.theme].name + "」にしたよ。");
+  announce("テーマを「" + workshopAreas[course.theme].name + "」にしたよ。");
 });
 
 function enemyStats(monster) {
@@ -184,7 +195,7 @@ const sizeButtons = Object.values(boardSizes).map(size => {
     if (resized.clipped && !confirm("盤面を小さくすると、一部の道具が消えるよ。小さくする？")) return;
     courseHistory.push(course);
     course = resized.course;
-    pendingWarp = -1;
+    pendingWarp = pendingSwitch = -1;
     updateCourse();
     announce(`盤面を「${label}」にしたよ。`);
   });
@@ -220,31 +231,71 @@ function buildBoard() {
 }
 
 const toolButtons = Object.entries(tools).map(([kind, { label, image: asset }]) => {
-  const button = createButton(byId("tools"), label, () => selectTool(kind));
+  const button = createButton(byId(gimmickTools.has(kind) ? "gimmickTools" : "tools"), label, () => selectTool(kind));
   button.className = "tool";
   button.dataset.tool = kind;
   button.setAttribute("aria-pressed", String(kind === chosenTool));
+  const icon = document.createElement("span");
+  icon.className = "tool-icon";
+  icon.setAttribute("aria-hidden", "true");
   if (kind === "start") {
-    button.prepend(startArrow());
+    icon.append(startArrow());
   } else if (asset) {
-    button.prepend(image(asset));
+    icon.append(image(asset));
+  } else if (kind === "switchPair") {
+    icon.append(...switchPairs[0].map(tile => renderWorkshopMark(workshopMark(tile))));
   } else {
-    const mark = document.createElement("span");
-    mark.className = "eraser";
-    mark.setAttribute("aria-hidden", "true");
-    mark.textContent = "⌫";
-    button.prepend(mark);
+    const tile = kind === "gate" ? gateTiles[gateDirection] : kind === "guard" ? guardTiles[0] : kind;
+    const mark = workshopMark(tile);
+    if (mark) icon.append(renderWorkshopMark(mark));
+    else icon.textContent = tools[kind].symbol;
   }
+  button.prepend(icon);
+  return button;
+});
+
+const toolTabs = { basic: byId("basicToolsTab"), gimmick: byId("gimmickToolsTab") };
+for (const [group, tab] of Object.entries(toolTabs)) {
+  tab.addEventListener("click", () => selectTool(lastTool[group]));
+  tab.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? "basic" : event.key === "End" ? "gimmick" : group === "basic" ? "gimmick" : "basic";
+    selectTool(lastTool[next]);
+    toolTabs[next].focus();
+  });
+}
+
+const directionButtons = gateArrows.map((arrow, index) => {
+  const button = createButton(byId("gateDirections"), arrow, () => {
+    gateDirection = index;
+    byId("gimmickTools").querySelector('[data-tool="gate"] .puzzle-gate').textContent = arrow;
+    directionButtons.forEach((control, position) => control.setAttribute("aria-pressed", String(position === index)));
+    announce(arrow + " " + gateLabels[index] + "向きの 一方通行を置くマスを押してね。");
+  });
+  button.setAttribute("aria-label", gateLabels[index]);
+  button.setAttribute("aria-pressed", String(index === gateDirection));
   return button;
 });
 
 function selectTool(kind) {
-  pendingWarp = -1;
+  pendingWarp = pendingSwitch = -1;
   chosenTool = kind;
+  const group = gimmickTools.has(kind) ? "gimmick" : "basic";
+  lastTool[group] = kind;
+  for (const [key, tab] of Object.entries(toolTabs)) {
+    const selected = key === group;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+  }
+  byId("tools").hidden = group !== "basic";
+  byId("gimmickToolsPanel").hidden = group !== "gimmick";
+  byId("gateDirections").hidden = kind !== "gate";
   toolButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.tool === kind)));
   drawCourse();
   if (kind === "warp") announce("ワープの入り口を置くマスを押してね。");
   else if (kind === "erase") announce("けしたいマスを押すか、なぞってね。");
+  else if (tools[kind].hint) announce(tools[kind].hint);
   else if (markers.has(kind)) announce(tools[kind].label + "を動かす先のマスを押してね。");
   else announce(tools[kind].label + (paintTools.has(kind) ? "を置くマスを押すか、なぞってね。" : "を置くマスを押してね。"));
 }
@@ -252,8 +303,11 @@ function selectTool(kind) {
 function drawCourse() {
   const { columns } = boardSizeOf(course.cells);
   board.classList.toggle("paintable", paintTools.has(chosenTool));
-  const wallArt = ["stump", "rock", "coral", "rock", "rock"][course.theme];
+  const wallArt = workshopAreas[course.theme].wallArt ?? ["stump", "rock", "coral", "rock", "rock"][course.theme];
   const enemy = MONSTERS.find(monster => monster.id === course.enemy);
+  const nextSwitchPair = switchPairs.find(([floor]) => !course.cells.includes(floor));
+  const pairIcon = byId("gimmickTools").querySelector('[data-tool="switchPair"] .tool-icon');
+  pairIcon.replaceChildren(...(nextSwitchPair ?? switchPairs[0]).map(tile => renderWorkshopMark(workshopMark(tile))));
   course.cells.forEach((kind, index) => {
     const cell = cells[index];
     const pending = pendingWarp === index;
@@ -261,7 +315,9 @@ function drawCourse() {
     cell.replaceChildren();
     cell.classList.toggle("moveable-marker", markers.has(kind));
     cell.classList.toggle("selected-marker", markers.has(kind) && kind === chosenTool);
-    const tileLabel = kind === "goal" ? "ゴール　てき " + enemy.name : tools[kind]?.label ?? "空きマス";
+    const gadget = workshopMark(kind);
+    const tileLabel = pendingSwitch === index ? "スイッチを配置中"
+      : kind === "goal" ? "ゴール　てき " + enemy.name : gadget?.label ?? tools[kind]?.label ?? "空きマス";
     cell.setAttribute("aria-label",
       `${Math.floor(index / columns) + 1}行 ${index % columns + 1}列 ${pending ? "ワープを配置中" : tileLabel}`);
     if (kind === "start") {
@@ -273,6 +329,9 @@ function drawCourse() {
       const marker = goalMarker(enemy);
       marker.setAttribute("aria-hidden", "true");
       cell.append(marker);
+    } else if (pendingSwitch === index || gadget) {
+      const mark = pendingSwitch === index ? workshopMark(nextSwitchPair[0]) : gadget;
+      cell.append(renderWorkshopMark(mark));
     } else if (pending || kind) {
       cell.append(image(pending ? tools.warp.image : kind === "wall" ? "gim-" + wallArt : tools[kind].image));
     }
@@ -283,8 +342,35 @@ function drawCourse() {
       marker.setAttribute("aria-hidden", "true");
       cell.append(marker);
     }
-    cell.classList.toggle("warp-pending", pending);
+    cell.classList.toggle("warp-pending", pending || pendingSwitch === index);
   });
+}
+
+function workshopMark(kind) {
+  if (kind === "ice") return { className: "puzzle-marker puzzle-ice", symbol: "❄", label: "すべる氷" };
+  if (kind === "bridge") return { className: "puzzle-marker puzzle-bridge", symbol: "▤", label: "くずれる橋" };
+  const direction = gateTiles.indexOf(kind);
+  if (direction !== -1) return { className: "puzzle-marker puzzle-gate", symbol: gateArrows[direction], label: gateLabels[direction] + "向きの 一方通行" };
+  const group = switchPairs.findIndex(pair => pair.includes(kind));
+  if (group !== -1) {
+    const floor = kind.startsWith("switch");
+    const symbol = group === 0 ? "◆" : "●";
+    return { className: "temple-marker temple-" + (floor ? "switch" : "door"), group, symbol, label: symbol + (floor ? "のスイッチ" : "の扉") };
+  }
+  if (guardTiles.includes(kind)) {
+    const start = kind === guardTiles[0];
+    return { className: "puzzle-marker puzzle-guard" + (start ? " is-guard" : ""), symbol: start ? "♜" : "👣", label: start ? "ばんにん" : "ばんにんの道" };
+  }
+  return null;
+}
+
+function renderWorkshopMark(mark) {
+  const icon = document.createElement("span");
+  icon.className = mark.className;
+  if (mark.group !== undefined) icon.dataset.templeGroup = mark.group;
+  icon.textContent = mark.symbol;
+  icon.setAttribute("aria-hidden", "true");
+  return icon;
 }
 
 function removeContents(index) {
@@ -293,8 +379,60 @@ function removeContents(index) {
     const [pair] = course.warps.splice(pairIndex, 1);
     for (const endpoint of pair) course.cells[endpoint] = "";
   } else {
+    const kind = course.cells[index];
+    const linked = switchPairs.find(pair => pair.includes(kind)) ?? (guardTiles.includes(kind) ? guardTiles : []);
+    for (const tile of linked) {
+      const position = course.cells.indexOf(tile);
+      if (position >= 0) course.cells[position] = "";
+    }
     course.cells[index] = "";
   }
+}
+
+function placeSwitchPair(index) {
+  if (index === pendingSwitch) {
+    selectTool("switchPair");
+    return;
+  }
+  const pair = switchPairs.find(([floor]) => !course.cells.includes(floor));
+  if (!pair) {
+    announce("スイッチと扉は２組まで。「けす」で１組ずつ消せるよ。", "warn");
+    return;
+  }
+  if (course.cells[index]) {
+    announce("何も置いていないマスをえらんでね。", "warn");
+    return;
+  }
+  if (pendingSwitch < 0) {
+    pendingSwitch = index;
+    drawCourse();
+    announce("つぎは、同じ印の扉を置くマスを押してね。");
+    return;
+  }
+  courseHistory.push(structuredClone(course));
+  course.cells[pendingSwitch] = pair[0];
+  course.cells[index] = pair[1];
+  pendingSwitch = -1;
+  updateCourse();
+  announce("スイッチと扉がつながったよ。");
+}
+
+function placeGuard(index) {
+  const { columns, rows } = boardSizeOf(course.cells);
+  const route = [index, index + 1, index + columns + 1, index + columns];
+  if (course.cells.includes(guardTiles[0])) {
+    announce("ばんにんは１体まで。「けす」で道ごと消せるよ。", "warn");
+    return;
+  }
+  if (index % columns === columns - 1 || Math.floor(index / columns) >= rows - 1 ||
+      route.some(cell => course.cells[cell] !== "")) {
+    announce("何も置いていない２×２の左上を押してね。", "warn");
+    return;
+  }
+  courseHistory.push(structuredClone(course));
+  route.forEach((cell, step) => { course.cells[cell] = guardTiles[step]; });
+  updateCourse();
+  announce("ばんにんが 足あとを１マスずつ回るよ。");
 }
 
 function placeWarp(index) {
@@ -304,8 +442,9 @@ function placeWarp(index) {
     announce("ワープの入り口を置くマスを押してね。");
     return;
   }
-  if (course.cells[index] === "warp") {
-    announce("別のマスをえらんでね。置いたワープは「けす」で２つとも消せるよ。", "warn");
+  if (course.cells[index] === "warp" || guardTiles.includes(course.cells[index]) ||
+      switchPairs.some(pair => pair.includes(course.cells[index]))) {
+    announce("別のマスをえらんでね。つながっている仕掛けは「けす」で一緒に消せるよ。", "warn");
     return;
   }
   if (pendingWarp < 0) {
@@ -326,6 +465,7 @@ function placeWarp(index) {
 function editCell(index) {
   const current = course.cells[index];
   if (markers.has(current)) {
+    if (pendingSwitch >= 0) { announce("扉は、空いているマスに置こう。", "warn"); return; }
     if (pendingWarp >= 0) announce("ワープの出口は、スタートとゴール以外のマスをえらんでね。", "warn");
     else selectTool(current);
     return;
@@ -334,32 +474,39 @@ function editCell(index) {
     placeWarp(index);
     return;
   }
+  if (chosenTool === "switchPair") { placeSwitchPair(index); return; }
+  if (chosenTool === "guard") { placeGuard(index); return; }
   if (markers.has(chosenTool)) {
     moveMarker(chosenTool, index);
     return;
   }
   if (chosenTool === "erase" && !current) return;
-  const removing = chosenTool === "erase" || current === chosenTool;
+  const placedTile = chosenTool === "gate" ? gateTiles[gateDirection] : chosenTool;
+  const removing = chosenTool === "erase" || current === placedTile;
   if (!removing && chosenTool === "star" && course.cells.filter(cell => cell === "star").length >= 3) {
     announce("星は３つまで。置いた星を消すと動かせるよ。", "warn");
     return;
   }
   courseHistory.push(structuredClone(course));
   removeContents(index);
-  if (!removing) course.cells[index] = chosenTool;
+  if (!removing) course.cells[index] = placedTile;
   updateCourse();
   announce(removing ? "マスを空けたよ。" : tools[chosenTool].label + "を置いたよ。");
 }
 
 function moveMarker(marker, to) {
   if (to < 0 || markers.has(course.cells[to])) return;
+  if (guardTiles.includes(course.cells[to])) {
+    announce("スタートとゴールは ばんにんの道に置けないよ。", "warn");
+    return;
+  }
   courseHistory.push(structuredClone(course));
   const from = course.cells.indexOf(marker);
   course.cells[from] = course.cells[to];
   course.cells[to] = marker;
   const pair = course.warps.find(endpoints => endpoints.includes(to));
   if (pair) pair[pair.indexOf(to)] = from;
-  pendingWarp = -1;
+  pendingWarp = pendingSwitch = -1;
   updateCourse();
   announce(tools[marker].label + "を動かしたよ。");
 }
@@ -373,7 +520,7 @@ function paintCell(index) {
     if (!current) return;
     removeContents(index);
   } else {
-    if (current === stroke.tool || current === "star" || current === "warp") return;
+    if (current === stroke.tool || current === "star" || current === "warp" || workshopMark(current)) return;
     course.cells[index] = stroke.tool;
   }
   stroke.changes++;
@@ -482,6 +629,10 @@ byId("tryCourse").addEventListener("click", () => {
     announce("ワープの出口を置くか、入り口をもう１回押して取り消してね。", "warn");
     return;
   }
+  if (pendingSwitch >= 0) {
+    announce("扉を置くか、スイッチをもう１回押して取り消してね。", "warn");
+    return;
+  }
   saveCourse();
   location.assign("../?workshop=trial");
 });
@@ -494,6 +645,10 @@ function showOwnCode() {
 byId("copyCode").addEventListener("click", async () => {
   if (pendingWarp >= 0) {
     codeStatus.textContent = "ワープの出口を置いてからコピーしてね。";
+    return;
+  }
+  if (pendingSwitch >= 0) {
+    codeStatus.textContent = "扉を置いてからコピーしてね。";
     return;
   }
   const code = encodeStageCode(course);
@@ -531,14 +686,14 @@ byId("challengeForm").addEventListener("submit", event => {
 });
 byId("undoEdit").addEventListener("click", () => {
   if (stroke) return;
-  pendingWarp = -1;
+  pendingWarp = pendingSwitch = -1;
   course = courseHistory.pop();
   updateCourse();
   announce("ひとつ前の盤面にもどしたよ。");
 });
 byId("clearCourse").addEventListener("click", () => {
   courseHistory.push(structuredClone(course));
-  pendingWarp = -1;
+  pendingWarp = pendingSwitch = -1;
   course.cells = course.cells.map(kind => kind === "start" || kind === "goal" ? kind : "");
   course.warps = [];
   updateCourse();

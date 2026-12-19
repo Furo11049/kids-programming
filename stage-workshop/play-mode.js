@@ -1,5 +1,5 @@
-import { readCourse, toGameStage } from "./course.js?v=11";
-import { decodeStageCode, encodeStageCode } from "./stage-code.js?v=16";
+import { readCourse, toGameStage } from "./course.js?v=33";
+import { decodeStageCode, encodeStageCode } from "./stage-code.js?v=33";
 import { ENEMY_BY_STAGE } from "./monster-rules.js?v=11";
 
 export function getWorkshopMode() {

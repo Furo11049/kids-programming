@@ -1,4 +1,4 @@
-const CACHE = "kids-programming-v32";
+const CACHE = "kids-programming-v34";
 const newMonsterIds = [
   "anaconda", "cavebear", "megalodon", "utahraptor", "mammoth", "mistwyrm",
   "reefdrake", "orchidwyrm",
@@ -12,13 +12,13 @@ const newMonsterIds = [
 ];
 const CORE = [
   "./", "./index.html", "./legacy.css?v=10", "./game-screen.css?v=31",
-  "./game.js?v=32", "./game-header.js?v=12", "./main-wallet.js?v=16", "./game-assets.js", "./extra-monsters.js", "./roster-migration.js", "./game-catalog.js", "./game-catalog.js?v=31", "./record-code.js?v=31", "./monster-categories.js?v=25", "./save-file.js?v=31", "./monster-portraits.js",
-  "./temple-stages.js", "./trial-chapters.js", "./stage-mechanics.js",
+  "./game.js?v=33", "./game-header.js?v=12", "./main-wallet.js?v=33", "./game-assets.js", "./extra-monsters.js", "./roster-migration.js", "./game-catalog.js", "./game-catalog.js?v=31", "./record-code.js?v=31", "./monster-categories.js?v=25", "./save-file.js?v=31", "./monster-portraits.js",
+  "./temple-stages.js", "./trial-chapters.js", "./stage-mechanics.js?v=33",
   "./temple-board.webp", "./glacier.webp", "./wind-ruins.webp", "./ravine.webp", "./moon-fort.webp", "./title-wordmark.webp", "./manifest.webmanifest", "./icon-192.svg", "./icon-512.svg",
-  "./stage-workshop/", "./stage-workshop/index.html", "./stage-workshop/workshop.css?v=17",
-  "./stage-workshop/workshop.js?v=25", "./stage-workshop/course.js?v=11", "./stage-workshop/stage-code.js?v=16",
+  "./stage-workshop/", "./stage-workshop/index.html", "./stage-workshop/workshop.css?v=34",
+  "./stage-workshop/workshop.js?v=34", "./stage-workshop/course.js?v=33", "./stage-workshop/stage-code.js?v=33",
   "./stage-workshop/goal.js?v=11", "./stage-workshop/goal.css?v=11", "./stage-workshop/monster-rules.js?v=11", "./stage-workshop/monster-rules.js?v=31",
-  "./stage-workshop/play-mode.js?v=21", "./stage-workshop/rewards.js?v=16",
+  "./stage-workshop/play-mode.js?v=33", "./stage-workshop/rewards.js?v=33",
   ...["up", "right", "left", "down", "erase", "tab", "enabled"].map(name => "./audio/" + name + ".wav"),
   ...newMonsterIds.flatMap(id => ["card", "portrait", "sprite"].map(kind => "./monster-art/" + id + "-" + kind + ".webp"))
 ];

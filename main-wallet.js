@@ -1,5 +1,5 @@
 import { MONSTERS } from "./game-catalog.js";
-import { normalizeRewards } from "./stage-workshop/rewards.js?v=16";
+import { normalizeRewards } from "./stage-workshop/rewards.js?v=33";
 
 export const mainSaveKey = "puroguramingu-save-v2";
 

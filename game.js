@@ -5,12 +5,12 @@ import { decodeRecordCode, encodeRecordCode, gotFromBest, normalizeRecordText } 
 import { readSaveFile, saveFileBlob } from "./save-file.js?v=31";
 
 import { ENEMY_BY_STAGE, ELEM_LABEL, RARITY, elemOf, atkOf, hpOf } from "./stage-workshop/monster-rules.js?v=31";
-import { getWorkshopMode } from "./stage-workshop/play-mode.js?v=21";
+import { getWorkshopMode } from "./stage-workshop/play-mode.js?v=33";
 import { goalMarker } from "./stage-workshop/goal.js?v=11";
-import { readRewards, awardRewards, applyRewards, normalizeRewards } from "./stage-workshop/rewards.js?v=16";
+import { readRewards, awardRewards, applyRewards, normalizeRewards } from "./stage-workshop/rewards.js?v=33";
 
 import { menuViews, mountGameHeader, setActiveMenu } from "./game-header.js?v=12";
-import { mainSaveKey, migrateWallet, ownedPriceSum, readMainWallet } from "./main-wallet.js?v=16";
+import { mainSaveKey, migrateWallet, ownedPriceSum, readMainWallet } from "./main-wallet.js?v=33";
 
 import { extraMonsters } from "./extra-monsters.js";
 import { activeMonsterId, rosterIds } from "./roster-migration.js";
@@ -18,7 +18,7 @@ import { createMonsterTabs, monsterCategories } from "./monster-categories.js?v=
 import { templeArea, templeStages, templeTile, templeDoorBlocks, pressTempleSwitch } from "./temple-stages.js";
 
 import { trialAreas, trialStages } from "./trial-chapters.js";
-import { advancePuzzle, bridgeBit, puzzleState, puzzleTile } from "./stage-mechanics.js";
+import { advancePuzzle, bridgeBit, puzzleState, puzzleTile } from "./stage-mechanics.js?v=33";
 
 const campaignAreas = [...AREAS, templeArea, ...trialAreas];
 
@@ -1117,7 +1117,9 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   function updateTempleMarkers() {
     for (const marker of boardEl.querySelectorAll("[data-temple-group]")) {
       const group = Number(marker.dataset.templeGroup);
-      const open = openTempleDoors.has(group);
+      const open = prob().puzzle
+        ? Boolean(activePuzzleState.opened & (1 << group))
+        : openTempleDoors.has(group);
       const label = templeGroups[group].label;
       marker.classList.toggle("is-open", open);
       marker.setAttribute("aria-label", marker.classList.contains("temple-door")
@@ -1272,7 +1274,11 @@ document.addEventListener("pointerout", outTilt, {passive:true});
         simulatedPuzzle = move.state;
         for (const stop of move.path) {
           sim = stop;
-          segments[segments.length - 1].push(sim);
+          if (stop.warped) {
+            segments.push([sim]);
+            marks += '<circle cx="' + ((sim.col + .5) * CW) + '" cy="' + ((sim.row + .5) * CH) +
+              '" r="' + (.34 * RR) + '" fill="none" stroke="#c084fc" stroke-width="6"/>';
+          } else segments[segments.length - 1].push(sim);
           if (starAt(sim.row, sim.col)) starRings[sim.row + "," + sim.col] = [sim.row, sim.col];
         }
         if (move.error || goalReached(sim, p)) {
@@ -1738,10 +1744,19 @@ document.addEventListener("pointerout", outTilt, {passive:true});
             if (stopRequested) break;
             pos = stop;
             activePuzzleState.spent = stop.spent;
+            if (activePuzzleState.opened !== stop.opened) {
+              activePuzzleState.opened = stop.opened;
+              updateTempleMarkers();
+              soundEffect("magic");
+              setMessage("とびらが あいた！", "good");
+            }
             updatePuzzleMarkers();
             collectCurrentStar();
-            moveCharacter(true);
-            if (index === 0) soundStep(i);
+            moveCharacter(!stop.warped);
+            if (stop.warped) {
+              soundEffect("magic");
+              setMessage("ワープした！");
+            } else if (index === 0) soundStep(i);
             await sleep(move.path.length > 1 ? Math.min(stepMs(), 200) : stepMs() + 90);
           }
           if (stopRequested) break;

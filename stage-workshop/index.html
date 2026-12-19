@@ -6,7 +6,7 @@
   <title>ステージ工房 | 最強モンスタープログラミング</title>
   <link rel="stylesheet" href="../legacy.css?v=10">
   <link rel="stylesheet" href="../game-screen.css?v=31">
-  <link rel="stylesheet" href="./workshop.css?v=17">
+  <link rel="stylesheet" href="./workshop.css?v=34">
   <link rel="stylesheet" href="./goal.css?v=11">
 </head>
 <body data-area="0">
@@ -24,7 +24,15 @@
             <h2 id="boardSizeTitle">盤面サイズ</h2>
             <div id="boardSizes"></div>
           </div>
-          <div id="tools" class="tools" role="group" aria-label="置くもの"></div>
+          <div class="workshop-tool-tabs" role="tablist" aria-label="置くもの">
+            <button type="button" id="basicToolsTab" role="tab" aria-controls="tools" aria-selected="true">きほん</button>
+            <button type="button" id="gimmickToolsTab" role="tab" aria-controls="gimmickToolsPanel" aria-selected="false" tabindex="-1">ギミック</button>
+          </div>
+          <div id="tools" class="tools" role="tabpanel" aria-labelledby="basicToolsTab"></div>
+          <div id="gimmickToolsPanel" role="tabpanel" aria-labelledby="gimmickToolsTab" hidden>
+            <div id="gimmickTools" class="tools"></div>
+            <div id="gateDirections" class="gate-directions" role="group" aria-label="一方通行の むき" hidden></div>
+          </div>
           <div class="edit-toolbar">
             <label class="theme-picker">テーマ <select id="theme"></select></label>
             <div class="edit-actions">
@@ -64,6 +72,6 @@
       </div>
     </main>
   </div>
-  <script type="module" src="./workshop.js?v=25"></script>
+  <script type="module" src="./workshop.js?v=34"></script>
 </body>
 </html>

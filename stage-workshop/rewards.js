@@ -1,4 +1,4 @@
-import { stageCodePattern } from "./stage-code.js?v=16";
+import { stageCodePattern } from "./stage-code.js?v=33";
 
 const emptyReward = { mask: 0, goal: false, win: false };
 let database;
