@@ -885,3 +885,23 @@ body[data-area="4"] {
   background: var(--panel);
   color: var(--bright);
 }
+
+#zukanCategories .monster-category.is-complete {
+  border-color: #eec66b;
+  background: linear-gradient(#604419, #30200c);
+  color: #fff4d4;
+  box-shadow: inset 0 1px 0 #ffebaa55, 0 0 8px #f5b94055;
+}
+
+#zukanCategories .monster-category.is-complete[aria-pressed="true"] {
+  background: linear-gradient(#7b531b, #4e3010);
+  box-shadow: inset 0 0 0 1px #ffe69f, 0 0 8px #f5b94077;
+}
+
+#zukanCategories .category-complete:not([hidden]) {
+  display: block;
+  margin-top: 2px;
+  color: #ffe089;
+  font-size: .62rem;
+  line-height: 1.2;
+}

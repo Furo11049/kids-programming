@@ -1,4 +1,4 @@
-const CACHE = "kids-programming-v25";
+const CACHE = "kids-programming-v26";
 const newMonsterIds = [
   "anaconda", "cavebear", "megalodon", "utahraptor", "mammoth", "mistwyrm",
   "reefdrake", "orchidwyrm",
@@ -11,8 +11,8 @@ const newMonsterIds = [
   "seimei", "guanyu", "achilles", "arthur", "heracles", "wukong", "zeus",
 ];
 const CORE = [
-  "./", "./index.html", "./legacy.css?v=10", "./game-screen.css?v=25",
-  "./game.js?v=25", "./game-header.js?v=12", "./main-wallet.js?v=16", "./game-assets.js", "./extra-monsters.js", "./roster-migration.js", "./game-catalog.js", "./record-code.js?v=25", "./monster-categories.js?v=25", "./save-file.js", "./monster-portraits.js",
+  "./", "./index.html", "./legacy.css?v=10", "./game-screen.css?v=26",
+  "./game.js?v=26", "./game-header.js?v=12", "./main-wallet.js?v=16", "./game-assets.js", "./extra-monsters.js", "./roster-migration.js", "./game-catalog.js", "./record-code.js?v=25", "./monster-categories.js?v=25", "./save-file.js", "./monster-portraits.js",
   "./title-wordmark.webp", "./manifest.webmanifest", "./icon-192.svg", "./icon-512.svg",
   "./stage-workshop/", "./stage-workshop/index.html", "./stage-workshop/workshop.css?v=17",
   "./stage-workshop/workshop.js?v=25", "./stage-workshop/course.js?v=11", "./stage-workshop/stage-code.js?v=16",

@@ -2244,6 +2244,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   var detailId = null;
   var zukanSort = "rare";
   let zukanCategory = "creatures";
+  const zukanCategories = document.getElementById("zukanCategories");
   let storeCategory = "creatures";
   /* クイックチェンジ設定：選んだ順に最大5体。足りない枠は強い順で自動補完 */
   function quickIds() {
@@ -2298,6 +2299,14 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     });
   }
   function renderZukan() {
+    for (const button of zukanCategories.querySelectorAll(".monster-category")) {
+      const { ids, label } = monsterCategories[button.dataset.category];
+      const complete = ids.size > 0 && Array.from(ids).every(isOwned);
+      button.classList.toggle("is-complete", complete);
+      button.querySelector(".category-complete").hidden = !complete;
+      if (complete) button.setAttribute("aria-label", label + "、" + ids.size + "たい ぜんぶ そろった！");
+      else button.removeAttribute("aria-label");
+    }
     var y = window.scrollY;
     renderQuickBar();
     Array.prototype.slice.call(document.querySelectorAll(".sort-btn")).forEach(function (b) {
@@ -2475,12 +2484,20 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   Array.prototype.slice.call(document.querySelectorAll(".sort-btn")).forEach(function (btn) {
     btn.addEventListener("click", function () { soundTab(); zukanSort = btn.getAttribute("data-sort"); renderZukan(); });
   });
-  createMonsterTabs(document.getElementById("zukanCategories"), category => {
+  createMonsterTabs(zukanCategories, category => {
     zukanCategory = category;
     detailId = null;
     soundTab();
     renderZukan();
   });
+  for (const button of zukanCategories.querySelectorAll(".monster-category")) {
+    const badge = document.createElement("span");
+    badge.className = "category-complete";
+    badge.textContent = "★ そろった！";
+    badge.setAttribute("aria-hidden", "true");
+    badge.hidden = true;
+    button.append(badge);
+  }
   createMonsterTabs(document.getElementById("storeCategories"), category => {
     storeCategory = category;
     pendingBuyId = null;
