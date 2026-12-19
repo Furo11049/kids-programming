@@ -1,7 +1,7 @@
 import { ASSETS } from "./game-assets.js";
 import { PORTRAITS } from "./monster-portraits.js";
 import { AREAS, MONSTERS, PROBLEMS, THEMES, powerOf } from "./game-catalog.js";
-import { decodeRecordCode, encodeRecordCode, gotFromBest, normalizeRecordText } from "./record-code.js?v=16";
+import { decodeRecordCode, encodeRecordCode, gotFromBest, normalizeRecordText } from "./record-code.js?v=25";
 import { readSaveFile, saveFileBlob } from "./save-file.js";
 
 import { ENEMY_BY_STAGE, ELEM_LABEL, RARITY, elemOf, atkOf, hpOf } from "./stage-workshop/monster-rules.js?v=11";
@@ -14,7 +14,7 @@ import { mainSaveKey, migrateWallet, ownedPriceSum, readMainWallet } from "./mai
 
 import { extraMonsters } from "./extra-monsters.js";
 import { activeMonsterId, rosterIds } from "./roster-migration.js";
-import { createMonsterTabs, monsterCategories } from "./monster-categories.js?v=16";
+import { createMonsterTabs, monsterCategories } from "./monster-categories.js?v=25";
 
 const workshop = getWorkshopMode();
 mountGameHeader("./", workshop ? "create" : "game");
@@ -95,7 +95,9 @@ const rewardHistory = workshop?.invalid ? [] : await readRewards().catch(() => [
   }
   function statsLine(mon){ return '<div class="mon-stats">'+ELEM_LABEL[elemOf(mon)]+'　⚔️ '+atkOf(mon)+'　❤️ '+hpOf(mon)+'</div>'; }
   function elemClass(mon){ return "elem-" + elemOf(mon); }
-var RUBY = {ouryu:"おうりゅう",seiryu:"せいりゅう",shin:"しん",kuzuryu:"くずりゅう"};
+var RUBY = {ouryu:"おうりゅう",seiryu:"せいりゅう",shin:"しん",kuzuryu:"くずりゅう",
+  watanabe:"わたなべのつな",kotaro:"ふうまこたろう",benkei:"むさしぼうべんけい",
+  sasuke:"さるとびさすけ",lubu:"りょふ",seimei:"あべのせいめい",guanyu:"かんう",wukong:"そんごくう"};
 var TRIBE = {lion:"けもの／通常",gorilla:"けもの／通常",croc:"はちゅうるい／通常",hippo:"けもの／通常",eagle:"とり／通常",elephant:"けもの／通常",polarbear:"けもの／通常",shark:"さかな／通常",triceratops:"きょうりゅう／通常",unicorn:"せいじゅう／しんわ",trex:"きょうりゅう／通常",phoenix:"ふしちょう／しんわ",cerberus:"まじゅう／でんせつ",seiryu:"りゅう／でんせつ",firedrake:"りゅう／でんせつ",ouryu:"りゅう／でんせつ",rhino:"けもの／通常",peruda:"りゅう／でんせつ",illuyankashu:"りゅう／でんせつ",shin:"りゅう／でんせつ",fernigesh:"りゅう／でんせつ",vritra:"りゅう／でんせつ",kuzuryu:"りゅう／でんせつ",leviathan:"かいりゅう／でんせつ",mofumaru:"こいぬ／でんせつ"};
 var FLAVOR = {lion:"百獣の王。するどい牙と<br>大きな声で草原を支配する。",gorilla:"ジャングルの王者。<br>胸を叩く音は遠くまで響く。",croc:"沼の暗殺者。かむ力は<br>動物界でもトップクラス。",hippo:"川の暴れん坊。大きな口と<br>牙で、ワニも追い払う。",eagle:"空のハンター。するどい爪で<br>獲物を一瞬でつかむ。",elephant:"陸上最大の巨獣。<br>鼻と牙のパワーは圧倒的。",polarbear:"氷の世界の最強捕食者。<br>雪の中でも平気で泳ぐ。",shark:"海の最強ハンター。何列もの<br>牙が獲物を逃がさない。",triceratops:"3本の角の戦車恐竜。<br>突進すれば岩も砕ける。",unicorn:"星空を駆ける聖獣。角には<br>不思議な魔力が宿る。",trex:"恐竜の王。巨大な顎と牙で、<br>すべてをかみ砕く。",phoenix:"炎の不死鳥。燃え尽きても<br>灰の中からよみがえる。",cerberus:"地獄の門番。3つの頭が<br>同時に牙をむく。",seiryu:"東の空を守る青い龍。<br>水と雷を自在に操る。",firedrake:"炎を吐く赤い竜。通ったあとは<br>溶岩の海になる。",ouryu:"天地を統べる龍の王。<br>青い体と白い鬣を持つ最強の龍。",rhino:"草原の戦車。するどい角で<br>まっすぐ突進する。",peruda:"炎ブレスと毒の棘を持つ竜。<br>甲羅の毛に棘を隠す。",illuyankashu:"水を操る青い竜。巨大な<br>水の壁で炎も防ぐ。",shin:"蜃気楼を作る水の竜。<br>幻の城を空に浮かべる。",fernigesh:"黒と金の鎧の鱗を持つ<br>漆黒の竜。闇の炎を吐く。",vritra:"大きな金の角の紫の竜。<br>嵐の風を自在に操る。",kuzuryu:"9つの頭を持つ龍神。<br>嵐と雷を呼ぶ。",leviathan:"溶岩のひび割れを持つ<br>巨大な海竜。海を沸かす。",mofumaru:"虹の輪と天使の羽を持つ子犬。<br>モフモフで笑顔にする。"};
 function elemBadge(mon){ return '<span class="elem-badge" title="'+ELEM_LABEL[elemOf(mon)]+'" aria-label="'+ELEM_LABEL[elemOf(mon)]+'"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#icon-'+elemOf(mon)+'"></use></svg></span>';}
@@ -344,6 +346,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
       if (raw && typeof raw === "object" && !Array.isArray(raw)) {
         if (typeof raw.stars === "number") def.stars = raw.stars;
         if (raw.expansionGiftClaimed === true) def.expansionGiftClaimed = true;
+        if (raw.heroGiftClaimed === true) def.heroGiftClaimed = true;
         if (raw.workshopRewards) def.workshopRewards = normalizeRewards(raw.workshopRewards);
         def.walletV = raw.walletV === 2 ? 2 : 1;
         if (Array.isArray(raw.owned) && raw.owned.length) def.owned = raw.owned;
@@ -406,16 +409,17 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     }
     return def;
   }
-  function grantExpansionGift() {
-    if (save.expansionGiftClaimed) return false;
+  const heroGiftStars = 150;
+  function grantHeroGift() {
+    if (save.heroGiftClaimed) return false;
     const stored = readStoredJson(SAVE_KEY).value;
-    if (stored?.expansionGiftClaimed === true) {
-      save.expansionGiftClaimed = true;
+    if (stored?.heroGiftClaimed === true) {
+      save.heroGiftClaimed = true;
       save.stars = stored.stars;
       save.workshopRewards = normalizeRewards(stored.workshopRewards);
       return false;
     }
-    const updated = { ...save, stars: save.stars + 200, expansionGiftClaimed: true };
+    const updated = { ...save, stars: save.stars + heroGiftStars, heroGiftClaimed: true };
     // Store the balance and receipt together so a failed write can be retried.
     if (!writeStoredJson(SAVE_KEY, updated)) return false;
     save = updated;
@@ -2703,6 +2707,7 @@ document.addEventListener("pointerout", outTilt, {passive:true});
     const previous = makeSnapshot("before-restore");
     const restoredSave = { ...pendingBackup.save };
     if (!workshop && previous.save.expansionGiftClaimed === true) restoredSave.expansionGiftClaimed = true;
+    if (!workshop && previous.save.heroGiftClaimed === true) restoredSave.heroGiftClaimed = true;
     if (!writeStoredJson(SAVE_KEY, restoredSave)) {
       recordMsg("きろくを ほぞんできなかったよ", "bad");
       return;
@@ -2788,13 +2793,13 @@ document.addEventListener("pointerout", outTilt, {passive:true});
   soundLabel.textContent = soundOn ? "おと あり" : "おと なし";
   document.documentElement.style.setProperty("--step-ms", stepMs() + "ms");
   if (!workshop) {
-    const receivedGift = grantExpansionGift();
+    const receivedGift = grantHeroGift();
     applyRewards(save, rewardHistory);
     updateTopbar();
     if (receivedGift) {
       const notice = document.getElementById("expansionGiftNotice");
       notice.hidden = false;
-      notice.querySelector("[role=status]").textContent = "モンスター60体きねん！ ほし200こ プレゼント";
+      notice.querySelector("[role=status]").textContent = "えいゆう とうじょう！ ほし" + heroGiftStars + "こ プレゼント";
       notice.querySelector("button").addEventListener("click", () => { notice.hidden = true; });
     }
   }

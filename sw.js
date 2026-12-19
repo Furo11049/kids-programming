@@ -1,4 +1,4 @@
-const CACHE = "kids-programming-v21";
+const CACHE = "kids-programming-v25";
 const newMonsterIds = [
   "anaconda", "cavebear", "megalodon", "utahraptor", "mammoth", "mistwyrm",
   "reefdrake", "orchidwyrm",
@@ -7,13 +7,15 @@ const newMonsterIds = [
   "starbookbat", "snowermine", "honeybear",
   "tarasque", "quetzalcoatl", "troll", "slime", "centaur", "minotaur", "basilisk", "roc",
   "golem", "manticore", "griffin", "thunderbird", "typhon", "chimera", "kraken",
+  "watanabe", "kotaro", "orion", "benkei", "sasuke", "perseus", "lubu", "lancelot",
+  "seimei", "guanyu", "achilles", "arthur", "heracles", "wukong", "zeus",
 ];
 const CORE = [
-  "./", "./index.html", "./legacy.css?v=10", "./game-screen.css?v=16", "./game-screen.css?v=20",
-  "./game.js?v=21", "./game-header.js?v=12", "./main-wallet.js?v=16", "./game-assets.js", "./extra-monsters.js", "./roster-migration.js", "./game-catalog.js", "./record-code.js?v=16", "./monster-categories.js?v=16", "./save-file.js", "./monster-portraits.js",
+  "./", "./index.html", "./legacy.css?v=10", "./game-screen.css?v=25",
+  "./game.js?v=25", "./game-header.js?v=12", "./main-wallet.js?v=16", "./game-assets.js", "./extra-monsters.js", "./roster-migration.js", "./game-catalog.js", "./record-code.js?v=25", "./monster-categories.js?v=25", "./save-file.js", "./monster-portraits.js",
   "./title-wordmark.webp", "./manifest.webmanifest", "./icon-192.svg", "./icon-512.svg",
   "./stage-workshop/", "./stage-workshop/index.html", "./stage-workshop/workshop.css?v=17",
-  "./stage-workshop/workshop.js?v=17", "./stage-workshop/course.js?v=11", "./stage-workshop/stage-code.js?v=16",
+  "./stage-workshop/workshop.js?v=25", "./stage-workshop/course.js?v=11", "./stage-workshop/stage-code.js?v=16",
   "./stage-workshop/goal.js?v=11", "./stage-workshop/goal.css?v=11", "./stage-workshop/monster-rules.js?v=11",
   "./stage-workshop/play-mode.js?v=21", "./stage-workshop/rewards.js?v=16",
   ...newMonsterIds.flatMap(id => ["card", "portrait", "sprite"].map(kind => "./monster-art/" + id + "-" + kind + ".webp"))
@@ -28,7 +30,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith("kids-programming-") && !key.startsWith("kids-programming-monster-expansion-") && key !== CACHE)
+    await Promise.all(keys.filter(key => key.startsWith("kids-programming-v") && key !== CACHE)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());

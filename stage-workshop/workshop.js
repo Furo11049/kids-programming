@@ -11,7 +11,7 @@ import { menuViews, mountGameHeader } from "../game-header.js?v=12";
 import { readMainWallet } from "../main-wallet.js?v=16";
 import { applyRewards, readRewards } from "./rewards.js?v=16";
 import { activeMonsterId, isActiveMonster } from "../roster-migration.js";
-import { createMonsterTabs, monsterCategories } from "../monster-categories.js?v=16";
+import { createMonsterTabs, monsterCategories } from "../monster-categories.js?v=25";
 
 mountGameHeader("../", "create");
 for (const [id, view] of Object.entries(menuViews)) {

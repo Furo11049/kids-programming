@@ -858,10 +858,14 @@ body[data-area="4"] {
 
 .monster-categories {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
   gap: 6px;
   margin: 10px 0;
 }
+@media (max-width: 360px) {
+  .monster-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 .monster-categories .monster-category {
   min-width: 0;
   min-height: 44px;
@@ -871,7 +875,7 @@ body[data-area="4"] {
   background: linear-gradient(var(--key-top), var(--key-base));
   color: var(--muted);
   font-family: inherit;
-  font-size: clamp(.7rem, 3.4vw, .92rem);
+  font-size: .75rem;
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;

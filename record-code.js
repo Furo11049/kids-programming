@@ -1,8 +1,9 @@
 import { MONSTERS, PROBLEMS, powerOf } from "./game-catalog.js";
 
 const legacyMonsters = MONSTERS.slice(0, 25);
-const extendedMaskBits = { Z: 48, P: 56, R: 72 };
-const maxExactRecordLength = 52;
+const extendedMaskBits = { Z: 48, P: 56, R: 72, V: 88 };
+const wideSelectionPrefixes = new Set(["R", "V"]);
+const maxExactRecordLength = 55;
 const extendedWalletBits = 32;
 
 var RECORD_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -104,8 +105,8 @@ function makeExactRecordCode(scores, stars, owned, selectedId, options) {
     var header = L * 3 + mode;
     var meta = BigInt(header) | (BigInt(sel) << 8n);
     if (extended) {
-      // R widens the selection to seven bits; the Z and P layouts remain compatible.
-      const walletStart = options.prefix === "R" ? 15 : 14;
+      // R and V use a seven-bit selection.
+      const walletStart = wideSelectionPrefixes.has(options.prefix) ? 15 : 14;
       const maskStart = walletStart + extendedWalletBits;
       meta |= BigInt(stars) << BigInt(walletStart);
       meta |= mask << BigInt(maskStart);
@@ -167,7 +168,8 @@ export function encodeRecordCode(scores, wallet, owned, selectedId) {
   const derived = scores.reduce((sum, score) => sum + score, 0);
   const slots = Array.isArray(owned) ? owned.map(id => MONSTERS.findIndex(mon => mon.id === id)) : [];
   const maximum = Math.max(...slots);
-  const prefix = maximum >= extendedMaskBits.P ? "R"
+  const prefix = maximum >= extendedMaskBits.R ? "V"
+    : maximum >= extendedMaskBits.P ? "R"
     : maximum >= extendedMaskBits.Z ? "P"
     : maximum >= legacyMonsters.length || stars - derived > 999 ? "Z" : "Y";
   return makeExactRecordCode(scores, stars, owned, selectedId, { prefix, forceMask: true });
@@ -212,7 +214,7 @@ function parseSemanticRecordCode(text, currentMonster) {
 }
 function parseExactRecordCode(text) {
   var compact = normalizeRecordText(text).replace(/-/g, "");
-  if (!/^[KPRSTWXYZ][0-9A-Z]+$/.test(compact) || compact.length < 3 || compact.length > maxExactRecordLength) return null;
+  if (!/^[KPRSTVWXYZ][0-9A-Z]+$/.test(compact) || compact.length < 3 || compact.length > maxExactRecordLength) return null;
   const maskWidth = extendedMaskBits[compact[0]];
   const extended = Boolean(maskWidth);
   const roster = extended ? MONSTERS : legacyMonsters;
@@ -228,7 +230,7 @@ function parseExactRecordCode(text) {
   }
   var header = Number(n & 255n), mode = header % 3, L = Math.floor(header / 3);
   if (L > PROBLEMS.length) return null;
-  const expandedSelection = compact[0] === "R";
+  const expandedSelection = wideSelectionPrefixes.has(compact[0]);
   var sel = Number((n >> 8n) & (expandedSelection ? 127n : extended ? 63n : 31n));
   if (sel >= roster.length) return null;
   var bits = 13, delta = 0, mask = 0n, ownedMode = 1;
@@ -309,7 +311,7 @@ function parseExactRecordCodeWithCorrection(text) {
   var compact = normalizeRecordText(text).replace(/-/g, "");
   var exact = parseExactRecordCode(compact);
   if (exact) return exact;
-  if (compact[0] === "M" || !/^[0-9A-Z]{3,52}$/.test(compact)) return null;
+  if (compact[0] === "M" || compact.length < 3 || compact.length > maxExactRecordLength || !/^[0-9A-Z]+$/.test(compact)) return null;
   var found = null, foundKey = "";
   for (var pos = 0; pos < compact.length; pos++) {
     for (var r = 0; r < RECORD_ALPHABET.length; r++) {
@@ -457,7 +459,7 @@ export function decodeRecordCode(text, currentMonster) {
   if (oldM) return oldM;
   var normalized = normalizeRecordText(text);
   var compact = normalized.replace(/-/g, "");
-  if (compact[0] === "S" || compact[0] === "K" || compact[0] === "T" || compact[0] === "W" || compact[0] === "X" || compact[0] === "Y" || compact[0] === "Z" || compact[0] === "P" || compact[0] === "R") {
+  if (compact[0] === "S" || compact[0] === "K" || compact[0] === "T" || compact[0] === "W" || compact[0] === "X" || compact[0] === "Y" || extendedMaskBits[compact[0]]) {
     var spendOrExact = parseExactRecordCodeWithCorrection(text);
     if (spendOrExact) return spendOrExact;
   }

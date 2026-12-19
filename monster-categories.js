@@ -21,6 +21,10 @@ export const monsterCategories = {
     label: "ファンシー",
     ids: new Set(["mofumaru"]),
   },
+  heroes: {
+    label: "えいゆう",
+    ids: new Set(),
+  },
 };
 
 for (const { id, category } of extraMonsters.filter(isActiveMonster)) monsterCategories[category].ids.add(id);
